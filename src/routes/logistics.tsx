@@ -1,4 +1,5 @@
 import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
+import { useQueryClient } from "@tanstack/react-query";
 import { useEffect } from "react";
 
 import { AppStateProvider, useApp } from "@/verticals/logistics/store";
@@ -7,6 +8,7 @@ import { useSession } from "@/lib/session";
 import { useSignOut } from "@/lib/sign-out";
 import { roleIn } from "@/lib/verticals";
 import { storedOnboardingRole } from "@/lib/onboarding/store";
+import { fetchAccountSetup } from "@/lib/onboarding/setup";
 
 export const Route = createFileRoute("/logistics")({
   head: () => ({
@@ -58,21 +60,31 @@ function LogisticsLayout() {
 function PartnerOutlet() {
   const { myCompany, isLoading, error } = useApp();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   // A partner account with no company yet has nothing to open here: take it
   // straight to the company registration. A failed request is not the same as
   // "no company", so an error keeps the screen below instead.
   const needsRegistration = !isLoading && !myCompany && !error;
 
   useEffect(() => {
-    if (needsRegistration)
-      // A compliance firm registered on this device goes to the compliance
-      // application it signed up for; anything else is a haulage company.
+    if (!needsRegistration) return;
+    // Ask the account what it actually registered. A compliance firm with its
+    // own application goes to where that application stands (a pending review
+    // dashboard once submitted); only an account with no compliance application
+    // is sent to the registration form.
+    const toRegistration = () =>
       navigate({
         to: "/onboarding/application",
         search: storedOnboardingRole() === "compliance-org" ? {} : { flow: "logistics-company" },
         replace: true,
       });
-  }, [needsRegistration, navigate]);
+    fetchAccountSetup(queryClient)
+      .then((setup) => {
+        if (setup.application) navigate({ to: setup.resumeTo, replace: true });
+        else toRegistration();
+      })
+      .catch(toRegistration);
+  }, [needsRegistration, navigate, queryClient]);
 
   if (myCompany) return <Outlet />;
   return (
