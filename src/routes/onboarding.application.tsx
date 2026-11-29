@@ -1,4 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Navigate } from "@tanstack/react-router";
+import { Loader2 } from "lucide-react";
+import { AuthShell } from "@/components/onboarding/ui";
+import { useApplicationContext } from "@/lib/onboarding/application";
 import { ParticipantApplicationFlow } from "@/components/onboarding/ParticipantApplicationFlow";
 import { RegulatorAccessRequest } from "@/components/onboarding/RegulatorAccessRequest";
 import { LogisticsCompanyApplicationFlow } from "@/components/onboarding/LogisticsCompanyApplicationFlow";
@@ -41,7 +44,12 @@ function ApplicationPage() {
   const { role, sector } = useOnboarding();
   const { step, flow } = Route.useSearch();
   if (flow === "logistics-company" || role === "logistics-company")
-    return <LogisticsCompanyApplicationFlow />;
+    return (
+      <LogisticsCompanyGate
+        fromLink={flow === "logistics-company"}
+        startAtDocuments={step === "documents"}
+      />
+    );
   if (role === "independent") return <ProfessionalApplicationFlow />;
   // Regulators ask for read-only access (BE-O5); an officer joins their agency by code.
   if (role === "regulator-org") return <RegulatorAccessRequest />;
@@ -53,4 +61,39 @@ function ApplicationPage() {
     return <QualityOrgApplicationFlow />;
   }
   return <OrgApplicationFlow startAtDocuments={step === "documents"} />;
+}
+
+/**
+ * The haulage company form is only for haulage companies. An account that
+ * already holds a compliance application on another kind of organisation (a
+ * compliance firm, however it got here) goes to its onboarding dashboard, or
+ * to its own application when it came from there to update it.
+ */
+function LogisticsCompanyGate({
+  fromLink,
+  startAtDocuments,
+}: {
+  fromLink: boolean;
+  startAtDocuments: boolean;
+}) {
+  const { organisation, application, loading } = useApplicationContext();
+  if (loading) {
+    return (
+      <AuthShell eyebrow="Logistics Application" title="Loading your application" width="lg">
+        <p className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Loader2 className="size-4 animate-spin" /> Reading what you have saved so far.
+        </p>
+      </AuthShell>
+    );
+  }
+  if (application && organisation?.organisation_type !== "logistics_company") {
+    // A device that remembers a haulage signup must not hide the firm's own
+    // application (the dashboard's "Update application" lands here).
+    return fromLink ? (
+      <Navigate to="/onboarding/dashboard" replace />
+    ) : (
+      <OrgApplicationFlow startAtDocuments={startAtDocuments} />
+    );
+  }
+  return <LogisticsCompanyApplicationFlow />;
 }
