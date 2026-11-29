@@ -25,7 +25,6 @@ import { useSession } from "@/lib/session";
 import { fetchAccountSetup, needsComplianceSetup } from "@/lib/onboarding/setup";
 import { rememberOnboardingSector } from "@/lib/onboarding/store";
 import { fetchOnboardingMe } from "@/lib/api/onboarding";
-import { listCompanies } from "@/lib/api/logistics";
 import { pendingInvitation } from "@/lib/onboarding/invite";
 import { governanceSeat, pendingGovernanceInvitation } from "@/verticals/governance/access";
 import { complianceUrl, isQcHost, isWarehouseHost, qcUrl, warehouseUrl } from "@/lib/hosts";
@@ -383,18 +382,6 @@ function SignInPage() {
             onClick: () => window.location.assign(complianceUrl("/signin")),
           },
         });
-        return;
-      }
-    }
-
-    // A logistics partner who has not registered a company yet has no partner
-    // workspace to open, so carry them into the company registration instead
-    // of the dead-end "no logistics company registered" screen.
-    if (picked.slug === "logistics" && role === "partner" && !user.is_staff) {
-      const companies = await listCompanies().catch(() => null);
-      if (companies && companies.results.length === 0) {
-        rememberOnboardingSector(picked.slug);
-        navigate({ to: "/onboarding/application", search: { flow: "logistics-company" } });
         return;
       }
     }

@@ -1,4 +1,4 @@
-import { createFileRoute, Link, Outlet, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 
 import { AppStateProvider, useApp } from "@/verticals/logistics/store";
@@ -55,22 +55,32 @@ function LogisticsLayout() {
 
 /** Every partner page reads the signed-in company, so it has to be there first. */
 function PartnerOutlet() {
-  const { myCompany, isLoading } = useApp();
+  const { myCompany, isLoading, error } = useApp();
+  const navigate = useNavigate();
+  // A partner account with no company yet has nothing to open here: take it
+  // straight to the company registration. A failed request is not the same as
+  // "no company", so an error keeps the screen below instead.
+  const needsRegistration = !isLoading && !myCompany && !error;
+
+  useEffect(() => {
+    if (needsRegistration)
+      navigate({
+        to: "/onboarding/application",
+        search: { flow: "logistics-company" },
+        replace: true,
+      });
+  }, [needsRegistration, navigate]);
+
   if (myCompany) return <Outlet />;
   return (
     <div className="flex min-h-screen items-center justify-center bg-background">
       <p className="text-sm text-muted-foreground">
-        {isLoading ? "Loading workspace…" : "This account has no logistics company registered yet."}
+        {isLoading
+          ? "Loading workspace…"
+          : needsRegistration
+            ? "Opening company registration…"
+            : "This workspace could not be loaded. Please try again."}
       </p>
-      {isLoading ? null : (
-        <Link
-          to="/onboarding/application"
-          search={{ flow: "logistics-company" }}
-          className="ml-3 text-sm font-medium text-[var(--link)] hover:underline"
-        >
-          Register your company
-        </Link>
-      )}
     </div>
   );
 }
