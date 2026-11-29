@@ -286,6 +286,21 @@ interface Ctx extends OnboardingState {
 }
 
 /**
+ * The account type saved on this device during onboarding, read without the
+ * provider (which only mounts under /onboarding). Null when this device holds
+ * none, for example a sign-in on a new device.
+ */
+export function storedOnboardingRole(): OnboardingRole | null {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    const saved = raw ? (JSON.parse(raw) as Partial<OnboardingState>) : null;
+    return saved?.role ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/**
  * Record the sector someone is resuming onboarding in, before the flow's
  * provider mounts. A person who signs in on a new device has no saved
  * onboarding state, and the application copy is scoped by sector.
