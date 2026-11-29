@@ -22,7 +22,14 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ApiError, fetchGovernanceMe, getPlatformStats, type User } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { useSession } from "@/lib/session";
-import { fetchAccountSetup, needsComplianceSetup } from "@/lib/onboarding/setup";
+import {
+  LOGISTICS_FIRM_PENDING_HOME,
+  LOGISTICS_FIRM_SEAT,
+  fetchAccountSetup,
+  isLogisticsComplianceFirm,
+  isSetupApproved,
+  needsComplianceSetup,
+} from "@/lib/onboarding/setup";
 import { rememberOnboardingSector } from "@/lib/onboarding/store";
 import { fetchOnboardingMe } from "@/lib/api/onboarding";
 import { pendingInvitation } from "@/lib/onboarding/invite";
@@ -333,6 +340,27 @@ function SignInPage() {
       const serverRole =
         me.dashboard === "regulator" || me.dashboard === "partner" ? me.dashboard : null;
       if (serverRole && picked.roles.some((r) => r.id === serverRole)) role = serverRole;
+    }
+
+    // A Logistics compliance firm is decided by its application, not by the
+    // seat the server or this page suggests: until Beldium approves it, it
+    // waits on its onboarding dashboard (pending review); once approved it
+    // works the review desk. It is never sent to the haulage company
+    // registration, which the "partner" seat would otherwise open.
+    if (setup && picked.slug === "logistics" && role !== "regulator") {
+      if (isLogisticsComplianceFirm(setup)) {
+        if (!isSetupApproved(setup)) {
+          rememberOnboardingSector("logistics");
+          toast.info(
+            setup.stage === "draft"
+              ? `Your registration is ${setup.percent}% complete. Finish and submit it from your dashboard.`
+              : "Your application is with the Beldium verification team. Your workspace opens once it is approved.",
+          );
+          navigate({ to: LOGISTICS_FIRM_PENDING_HOME });
+          return;
+        }
+        role = LOGISTICS_FIRM_SEAT;
+      }
     }
 
     // A compliance desk is only open to an account whose organisation
