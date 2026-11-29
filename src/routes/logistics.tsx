@@ -6,6 +6,7 @@ import type { Role } from "@/verticals/logistics/mock-data";
 import { useSession } from "@/lib/session";
 import { useSignOut } from "@/lib/sign-out";
 import { roleIn } from "@/lib/verticals";
+import { storedOnboardingRole } from "@/lib/onboarding/store";
 
 export const Route = createFileRoute("/logistics")({
   head: () => ({
@@ -64,9 +65,11 @@ function PartnerOutlet() {
 
   useEffect(() => {
     if (needsRegistration)
+      // A compliance firm registered on this device goes to the compliance
+      // application it signed up for; anything else is a haulage company.
       navigate({
         to: "/onboarding/application",
-        search: { flow: "logistics-company" },
+        search: storedOnboardingRole() === "compliance-org" ? {} : { flow: "logistics-company" },
         replace: true,
       });
   }, [needsRegistration, navigate]);
