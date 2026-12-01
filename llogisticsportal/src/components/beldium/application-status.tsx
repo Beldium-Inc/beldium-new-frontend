@@ -96,7 +96,10 @@ export function UnderReviewDashboard({ record }: { record: ApplicationRecord }) 
             Your application was not approved
           </div>
           <p className="mt-1 text-sm text-muted-foreground">
-            Review the timeline for the reason, update your application and submit it again.
+            {record.rationale
+              ? `Reason from Beldium: ${record.rationale}`
+              : "Review the timeline for the reason."}{" "}
+            Update your application and submit it again.
           </p>
           <Button asChild size="sm" className="mt-4">
             <Link to="/application">Update and resubmit</Link>
@@ -209,6 +212,8 @@ function RequestCard({
 
   async function submit() {
     if (!message.trim()) return setError("Write a response before submitting.");
+    // The API only accepts a response that carries evidence from the application.
+    if (!file) return setError("Attach the requested document before submitting.");
     setBusy(true);
     setError("");
     try {
@@ -247,6 +252,11 @@ function RequestCard({
           {request.overdue ? " (overdue)" : ""}
         </p>
       ) : null}
+      {request.status === "Open" && request.reviewNotes ? (
+        <p className="mt-3 rounded-md border border-warning/40 bg-warning/10 px-3 py-2 text-sm text-foreground">
+          Sent back by the reviewer: {request.reviewNotes}
+        </p>
+      ) : null}
       {request.status === "Open" ? (
         <div className="mt-4 space-y-4 border-t border-border pt-4">
           <div className="space-y-2">
@@ -259,13 +269,16 @@ function RequestCard({
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor={`file-${request.id}`}>Evidence (optional)</Label>
+            <Label htmlFor={`file-${request.id}`}>Evidence (required)</Label>
             <input
               id={`file-${request.id}`}
               type="file"
               className="block text-sm text-muted-foreground file:mr-3 file:rounded-full file:border-0 file:bg-secondary file:px-3 file:py-1.5 file:text-xs file:font-medium file:text-secondary-foreground"
               onChange={(e) => setFile(e.target.files?.[0])}
             />
+            <p className="text-xs text-muted-foreground">
+              Upload the document asked for above. Beldium reviews it before closing the request.
+            </p>
           </div>
           {error ? <p className="text-sm text-destructive">{error}</p> : null}
           <Button size="sm" onClick={submit} disabled={busy}>

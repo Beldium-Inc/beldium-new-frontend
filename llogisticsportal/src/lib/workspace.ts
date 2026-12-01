@@ -35,6 +35,8 @@ export type RecordRequest = {
   overdue: boolean;
   status: "Open" | "Responded" | "Closed";
   response?: string | undefined;
+  /** The reviewer's note when sending a response back or closing the request. */
+  reviewNotes: string;
 };
 
 export type ApplicationRecord = {
@@ -51,6 +53,8 @@ export type ApplicationRecord = {
   timeline: { at: string; by: string; event: string }[];
   permittedScopes: string[];
   restrictedScopes: string[];
+  /** The reviewer's reasoning on the latest decision, empty until one is recorded. */
+  rationale: string;
 };
 
 export type WorkspaceState = {
@@ -164,12 +168,14 @@ export function useWorkspace(): WorkspaceState {
           overdue: r.is_overdue,
           status: r.status === "open" ? "Open" : r.status === "responded" ? "Responded" : "Closed",
           response: r.responses.at(-1)?.message,
+          reviewNotes: r.review_notes,
         })),
         timeline: (activity.data?.events ?? []).map((e) => ({
           at: when(e.created_at),
           by: e.actor_id ? "Beldium" : "System",
           event: pretty(e.event_type),
         })),
+        rationale: app?.rationale ?? "",
         permittedScopes: company.permitted_scopes,
         restrictedScopes: company.restricted_scopes,
       }
