@@ -67,7 +67,7 @@ import {
   type UploadDocumentInput,
 } from "./logistics";
 import { useHasTokens } from "./queries";
-import type { UUID } from "./types";
+import type { Paginated, UUID } from "./types";
 
 /**
  * Cache keys for the logistics register. Everything hangs off one
@@ -111,6 +111,31 @@ const LIST_STALE_TIME = 30_000;
 // filters and totals client-side over the whole set, so a partial page would
 // silently under-report.
 const FULL_PAGE: LogisticsListQuery = { page_size: 100 };
+
+/**
+ * Every page of a register list. The API caps a page at 100 rows, and the
+ * screens filter and count over the whole set, so stopping at the first page
+ * silently dropped companies, documents and requests once the register grew
+ * (newest uploads first, so a reviewer stopped seeing older companies' files,
+ * and companies past "M" never appeared). A caller asking for a specific page
+ * still gets just that page.
+ */
+async function allPages<T>(
+  fetchPage: (query: LogisticsListQuery) => Promise<Paginated<T>>,
+  query: LogisticsListQuery,
+): Promise<Paginated<T>> {
+  const first = await fetchPage(query);
+  if (query.page !== undefined || !first.next) return first;
+  const results = [...first.results];
+  let next: string | null = first.next;
+  // Bounded so a misbehaving count can never loop forever.
+  for (let page = 2; next && results.length < first.count && page <= 50; page++) {
+    const batch = await fetchPage({ ...query, page });
+    results.push(...batch.results);
+    next = batch.next;
+  }
+  return { ...first, next: null, previous: null, results };
+}
 
 function invalidateLogistics(queryClient: QueryClient): void {
   void queryClient.invalidateQueries({ queryKey: logisticsKeys.root });
@@ -165,7 +190,7 @@ export function useLogisticsCompanies(query: LogisticsListQuery = FULL_PAGE) {
   const hasTokens = useHasTokens();
   return useQuery({
     queryKey: logisticsKeys.companies(query),
-    queryFn: () => listCompanies(query),
+    queryFn: () => allPages(listCompanies, query),
     enabled: hasTokens,
     staleTime: LIST_STALE_TIME,
   });
@@ -193,7 +218,7 @@ export function useLogisticsVehicles(query: LogisticsListQuery = FULL_PAGE) {
   const hasTokens = useHasTokens();
   return useQuery({
     queryKey: logisticsKeys.vehicles(query),
-    queryFn: () => listVehicles(query),
+    queryFn: () => allPages(listVehicles, query),
     enabled: hasTokens,
     staleTime: LIST_STALE_TIME,
   });
@@ -203,7 +228,7 @@ export function useLogisticsDrivers(query: LogisticsListQuery = FULL_PAGE) {
   const hasTokens = useHasTokens();
   return useQuery({
     queryKey: logisticsKeys.drivers(query),
-    queryFn: () => listDrivers(query),
+    queryFn: () => allPages(listDrivers, query),
     enabled: hasTokens,
     staleTime: LIST_STALE_TIME,
   });
@@ -223,7 +248,7 @@ export function useLogisticsApplications(query: LogisticsListQuery = FULL_PAGE) 
   const hasTokens = useHasTokens();
   return useQuery({
     queryKey: logisticsKeys.applications(query),
-    queryFn: () => listApplications(query),
+    queryFn: () => allPages(listApplications, query),
     enabled: hasTokens,
     staleTime: LIST_STALE_TIME,
   });
@@ -273,7 +298,7 @@ export function useLogisticsDocuments(query: LogisticsListQuery = FULL_PAGE) {
   const hasTokens = useHasTokens();
   return useQuery({
     queryKey: logisticsKeys.documents(query),
-    queryFn: () => listLogisticsDocuments(query),
+    queryFn: () => allPages(listLogisticsDocuments, query),
     enabled: hasTokens,
     staleTime: LIST_STALE_TIME,
   });
@@ -301,7 +326,7 @@ export function useLogisticsRequests(query: LogisticsListQuery = FULL_PAGE) {
   const hasTokens = useHasTokens();
   return useQuery({
     queryKey: logisticsKeys.requests(query),
-    queryFn: () => listRequests(query),
+    queryFn: () => allPages(listRequests, query),
     enabled: hasTokens,
     staleTime: LIST_STALE_TIME,
   });
@@ -321,7 +346,7 @@ export function useLogisticsRestrictions(query: LogisticsListQuery = FULL_PAGE) 
   const hasTokens = useHasTokens();
   return useQuery({
     queryKey: logisticsKeys.restrictions(query),
-    queryFn: () => listRestrictions(query),
+    queryFn: () => allPages(listRestrictions, query),
     enabled: hasTokens,
     staleTime: LIST_STALE_TIME,
   });
@@ -331,7 +356,7 @@ export function useLogisticsNotifications(query: LogisticsListQuery = FULL_PAGE)
   const hasTokens = useHasTokens();
   return useQuery({
     queryKey: logisticsKeys.notifications(query),
-    queryFn: () => listNotifications(query),
+    queryFn: () => allPages(listNotifications, query),
     enabled: hasTokens,
     staleTime: LIST_STALE_TIME,
   });

@@ -26,6 +26,7 @@ import {
   useAddDocumentNote,
   useAssignReviewer,
   useStartReview,
+  useUploadLogisticsApplicationDocument,
 } from "@/lib/api/logistics-queries";
 import { useCurrentUser, useMyOrganisations } from "@/lib/api/queries";
 import { apiUrl } from "@/lib/api/config";
@@ -114,7 +115,7 @@ const DOC_STATUS: Record<Api.EvidenceStatus, DocStatus> = {
 };
 
 const APPLICATION_STATUS_LABEL: Record<Api.LogisticsApplicationStatus, CompanyStatus> = {
-  draft: "Pending Review",
+  draft: "Not Submitted",
   submitted: "Pending Review",
   under_review: "Under Review",
   awaiting_information: "Awaiting Information",
@@ -213,7 +214,7 @@ function fileSize(bytes: unknown): string {
     : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }
 
-function toDocument(row: Api.LogisticsDocument): ComplianceDocument {
+function toDocument(row: Api.LogisticsDocument, submittedAt?: string | null): ComplianceDocument {
   const meta = row.file_metadata ?? {};
   return {
     id: row.id,
@@ -226,7 +227,9 @@ function toDocument(row: Api.LogisticsDocument): ComplianceDocument {
     expires: row.expires_on ?? "-",
     size: fileSize(meta["size"]),
     uploadedBy: "",
-    uploadedAt: row.created_at.slice(0, 10),
+    uploadedAt: row.created_at.slice(0, 16).replace("T", " "),
+    version: row.version,
+    uploadedAfterSubmission: Boolean(submittedAt && row.created_at > submittedAt),
     status: DOC_STATUS[row.status],
     notes: [],
     originalName: row.original_name,
@@ -280,6 +283,7 @@ function toInfoRequest(
   row: Api.InformationRequest,
   companyId: string,
   companyName: string,
+  documentTitle: (id: string) => string,
 ): InfoRequest {
   const latest = row.responses[row.responses.length - 1];
   return {
@@ -293,27 +297,46 @@ function toInfoRequest(
     raisedAt: row.created_at.slice(0, 10),
     due: row.due_date,
     status: row.status === "open" ? "Open" : row.status === "responded" ? "Responded" : "Closed",
+    reviewNotes: row.review_notes,
+    overdue: row.is_overdue,
     ...(latest
       ? {
           response: {
-            at: latest.created_at.slice(0, 10),
+            at: latest.created_at.slice(0, 16).replace("T", " "),
             message: latest.message,
             files: latest.documents,
+            fileNames: latest.documents.map((id) => ({ id, name: documentTitle(id) })),
           },
         }
       : {}),
   };
 }
 
-function toNotification(row: Api.Notification): Notification {
+/** Tone and destination read off the title the API writes for each event. */
+function notificationKind(title: string): Pick<Notification, "tone" | "tab"> {
+  const t = title.toLowerCase();
+  if (t.startsWith("document rejected") || t.includes("not approved") || t.includes("restricted"))
+    return { tone: "critical", tab: t.startsWith("document") ? "documents" : "decision" };
+  if (t.startsWith("information requested") || t.startsWith("credential"))
+    return { tone: "warning", tab: "requests" };
+  if (t.startsWith("document uploaded")) return { tone: "info", tab: "documents" };
+  if (t.startsWith("response received") || t.startsWith("information request"))
+    return { tone: "info", tab: "requests" };
+  if (t.includes("approved") || t.startsWith("decision") || t.startsWith("application decision"))
+    return { tone: "success", tab: "decision" };
+  return { tone: "info", tab: "overview" };
+}
+
+function toNotification(row: Api.Notification, companyId?: string): Notification {
   return {
     id: row.id,
     audience: ["operator", "partner", "regulator", "admin"],
     title: row.title,
     body: row.body,
     at: row.created_at.slice(0, 16).replace("T", " "),
-    tone: "info",
     read: Boolean(row.read_at),
+    ...notificationKind(row.title),
+    ...(companyId ? { companyId } : {}),
   };
 }
 
@@ -364,8 +387,22 @@ interface Ctx {
       applicable: boolean;
     },
   ) => Promise<void>;
-  createRequest: (companyId: string, reason: string, message: string, items: string[]) => void;
-  respondToRequest: (requestId: string, message: string, files: string[]) => void;
+  /** Resolves once the API has recorded the request; rejects with its reason. */
+  createRequest: (
+    companyId: string,
+    reason: string,
+    message: string,
+    items: string[],
+  ) => Promise<void>;
+  /**
+   * Answer a request with evidence: each file is uploaded to the application
+   * first (the API wants document ids), then the response references them.
+   */
+  respondToRequest: (
+    requestId: string,
+    message: string,
+    files: { item: string; file: File }[],
+  ) => Promise<void>;
   /** Accept the partner's response, or send it back; rejects with the API's reason. */
   reviewResponse: (requestId: string, accepted: boolean, notes: string) => Promise<void>;
   /** Close a request that no longer needs an answer. */
@@ -422,6 +459,7 @@ export function AppStateProvider({
   const reviewSectionFor = useReviewLogisticsApplicationSection();
   const addDocumentNoteFor = useAddDocumentNote();
   const markReadFor = useMarkNotificationRead();
+  const uploadFor = useUploadLogisticsApplicationDocument();
 
   // Silence unused-hook warnings until a screen wires condition detail reads;
   // the endpoint is exposed through logistics-queries for that later use.
@@ -494,10 +532,24 @@ export function AppStateProvider({
       const documents = application
         ? documentsRaw.filter((doc) => doc.application === application.id)
         : [];
+      // The register lists every version; a reviewer works the current one,
+      // with the files it replaced kept underneath it.
+      const currentDocuments = documents
+        .filter((doc) => doc.is_current)
+        .map((doc) => ({
+          ...toDocument(doc, application?.submitted_at),
+          previousVersions: documents
+            .filter(
+              (old) =>
+                !old.is_current && old.document_type === doc.document_type && old.id !== doc.id,
+            )
+            .sort((a, b) => b.version - a.version)
+            .map((old) => toDocument(old, application?.submitted_at)),
+        }));
       const dashboardRow = dashboardByCompanyUuid.get(row.id);
       const baseStatus = application
         ? APPLICATION_STATUS_LABEL[application.status]
-        : "Pending Review";
+        : "Not Submitted";
       const status: CompanyStatus =
         (baseStatus === "Approved" || baseStatus === "Conditionally Approved") &&
         (dashboardRow?.expiring_documents ?? 0) > 0
@@ -551,7 +603,10 @@ export function AppStateProvider({
           safety: application?.sections.find((s) => s.key === "hs")?.score ?? 0,
           mineral: application?.sections.find((s) => s.key === "mineral")?.score ?? 0,
         },
-        checks: toCheckSections(application, documents),
+        checks: toCheckSections(
+          application,
+          documents.filter((doc) => doc.is_current),
+        ),
         conditions: (application?.conditions ?? []).map((c) => ({
           id: c.id,
           title: c.title,
@@ -569,7 +624,7 @@ export function AppStateProvider({
             reason: r.reason,
             automatic: r.automatic,
           })),
-        documents: documents.map(toDocument),
+        documents: currentDocuments,
         vehicles,
         drivers,
         activity: [],
@@ -598,6 +653,12 @@ export function AppStateProvider({
     return map;
   }, [companiesRaw]);
 
+  const documentTitleById = React.useMemo(() => {
+    const map = new Map<string, string>();
+    for (const row of documentsRaw) map.set(row.id, `${row.title} (${row.original_name})`);
+    return map;
+  }, [documentsRaw]);
+
   const requests = React.useMemo<InfoRequest[]>(
     () =>
       requestsRaw.map((row) => {
@@ -605,14 +666,26 @@ export function AppStateProvider({
         const companyId =
           (companyUuid && companyReferenceByUuid.get(companyUuid)) ?? row.application;
         const companyName = (companyUuid && companyNameByUuid.get(companyUuid)) ?? "";
-        return toInfoRequest(row, companyId, companyName);
+        return toInfoRequest(
+          row,
+          companyId,
+          companyName,
+          (id) => documentTitleById.get(id) ?? "Attached file",
+        );
       }),
-    [requestsRaw, applicationUuidToCompanyUuid, companyReferenceByUuid, companyNameByUuid],
+    [
+      requestsRaw,
+      applicationUuidToCompanyUuid,
+      companyReferenceByUuid,
+      companyNameByUuid,
+      documentTitleById,
+    ],
   );
 
   const notifications = React.useMemo(
-    () => notificationsRaw.map(toNotification),
-    [notificationsRaw],
+    () =>
+      notificationsRaw.map((row) => toNotification(row, companyReferenceByUuid.get(row.company))),
+    [notificationsRaw, companyReferenceByUuid],
   );
   const audit = React.useMemo(() => auditRaw.map(toAuditEntry), [auditRaw]);
 
@@ -750,12 +823,12 @@ export function AppStateProvider({
       if (!id) throw new Error("This company has no application to review.");
       await reviewSectionFor.mutateAsync({ id, key: key as LogisticsDomainKey, ...input });
     },
-    createRequest: (companyId, reason, message, items) => {
-      if (!canReview) return;
+    createRequest: async (companyId, reason, message, items) => {
+      reviewGuard();
       const id = applicationIdForCompany(companyId);
-      if (!id) return;
+      if (!id) throw new Error("This company has no application to request information on.");
       const due = new Date(Date.now() + 10 * 864e5).toISOString().slice(0, 10);
-      void createRequestFor.mutateAsync({ id, reason, message, items, due_date: due });
+      await createRequestFor.mutateAsync({ id, reason, message, items, due_date: due });
     },
     reviewResponse: async (requestId, accepted, notes) => {
       reviewGuard();
@@ -765,10 +838,24 @@ export function AppStateProvider({
       reviewGuard();
       await withdrawRequestFor.mutateAsync({ id: requestId, notes });
     },
-    respondToRequest: (requestId, message) => {
+    respondToRequest: async (requestId, message, files) => {
       const request = findRequest(requestId);
-      if (!request) return;
-      void respondFor.mutateAsync({ id: requestId, message, documents: [] });
+      if (!request) throw new Error("This request is no longer open.");
+      if (files.length === 0) throw new Error("Attach the requested documents before replying.");
+      const documents: string[] = [];
+      for (const [index, { item, file }] of files.entries()) {
+        const doc = await uploadFor.mutateAsync({
+          id: request.application,
+          // A type of its own per request and item, so a response is never
+          // mistaken for a new version of another file.
+          domain: "operational",
+          document_type: `information_request_evidence:${request.id}:${index + 1}`,
+          title: item,
+          file,
+        });
+        documents.push(doc.id);
+      }
+      await respondFor.mutateAsync({ id: requestId, message, documents });
     },
     recordDecision: async (companyId, decision, summary, conditions) => {
       reviewGuard();

@@ -178,7 +178,7 @@ function ApplicationsList() {
                               ? `Claimed by ${c.reviewer}`
                               : "Claim this application"
                         }
-                        disabled={c.claim !== "none"}
+                        disabled={c.claim !== "none" || c.status === "Not Submitted"}
                         onClick={() => {
                           claimApplication(c.id)
                             .then(() => toast.success(`You claimed ${c.name}`))
@@ -204,11 +204,13 @@ function ApplicationsList() {
                       <button
                         type="button"
                         title={
-                          c.claim === "other"
-                            ? `Claimed by ${c.reviewer}`
-                            : "Claim and start the review"
+                          c.status === "Not Submitted"
+                            ? "The company has not submitted its application yet"
+                            : c.claim === "other"
+                              ? `Claimed by ${c.reviewer}`
+                              : "Claim and start the review"
                         }
-                        disabled={c.claim === "other"}
+                        disabled={c.claim === "other" || c.status === "Not Submitted"}
                         onClick={() => {
                           startReview(c.id)
                             .then(() => toast.success(`Review started for ${c.name}`))
