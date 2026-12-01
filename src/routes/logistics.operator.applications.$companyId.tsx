@@ -68,8 +68,10 @@ const describeError = (err: unknown) =>
 type Tab = "overview" | "review" | "documents" | "risk" | "requests" | "decision" | "activity";
 
 export const Route = createFileRoute("/logistics/operator/applications/$companyId")({
-  validateSearch: (search: Record<string, unknown>) => ({
+  validateSearch: (search: Record<string, unknown>): { tab: Tab; doc?: string } => ({
     tab: (search["tab"] as Tab) ?? "overview",
+    // A document to open on the Document review tab (from a request response or notification).
+    ...(typeof search["doc"] === "string" ? { doc: search["doc"] } : {}),
   }),
   head: () => ({
     meta: [
@@ -158,8 +160,14 @@ function CompanyReview() {
             <RiskBadge risk={company.risk} score={company.riskScore} />
             <button
               type="button"
-              disabled={starting || company.claim === "other"}
-              title={company.claim === "other" ? `Claimed by ${company.reviewer}` : undefined}
+              disabled={starting || company.claim === "other" || company.status === "Not Submitted"}
+              title={
+                company.status === "Not Submitted"
+                  ? "The company has not submitted its application yet"
+                  : company.claim === "other"
+                    ? `Claimed by ${company.reviewer}`
+                    : undefined
+              }
               onClick={() => {
                 // Only a submitted application can be started; one you already
                 // hold and have in review is simply resumed.
@@ -183,11 +191,13 @@ function CompanyReview() {
               className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--brand)] px-3 py-2 text-xs font-medium text-white hover:bg-[var(--brand)]/90 disabled:opacity-40"
             >
               <ShieldCheck className="h-3.5 w-3.5" />{" "}
-              {company.claim === "other"
-                ? `Claimed by ${company.reviewer}`
-                : company.claim === "none"
-                  ? "Claim & start review"
-                  : "Start / resume review"}
+              {company.status === "Not Submitted"
+                ? "Not submitted yet"
+                : company.claim === "other"
+                  ? `Claimed by ${company.reviewer}`
+                  : company.claim === "none"
+                    ? "Claim & start review"
+                    : "Start / resume review"}
             </button>
           </>
         }
@@ -671,9 +681,19 @@ const BLANK_RECORD: VerificationRecord = {
   nextReview: "",
 };
 
+/** A pending file the company uploaded after submitting: nobody on the desk has looked at it yet. */
+const isNewUpload = (d: Company["documents"][number]) =>
+  d.status === "pending" && Boolean(d.uploadedAfterSubmission);
+
 function DocumentsTab({ company }: { company: Company }) {
   const { reviewDocument, addDocumentNote } = useApp();
-  const [selectedId, setSelectedId] = React.useState(company.documents[0]?.id ?? "");
+  const { doc } = Route.useSearch();
+  const firstNew = company.documents.find(isNewUpload);
+  const [selectedId, setSelectedId] = React.useState(
+    (doc && company.documents.some((d) => d.id === doc) ? doc : firstNew?.id) ??
+      company.documents[0]?.id ??
+      "",
+  );
   const [filter, setFilter] = React.useState("All");
   const [note, setNote] = React.useState("");
   const [reviewNote, setReviewNote] = React.useState("");
@@ -688,8 +708,19 @@ function DocumentsTab({ company }: { company: Company }) {
   const [busy, setBusy] = React.useState<"verified" | "rejected" | "note" | null>(null);
   const [requesting, setRequesting] = React.useState(false);
   const selected = company.documents.find((d) => d.id === selectedId) ?? company.documents[0];
-  const categories = ["All", ...Array.from(new Set(company.documents.map((d) => d.category)))];
-  const list = company.documents.filter((d) => filter === "All" || d.category === filter);
+  const newCount = company.documents.filter(isNewUpload).length;
+  const categories = [
+    "All",
+    ...(newCount ? ["New uploads"] : []),
+    ...Array.from(new Set(company.documents.map((d) => d.category))),
+  ];
+  const list = company.documents
+    .filter(
+      (d) =>
+        filter === "All" || (filter === "New uploads" ? isNewUpload(d) : d.category === filter),
+    )
+    // New uploads first, so a resubmission is the first thing the reviewer sees.
+    .sort((a, b) => Number(isNewUpload(b)) - Number(isNewUpload(a)));
 
   // The download endpoint sits behind the bearer token, so the file is fetched
   // with it once and reused for the preview, "View" and "Download".
@@ -754,7 +785,7 @@ function DocumentsTab({ company }: { company: Company }) {
     <div className="grid gap-4 xl:grid-cols-[360px_1fr]">
       <Panel
         title="Submitted documents"
-        description={`${company.documents.length} files`}
+        description={`${company.documents.length} files${newCount ? ` · ${newCount} new since submission` : ""}`}
         bodyClassName="p-0"
       >
         <div className="flex flex-wrap gap-1.5 border-b border-border p-3">
@@ -794,6 +825,16 @@ function DocumentsTab({ company }: { company: Company }) {
                     {d.category} · {d.type} · {d.size}
                   </span>
                   <span className="mt-1 flex flex-wrap gap-1">
+                    {isNewUpload(d) ? (
+                      <Pill tone="warning" className="px-2 text-[10px]">
+                        New upload
+                      </Pill>
+                    ) : null}
+                    {(d.version ?? 1) > 1 ? (
+                      <Pill tone="info" className="px-2 text-[10px]">
+                        v{d.version} · replaces earlier file
+                      </Pill>
+                    ) : null}
                     <DocStatusBadge status={d.status} />
                     {d.reviewTags?.map((t) => (
                       <Pill key={t.code + t.detail} tone={t.tone} className="px-2 text-[10px]">
@@ -811,7 +852,7 @@ function DocumentsTab({ company }: { company: Company }) {
       {selected ? (
         <Panel
           title={selected.name}
-          description={`${selected.category} · uploaded ${selected.uploadedAt} by ${selected.uploadedBy}`}
+          description={`${selected.category} · uploaded ${selected.uploadedAt}${(selected.version ?? 1) > 1 ? ` · version ${selected.version}` : ""}${selected.uploadedBy ? ` by ${selected.uploadedBy}` : ""}`}
           actions={<DocStatusBadge status={selected.status} />}
         >
           <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
@@ -975,8 +1016,8 @@ function DocumentsTab({ company }: { company: Company }) {
                     ["Expires", selected.expires],
                     ["File type", selected.type],
                     ["File size", selected.size],
-                    ["Uploaded by", selected.uploadedBy],
                     ["Uploaded", selected.uploadedAt],
+                    ["Version", String(selected.version ?? 1)],
                     ...(selected.fileDetails ?? []),
                   ].map(([k, v]) => (
                     <div key={k} className="flex justify-between gap-3">
@@ -986,6 +1027,35 @@ function DocumentsTab({ company }: { company: Company }) {
                   ))}
                 </dl>
               </div>
+
+              {selected.previousVersions?.length ? (
+                <div className="rounded-xl border border-border p-4">
+                  <p className="font-display text-xs font-semibold text-[var(--brand)]">
+                    Earlier versions
+                  </p>
+                  <p className="mt-0.5 mb-3 text-[11px] text-muted-foreground">
+                    The company replaced these with the file above.
+                  </p>
+                  <ul className="space-y-2.5 text-xs">
+                    {selected.previousVersions.map((old) => (
+                      <li key={old.id}>
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-medium text-[var(--brand)]">
+                            v{old.version} · {old.originalName || old.name}
+                          </span>
+                          <DocStatusBadge status={old.status} />
+                        </div>
+                        <p className="text-muted-foreground">
+                          Uploaded {old.uploadedAt}
+                          {old.reviewNotes && old.status === "rejected"
+                            ? ` · rejected: ${old.reviewNotes}`
+                            : ""}
+                        </p>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ) : null}
 
               {selected.reviewTags?.length ? (
                 <div className="rounded-xl border border-border p-4">
@@ -1262,16 +1332,45 @@ function RiskTab({ company }: { company: Company }) {
 /* ---------------------------- Requests ---------------------------- */
 
 export function RequestInfoModal({
-  companyId,
+  companyId: fixedCompanyId,
   onClose,
 }: {
-  companyId: string;
+  /** Omit to let the reviewer pick the company (from the register-wide requests page). */
+  companyId?: string;
   onClose: () => void;
 }) {
-  const { createRequest } = useApp();
+  const { createRequest, companies } = useApp();
+  // Only applications already with the desk can take a request.
+  const choices = companies.filter((c) =>
+    ["Under Review", "Awaiting Information", "Conditionally Approved"].includes(c.status),
+  );
+  const [pickedCompanyId, setPickedCompanyId] = React.useState(choices[0]?.id ?? "");
+  const companyId = fixedCompanyId ?? pickedCompanyId;
   const [reason, setReason] = React.useState(REQUEST_REASONS[0]);
   const [message, setMessage] = React.useState("");
   const [items, setItems] = React.useState("");
+  const [sending, setSending] = React.useState(false);
+
+  const send = async () => {
+    setSending(true);
+    try {
+      await createRequest(
+        companyId,
+        reason ?? "Additional information required",
+        message.trim(),
+        items
+          .split("\n")
+          .map((i) => i.trim())
+          .filter(Boolean),
+      );
+      toast.success("Information request sent to partner");
+      onClose();
+    } catch (err) {
+      toast.error("The request was not sent", { description: describeError(err) });
+    } finally {
+      setSending(false);
+    }
+  };
 
   return (
     <div className="fixed inset-0 z-50 grid place-items-center bg-[var(--brand)]/40 p-4">
@@ -1290,6 +1389,27 @@ export function RequestInfoModal({
           </button>
         </header>
         <div className="space-y-3.5 px-5 py-4">
+          {fixedCompanyId ? null : (
+            <div>
+              <label className="mb-1.5 block text-xs font-medium text-[var(--brand)]">
+                Company
+              </label>
+              <select
+                value={pickedCompanyId}
+                onChange={(e) => setPickedCompanyId(e.target.value)}
+                className="w-full rounded-lg border border-input bg-white px-3 py-2 text-sm outline-none focus:border-[var(--link)]"
+              >
+                {choices.length === 0 ? (
+                  <option value="">No application under review</option>
+                ) : null}
+                {choices.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name} ({c.id})
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
           <div>
             <label className="mb-1.5 block text-xs font-medium text-[var(--brand)]">Reason</label>
             <select
@@ -1337,23 +1457,11 @@ export function RequestInfoModal({
           </button>
           <button
             type="button"
-            disabled={!message.trim()}
-            onClick={() => {
-              createRequest(
-                companyId,
-                reason ?? "Additional information required",
-                message.trim(),
-                items
-                  .split("\n")
-                  .map((i) => i.trim())
-                  .filter(Boolean),
-              );
-              toast.success("Information request sent to partner");
-              onClose();
-            }}
+            disabled={!message.trim() || !companyId || sending}
+            onClick={() => void send()}
             className="rounded-lg bg-[var(--brand)] px-3 py-2 text-xs font-medium text-white disabled:opacity-40"
           >
-            Send request
+            {sending ? "Sending…" : "Send request"}
           </button>
         </footer>
       </div>
@@ -1429,7 +1537,8 @@ function RequestsTab({ company }: { company: Company }) {
                   {r.status}
                 </Pill>
                 <span className="ml-auto text-xs text-muted-foreground">
-                  {r.id} · raised {r.raisedAt} by {r.raisedBy} · due {r.due}
+                  raised {r.raisedAt} · due {r.due}
+                  {r.overdue && r.status === "Open" ? " (overdue)" : ""}
                 </span>
               </div>
               <p className="mt-2 text-sm text-muted-foreground">{r.message}</p>
@@ -1448,10 +1557,16 @@ function RequestsTab({ company }: { company: Company }) {
                     Partner response · {r.response.at}
                   </p>
                   <p className="mt-0.5 text-muted-foreground">{r.response.message}</p>
-                  {r.response.files.map((f) => (
-                    <p key={f} className="mt-1 flex items-center gap-1.5 text-[var(--link)]">
-                      <FileText className="h-3 w-3" /> {f}
-                    </p>
+                  {(r.response.fileNames ?? []).map((f) => (
+                    <Link
+                      key={f.id}
+                      to="/logistics/operator/applications/$companyId"
+                      params={{ companyId: company.id }}
+                      search={{ tab: "documents", doc: f.id }}
+                      className="mt-1 flex items-center gap-1.5 text-[var(--link)] hover:underline"
+                    >
+                      <FileText className="h-3 w-3" /> {f.name}
+                    </Link>
                   ))}
                 </div>
               ) : null}

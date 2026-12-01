@@ -1,20 +1,22 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { CheckCheck } from "lucide-react";
 import { AppShell } from "@/verticals/logistics/AppShell";
-import { PageHeader, Panel, Pill } from "@/verticals/logistics/bits";
+import { PageHeader } from "@/verticals/logistics/bits";
+import { NotificationList } from "@/verticals/logistics/notification-list";
 import { useApp } from "@/verticals/logistics/store";
 
 export const Route = createFileRoute("/logistics/partner/activity")({
   head: () => ({
     meta: [
-      { title: "Activity | Beldium Logistics Partner Portal" },
+      { title: "Notifications | Beldium Logistics Partner Portal" },
       {
         name: "description",
-        content: "Full activity timeline between your company and Beldium compliance.",
+        content: "Messages from Beldium compliance about your company's application.",
       },
-      { property: "og:title", content: "Activity | Beldium Logistics Partner Portal" },
+      { property: "og:title", content: "Notifications | Beldium Logistics Partner Portal" },
       {
         property: "og:description",
-        content: "Timeline of submissions, reviews and platform notices.",
+        content: "Information requests, document reviews and decisions.",
       },
     ],
   }),
@@ -22,49 +24,30 @@ export const Route = createFileRoute("/logistics/partner/activity")({
 });
 
 function ActivityPage() {
-  const { myCompany } = useApp();
-  const c = myCompany!;
+  const { myCompany, markAllRead } = useApp();
 
   return (
     <AppShell
       role="partner"
       breadcrumbs={[
-        { label: "Sahel Haulage & Minerals Ltd", to: "/logistics/partner" },
-        { label: "Activity" },
+        { label: myCompany?.name ?? "Your company", to: "/logistics/partner" },
+        { label: "Notifications" },
       ]}
     >
       <PageHeader
-        title="Activity"
-        description="Everything that has happened on your Beldium account."
+        title="Notifications"
+        description="What Beldium compliance has asked for, reviewed and decided. Open one to act on it."
+        actions={
+          <button
+            type="button"
+            onClick={markAllRead}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-white px-3 py-2 text-xs font-medium text-[var(--brand)] hover:border-[var(--link)]/50"
+          >
+            <CheckCheck className="h-3.5 w-3.5" /> Mark all read
+          </button>
+        }
       />
-      <Panel bodyClassName="p-0">
-        <ul className="divide-y divide-border">
-          {c.activity.map((a) => (
-            <li key={a.id} className="flex flex-wrap items-center gap-3 px-5 py-3.5">
-              <Pill
-                tone={
-                  a.channel === "Operator"
-                    ? "info"
-                    : a.channel === "System"
-                      ? "neutral"
-                      : a.channel === "Regulator"
-                        ? "warning"
-                        : "success"
-                }
-              >
-                {a.channel}
-              </Pill>
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium text-[var(--brand)]">{a.action}</p>
-                <p className="text-xs text-muted-foreground">{a.detail}</p>
-              </div>
-              <span className="text-xs text-muted-foreground">
-                {a.actor} · {a.at}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </Panel>
+      <NotificationList side="partner" />
     </AppShell>
   );
 }

@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 
 import {
@@ -26,6 +26,17 @@ export const Route = createFileRoute("/portal/notifications")({
   head: () => ({ meta: [{ title: "Notifications - Beldium Logistics Hub" }] }),
   component: NotificationsPage,
 });
+
+/** Where a compliance notification is dealt with, read off the title the API writes. */
+function destination(title: string): { to: string; label: string } | null {
+  const t = title.toLowerCase();
+  if (t.startsWith("information request"))
+    return { to: "/portal/requests", label: "Open requests" };
+  if (t.startsWith("document rejected") || t.startsWith("credential"))
+    return { to: "/portal/documents", label: "Open documents" };
+  if (t.startsWith("application")) return { to: "/portal", label: "View status" };
+  return null;
+}
 
 function NotificationsPage() {
   const { record } = useWorkspace();
@@ -57,7 +68,21 @@ function NotificationsPage() {
           />
           <div>
             <div className={cn("text-sm", !n.read_at && "font-medium")}>{n.title}</div>
-            <div className="text-xs text-muted-foreground">{n.body}</div>
+            <div className="text-xs whitespace-pre-line text-muted-foreground">{n.body}</div>
+            {(() => {
+              const go = destination(n.title);
+              return go ? (
+                <Link
+                  to={go.to}
+                  onClick={() => {
+                    if (!n.read_at) markNotification.mutate(n.id);
+                  }}
+                  className="mt-1 inline-block text-xs font-medium text-primary hover:underline"
+                >
+                  {go.label}
+                </Link>
+              ) : null;
+            })()}
           </div>
         </div>
       ),

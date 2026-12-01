@@ -100,7 +100,7 @@ const NAV: Record<Role, { group: string; items: NavItem[] }[]> = {
         { to: "/logistics/partner/fleet", label: "Fleet", icon: Truck },
         { to: "/logistics/partner/drivers", label: "Drivers", icon: Users },
         { to: "/logistics/partner/documents", label: "Documents", icon: FileText },
-        { to: "/logistics/partner/activity", label: "Activity", icon: History },
+        { to: "/logistics/partner/activity", label: "Notifications", icon: Bell },
         { to: "/logistics/team", label: "Team", icon: Users },
         { to: "/logistics/security", label: "Security", icon: KeyRound },
       ],
@@ -330,7 +330,7 @@ export function AppShell({
                   role === "operator"
                     ? "/logistics/operator/notifications"
                     : role === "partner"
-                      ? "/logistics/partner"
+                      ? "/logistics/partner/activity"
                       : role === "regulator"
                         ? "/logistics/regulator/notifications"
                         : "/logistics/admin"

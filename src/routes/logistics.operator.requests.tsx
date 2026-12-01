@@ -25,7 +25,7 @@ export const Route = createFileRoute("/logistics/operator/requests")({
 });
 
 function RequestsPage() {
-  const { requests, companies } = useApp();
+  const { requests } = useApp();
   const [query, setQuery] = React.useState("");
   const [status, setStatus] = React.useState("All");
   const [open, setOpen] = React.useState(false);
@@ -101,7 +101,8 @@ function RequestsPage() {
                 {r.company}
               </Link>
               <span className="ml-auto text-xs text-muted-foreground">
-                {r.id} · raised {r.raisedAt} · due {r.due}
+                raised {r.raisedAt} · due {r.due}
+                {r.overdue && r.status === "Open" ? " (overdue)" : ""}
               </span>
             </div>
             <p className="mt-2 text-sm text-muted-foreground">{r.message}</p>
@@ -120,6 +121,17 @@ function RequestsPage() {
                   Partner response · {r.response.at}
                 </p>
                 <p className="mt-0.5 text-muted-foreground">{r.response.message}</p>
+                {(r.response.fileNames ?? []).map((f) => (
+                  <Link
+                    key={f.id}
+                    to="/logistics/operator/applications/$companyId"
+                    params={{ companyId: r.companyId }}
+                    search={{ tab: "documents", doc: f.id }}
+                    className="mt-1 flex items-center gap-1.5 text-[var(--link)] hover:underline"
+                  >
+                    <FileText className="h-3 w-3" /> {f.name}
+                  </Link>
+                ))}
               </div>
             ) : null}
           </Panel>
@@ -132,9 +144,7 @@ function RequestsPage() {
           </Panel>
         ) : null}
       </div>
-      {open && companies[0] ? (
-        <RequestInfoModal companyId={companies[0].id} onClose={() => setOpen(false)} />
-      ) : null}
+      {open ? <RequestInfoModal onClose={() => setOpen(false)} /> : null}
     </AppShell>
   );
 }

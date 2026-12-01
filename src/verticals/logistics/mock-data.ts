@@ -17,6 +17,8 @@ export type DocStatus = "pending" | "verified" | "rejected" | "replacement";
 export type CheckStatus = "passed" | "attention" | "pending" | "failed";
 
 export type CompanyStatus =
+  /** Registered or started an application, but never submitted it: nothing for the desk yet. */
+  | "Not Submitted"
   | "Under Review"
   | "Pending Review"
   | "Awaiting Information"
@@ -53,6 +55,12 @@ export interface ComplianceDocument {
   reviewTags?: { code: string; tone: "info" | "warning"; label: string; detail: string }[];
   /** What the file records about how it was made, as label and value. */
   fileDetails?: [string, string][];
+  /** 1 for a first upload; higher when the company replaced an earlier file. */
+  version?: number;
+  /** Uploaded after the application was submitted, so a reviewer has not seen it yet. */
+  uploadedAfterSubmission?: boolean;
+  /** Earlier uploads this file replaced, newest first. */
+  previousVersions?: ComplianceDocument[];
 }
 
 export interface CheckItem {
@@ -231,7 +239,17 @@ export interface InfoRequest {
   raisedAt: string;
   due: string;
   status: "Open" | "Responded" | "Closed";
-  response?: { at: string; message: string; files: string[] };
+  response?: {
+    at: string;
+    message: string;
+    /** Document ids, as the API sends them. */
+    files: string[];
+    /** The same files by name, for display. */
+    fileNames?: { id: string; name: string }[];
+  };
+  /** What the reviewer said when sending a response back or closing the request. */
+  reviewNotes?: string;
+  overdue?: boolean;
 }
 
 export interface AuditEntry {
@@ -252,6 +270,10 @@ export interface Notification {
   at: string;
   tone: "info" | "warning" | "critical" | "success";
   read: boolean;
+  /** The company it is about, by its Beldium reference, when it is still on the register. */
+  companyId?: string;
+  /** Which tab of the company's application the notification points at. */
+  tab?: "documents" | "requests" | "decision" | "overview";
 }
 
 export const REQUEST_REASONS = [
