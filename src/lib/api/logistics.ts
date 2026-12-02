@@ -364,6 +364,18 @@ export interface ApprovalCondition {
   created_at: string;
 }
 
+/** One row of the applicant milestone email delivery log (LC-02). */
+export interface MilestoneEmail {
+  id: UUID;
+  event: "submitted" | "picked_up" | "verified";
+  status: "pending" | "sent" | "failed";
+  recipient: string;
+  attempts: number;
+  last_error: string;
+  created_at: string;
+  sent_at: string | null;
+}
+
 export interface LogisticsApplication {
   id: UUID;
   company: UUID;
@@ -379,6 +391,8 @@ export interface LogisticsApplication {
   domain_weights: Record<string, number>;
   sections: DomainReview[];
   conditions: ApprovalCondition[];
+  /** Applicant milestone emails and whether each was delivered. */
+  milestone_emails?: MilestoneEmail[];
   progress: {
     percent: number;
     checks: Record<string, boolean>;

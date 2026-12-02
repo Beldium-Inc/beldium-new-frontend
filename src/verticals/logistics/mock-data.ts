@@ -199,8 +199,21 @@ export interface CompanyDeclaration {
   operating: LogisticsOperatingProfile;
 }
 
+export interface CompanyMilestoneEmail {
+  id: string;
+  event: "submitted" | "picked_up" | "verified";
+  status: "pending" | "sent" | "failed";
+  recipient: string;
+  attempts: number;
+  lastError: string;
+  createdAt: string;
+  sentAt: string;
+}
+
 export interface Company {
   declared?: CompanyDeclaration;
+  /** Applicant milestone emails and their delivery (LC-02). */
+  milestoneEmails?: CompanyMilestoneEmail[];
   /** Approval conditions recorded on the application. */
   conditions?: CompanyCondition[];
   /** Service scopes currently restricted for this company. */

@@ -2038,7 +2038,60 @@ function DecisionTab({ company }: { company: Company }) {
 
 /* ---------------------------- Activity ---------------------------- */
 
+const MILESTONE_LABEL = {
+  submitted: "Application received",
+  picked_up: "Picked up for review",
+  verified: "Fully verified",
+} as const;
+
+/** The milestone emails the applicant was sent, and whether each arrived (LC-02). */
+function MilestoneEmails({ company }: { company: Company }) {
+  const emails = company.milestoneEmails ?? [];
+  return (
+    <Panel
+      title="Applicant emails"
+      description="Sent once at each milestone. Failed sends are retried automatically."
+      bodyClassName="p-0"
+    >
+      {emails.length === 0 ? (
+        <p className="px-5 py-4 text-xs text-muted-foreground">No milestone email yet.</p>
+      ) : (
+        <ul className="divide-y divide-border">
+          {emails.map((e) => (
+            <li key={e.id} className="flex flex-wrap items-center gap-2 px-5 py-3">
+              <p className="text-sm font-medium text-[var(--brand)]">{MILESTONE_LABEL[e.event]}</p>
+              <Pill
+                tone={e.status === "sent" ? "success" : e.status === "failed" ? "danger" : "info"}
+              >
+                {e.status === "sent" ? "Delivered" : e.status === "failed" ? "Failed" : "Sending"}
+              </Pill>
+              <span className="ml-auto text-xs text-muted-foreground">
+                {e.sentAt || e.createdAt}
+              </span>
+              <p className="w-full text-xs text-muted-foreground">
+                To {e.recipient || "no address on file"}
+                {e.status === "failed"
+                  ? ` · ${e.attempts} attempt${e.attempts === 1 ? "" : "s"}${e.lastError ? ` · ${e.lastError}` : ""}`
+                  : ""}
+              </p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Panel>
+  );
+}
+
 function ActivityTab({ company }: { company: Company }) {
+  return (
+    <div className="space-y-4">
+      <MilestoneEmails company={company} />
+      <ActivityLog company={company} />
+    </div>
+  );
+}
+
+function ActivityLog({ company }: { company: Company }) {
   return (
     <Panel
       title="Case activity"

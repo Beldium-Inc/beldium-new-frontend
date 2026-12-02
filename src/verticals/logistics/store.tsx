@@ -631,6 +631,16 @@ export function AppStateProvider({
           application,
           documents.filter((doc) => doc.is_current),
         ),
+        milestoneEmails: (application?.milestone_emails ?? []).map((e) => ({
+          id: e.id,
+          event: e.event,
+          status: e.status,
+          recipient: e.recipient,
+          attempts: e.attempts,
+          lastError: e.last_error,
+          createdAt: e.created_at.slice(0, 16).replace("T", " "),
+          sentAt: e.sent_at?.slice(0, 16).replace("T", " ") ?? "",
+        })),
         conditions: (application?.conditions ?? []).map((c) => ({
           id: c.id,
           title: c.title,
