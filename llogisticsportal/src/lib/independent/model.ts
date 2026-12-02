@@ -95,6 +95,83 @@ export interface IndependentBackendState {
   documents: Record<string, string>;
 }
 
+/** Solid minerals an operator can declare (LC-03). Keys match the backend declaration. */
+export const MINERALS: [string, string][] = [
+  ["tin_ore", "Tin ore or concentrate"],
+  ["columbite", "Columbite or tantalite"],
+  ["lithium", "Lithium ore"],
+  ["lead_zinc", "Lead or zinc ore"],
+  ["gold", "Gold ore"],
+  ["barite", "Barite"],
+  ["coal", "Coal"],
+  ["limestone", "Limestone"],
+  ["granite", "Granite or aggregate"],
+  ["gypsum", "Gypsum"],
+  ["other", "Other mineral"],
+];
+
+export const HAULAGE_SERVICES: [string, string][] = [
+  ["mine_to_warehouse", "Mine site to warehouse"],
+  ["mine_to_processing", "Mine site to processing plant"],
+  ["facility_to_port", "Facility to port or export terminal"],
+  ["inter_facility", "Between facilities"],
+  ["other", "Other mineral haulage"],
+];
+
+export const VEHICLE_ACCESS: [string, string][] = [
+  ["owned", "Vehicles I own"],
+  ["leased", "Leased vehicles"],
+  ["contracted", "Contracted vehicles"],
+  ["assigned_vehicle", "A vehicle assigned to me by a fleet owner"],
+  ["driver_only", "Driver only, no vehicle of my own"],
+];
+
+export const CUSTODY_DECLARATIONS: [CustodyKey, string][] = [
+  ["loading", "I record the quantity and condition of every load at the loading point."],
+  ["weighing", "I obtain a weighbridge or equivalent weight record for every load."],
+  ["securing", "I seal, cover and secure mineral loads for the whole journey."],
+  ["delivery_evidence", "I obtain signed delivery evidence at the destination."],
+  ["incident_reporting", "I report any loss, spillage, diversion or incident on a mineral load."],
+];
+
+export type CustodyKey =
+  "loading" | "weighing" | "securing" | "delivery_evidence" | "incident_reporting";
+
+/** The independent operator's answer to "Do you transport solid minerals?" and what follows. */
+export interface MineralDeclaration {
+  /** Undefined until the operator answers. */
+  transports?: boolean | undefined;
+  minerals: string[];
+  mineralsOther: string;
+  haulage: string[];
+  vehicleAccess: string[];
+  /** Tonnes, as typed. */
+  payloadPerTrip: string;
+  monthlyTonnes: string;
+  /** Driver-only operators may say capacity follows the vehicle they are assigned. */
+  dependsOnAssignedVehicle: boolean;
+  authorisation: {
+    status?: "held" | "not_applicable" | undefined;
+    reference: string;
+    issuer: string;
+    expiresOn: string;
+    reason: string;
+  };
+  custody: Partial<Record<CustodyKey, boolean>>;
+}
+
+export const emptyMineralDeclaration = (): MineralDeclaration => ({
+  minerals: [],
+  mineralsOther: "",
+  haulage: [],
+  vehicleAccess: [],
+  payloadPerTrip: "",
+  monthlyTonnes: "",
+  dependsOnAssignedVehicle: false,
+  authorisation: { reference: "", issuer: "", expiresOn: "", reason: "" },
+  custody: {},
+});
+
 export interface IndependentApplication {
   operatorId: string;
   backend?: IndependentBackendState | undefined;
@@ -107,6 +184,8 @@ export interface IndependentApplication {
   vehicles: IndVehicle[];
   licence: Fields;
   scope: Fields;
+  /** Absent on drafts saved before LC-03; read it through mineralOf(). */
+  mineral?: MineralDeclaration | undefined;
   authorizations: Record<string, boolean>;
   evidence: Record<string, EvidencePlaceholder>;
   declarations: Record<string, boolean>;
@@ -209,14 +288,104 @@ export function newIndependentApplication(
 export const claimsRegisteredBusiness = (a: IndependentApplication) =>
   val(a.profile, "registeredBusiness") === "Yes";
 
+export const mineralOf = (a: IndependentApplication): MineralDeclaration => ({
+  ...emptyMineralDeclaration(),
+  ...a.mineral,
+});
+
+/** Same rule as the backend: services naming mineral haulage always make the domain apply. */
+export const servicesMentionMinerals = (a: IndependentApplication) =>
+  /mineral/i.test(val(a.profile, "services"));
+
+/**
+ * Whether the Mineral transport domain applies. The explicit answer decides;
+ * keyword guesses on cargo text no longer do (LC-03).
+ */
 export const carriesMinerals = (a: IndependentApplication) =>
-  /mineral|ore|bulk|lithium|tin|lead|zinc|gold|granite|coal|barite/i.test(
-    `${val(a.scope, "cargo")} ${val(a.scope, "minerals")}`,
-  );
+  mineralOf(a).transports === true || servicesMentionMinerals(a);
+
+const positive = (s: string) => Number(s) > 0;
+
+/** What is still missing from the mineral haulage declaration. Mirrors logistics/mineral.py. */
+export function mineralMissing(a: IndependentApplication, on = today()): string[] {
+  const m = mineralOf(a);
+  if (m.transports === undefined) return ["Answer whether you transport solid minerals"];
+  if (m.transports === false)
+    return servicesMentionMinerals(a)
+      ? ["Your services name mineral haulage, so answer Yes or change your services"]
+      : [];
+  const missing: string[] = [];
+  if (!m.minerals.length) missing.push("Minerals you transport");
+  if (m.minerals.includes("other") && !m.mineralsOther.trim())
+    missing.push("Name the other mineral");
+  if (!m.haulage.length) missing.push("Haulage services");
+  if (!m.vehicleAccess.length) missing.push("Vehicle access");
+  if (m.dependsOnAssignedVehicle && !m.vehicleAccess.includes("driver_only"))
+    missing.push("Capacity can follow an assigned vehicle only for driver-only operators");
+  if (!m.dependsOnAssignedVehicle) {
+    if (!positive(m.payloadPerTrip)) missing.push("Payload per trip in tonnes");
+    if (!positive(m.monthlyTonnes)) missing.push("Monthly mineral capacity in tonnes");
+  }
+  if (!list(val(a.scope, "states")).length) missing.push("Operating states");
+  if (!val(a.scope, "corridors")) missing.push("Corridors / routes");
+  const auth = m.authorisation;
+  if (!auth.status) missing.push("Authorisation");
+  else if (auth.status === "held") {
+    if (!auth.reference.trim()) missing.push("Authorisation reference");
+    if (!auth.issuer.trim()) missing.push("Authorisation issuer");
+    if (!auth.expiresOn) missing.push("Authorisation expiry date");
+    else if (auth.expiresOn < on) missing.push("Authorisation must not be expired");
+  } else if (!auth.reason.trim()) missing.push("Why no mineral authorisation applies");
+  if (!CUSTODY_DECLARATIONS.every(([k]) => m.custody[k])) missing.push("All custody declarations");
+  return missing;
+}
+
+/** The structured declaration the backend validates and the reviewer reads. */
+export function mineralSectionData(a: IndependentApplication): Record<string, unknown> {
+  const m = mineralOf(a);
+  if (m.transports !== true) return { transports_minerals: false };
+  const auth = m.authorisation;
+  return {
+    transports_minerals: true,
+    minerals: m.minerals,
+    ...(m.minerals.includes("other") ? { minerals_other: m.mineralsOther.trim() } : {}),
+    haulage_services: m.haulage,
+    vehicle_access: m.vehicleAccess,
+    ...(m.dependsOnAssignedVehicle
+      ? { capacity_depends_on_assigned_vehicle: true }
+      : {
+          payload_tonnes_per_trip: Number(m.payloadPerTrip),
+          monthly_capacity_tonnes: Number(m.monthlyTonnes),
+        }),
+    operating_states: list(val(a.scope, "states")),
+    corridors: list(val(a.scope, "corridors")),
+    authorisation:
+      auth.status === "held"
+        ? {
+            status: "held",
+            reference: auth.reference.trim(),
+            issuer: auth.issuer.trim(),
+            expires_on: auth.expiresOn,
+          }
+        : { status: "not_applicable", not_applicable_reason: auth.reason.trim() },
+    custody: Object.fromEntries(CUSTODY_DECLARATIONS.map(([k]) => [k, Boolean(m.custody[k])])),
+  };
+}
+
+/** Readable mineral names for summaries. */
+export const mineralNames = (a: IndependentApplication) => {
+  const m = mineralOf(a);
+  return m.minerals
+    .map((k) =>
+      k === "other" ? m.mineralsOther.trim() : (MINERALS.find(([id]) => id === k)?.[1] ?? k),
+    )
+    .filter(Boolean)
+    .join(", ");
+};
 
 export const hazardous = (a: IndependentApplication) =>
   /hazard|lead|chemical|tanker|explosive/i.test(
-    `${val(a.scope, "cargo")} ${val(a.scope, "minerals")} ${a.vehicles.map((x) => x.type).join(" ")}`,
+    `${val(a.scope, "cargo")} ${mineralNames(a)} ${a.vehicles.map((x) => x.type).join(" ")}`,
   );
 
 export const interstate = (a: IndependentApplication) => list(val(a.scope, "states")).length > 1;
@@ -288,9 +457,9 @@ export function indRequirements(a: IndependentApplication): IndRequirement[] {
     },
     {
       id: "mineral",
-      name: "Mineral haulage authorization where applicable",
-      reason: "Your declared cargo includes minerals",
-      applicable: carriesMinerals(a),
+      name: "Mineral haulage authorization",
+      reason: "You declared that you transport solid minerals and hold an authorisation",
+      applicable: carriesMinerals(a) && mineralOf(a).authorisation.status === "held",
     },
     {
       id: "hazard",
@@ -369,14 +538,20 @@ export function indMissing(a: IndependentApplication, step: number, on = today()
       if (expiry && expiry <= on) missing.push("Licence must not be expired");
       return missing;
     }
-    case 4:
-      return need(a.scope, [
+    case 4: {
+      const missing = need(a.scope, [
         ["states", "Operating states"],
         ["corridors", "Corridors / routes"],
         ["cargo", "Cargo types"],
         ["monthlyCapacity", "Monthly capacity"],
         ["safety", "Safety and incident arrangements"],
       ]);
+      // States and corridors are already listed above when they are blank.
+      const mineral = mineralMissing(a, on).filter(
+        (m) => m !== "Operating states" && m !== "Corridors / routes",
+      );
+      return [...missing, ...mineral.map((m) => `Mineral haulage: ${m}`)];
+    }
     case 5:
       return applicableReqs(a)
         .filter((r) => !a.authorizations[r.id])
@@ -626,9 +801,32 @@ export const SEED_IND_APP: IndependentApplication = {
     states: "Plateau, Kaduna",
     corridors: "Jos–Kaduna",
     cargo: "Bulk minerals",
-    minerals: "Tin concentrate, columbite",
     monthlyCapacity: "160 tonnes",
     safety: "Phone check-ins every 2 hours; breakdown partner in Kaduna",
+  },
+  mineral: {
+    transports: true,
+    minerals: ["tin_ore", "columbite"],
+    mineralsOther: "",
+    haulage: ["mine_to_warehouse"],
+    vehicleAccess: ["owned"],
+    payloadPerTrip: "20",
+    monthlyTonnes: "160",
+    dependsOnAssignedVehicle: false,
+    authorisation: {
+      status: "held",
+      reference: "DEMO-MHA-0001",
+      issuer: "Demo mining authority",
+      expiresOn: "2027-09-30",
+      reason: "",
+    },
+    custody: {
+      loading: true,
+      weighing: true,
+      securing: true,
+      delivery_evidence: true,
+      incident_reporting: true,
+    },
   },
   authorizations: {
     identity: true,
@@ -644,10 +842,19 @@ export const SEED_IND_APP: IndependentApplication = {
     corridor: true,
   },
   evidence: Object.fromEntries(
-    ["identity", "business", "tax", "licence", "frsc", "vehicleDocs", "insurance", "maintenance", "hse", "mineral", "corridor"].map((k) => [
-      k,
-      { filename: `demo-${k}.pdf`, declared: true },
-    ]),
+    [
+      "identity",
+      "business",
+      "tax",
+      "licence",
+      "frsc",
+      "vehicleDocs",
+      "insurance",
+      "maintenance",
+      "hse",
+      "mineral",
+      "corridor",
+    ].map((k) => [k, { filename: `demo-${k}.pdf`, declared: true }]),
   ),
   declarations: { ...Object.fromEntries(IND_DECLARATIONS.map(([k]) => [k, true])), submit: true },
   status: "Submitted",

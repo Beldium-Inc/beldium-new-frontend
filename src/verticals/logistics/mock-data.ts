@@ -57,6 +57,12 @@ export interface ComplianceDocument {
   fileDetails?: [string, string][];
   /** 1 for a first upload; higher when the company replaced an earlier file. */
   version?: number;
+  /** Backend document type key, which ties versions of one document together. */
+  documentType?: string;
+  /** The approval condition this version answers, if any. */
+  conditionId?: string | null;
+  /** True while this is the version the register counts. */
+  isCurrent?: boolean;
   /** Uploaded after the application was submitted, so a reviewer has not seen it yet. */
   uploadedAfterSubmission?: boolean;
   /** Earlier uploads this file replaced, newest first. */
@@ -81,10 +87,15 @@ export interface CheckSection {
   applicable?: boolean;
   /** The applicant has supplied this section's details. */
   hasData?: boolean;
+  /** The details themselves, as the applicant saved them. */
+  data?: Record<string, unknown>;
   /** What the reviewer wrote at sign-off, and when. */
   reviewNotes?: string;
   reviewedAt?: string;
 }
+
+export type ConditionStatus =
+  "open" | "under_review" | "evidence_accepted" | "evidence_rejected" | "resolved";
 
 export interface CompanyCondition {
   id: string;
@@ -94,6 +105,20 @@ export interface CompanyCondition {
   scope: string;
   cleared: boolean;
   overdue: boolean;
+  /** Backend document type the officer asked for; empty on older conditions. */
+  requestedType?: string;
+  /** Review section the evidence lands in, as its label. */
+  section?: string;
+  instructions?: string;
+  status?: ConditionStatus;
+  /** "YYYY-MM-DD HH:MM" */
+  resolvedAt?: string;
+  resolvedBy?: string;
+  resolutionNotes?: string;
+  resolvedVersion?: number | null;
+  /** Every version submitted against it, newest first: the same records the register shows. */
+  evidence?: ComplianceDocument[];
+  createdAt?: string;
 }
 
 export interface CompanyRestriction {
@@ -174,8 +199,21 @@ export interface CompanyDeclaration {
   operating: LogisticsOperatingProfile;
 }
 
+export interface CompanyMilestoneEmail {
+  id: string;
+  event: "submitted" | "picked_up" | "verified";
+  status: "pending" | "sent" | "failed";
+  recipient: string;
+  attempts: number;
+  lastError: string;
+  createdAt: string;
+  sentAt: string;
+}
+
 export interface Company {
   declared?: CompanyDeclaration;
+  /** Applicant milestone emails and their delivery (LC-02). */
+  milestoneEmails?: CompanyMilestoneEmail[];
   /** Approval conditions recorded on the application. */
   conditions?: CompanyCondition[];
   /** Service scopes currently restricted for this company. */

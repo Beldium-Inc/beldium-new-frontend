@@ -9,6 +9,8 @@ import {
   indMissing,
   indRequirements,
   materiallyChanged,
+  mineralMissing,
+  mineralSectionData,
   openingRestrictions,
   operatorStatus,
   seedReview,
@@ -107,6 +109,106 @@ test("navigating steps is not a material change; editing declarations is", () =>
   const a = draft();
   expect(materiallyChanged(a, { ...a, step: 2 })).toBe(false);
   expect(materiallyChanged(a, { ...a, scope: { ...a.scope, corridors: "Jos–Abuja" } })).toBe(true);
+});
+
+// --- mineral haulage declaration (LC-03) ---
+
+const mineralReq = (a) => indRequirements(a).find((r) => r.id === "mineral");
+
+test("the seeded mineral operator's declaration is complete", () => {
+  expect(mineralMissing(draft(), ON)).toEqual([]);
+  expect(indMissing(draft(), 4, ON)).toEqual([]);
+});
+
+test("the mineral question must be answered", () => {
+  const a = draft();
+  delete a.mineral;
+  a.profile.services = "General freight";
+  expect(indMissing(a, 4, ON)).toContain(
+    "Mineral haulage: Answer whether you transport solid minerals",
+  );
+});
+
+test("cargo words no longer decide applicability; the answer does", () => {
+  const a = draft();
+  a.profile.services = "General freight";
+  a.scope.cargo = "Bulk ore";
+  a.mineral = { ...a.mineral, transports: false };
+  expect(mineralMissing(a, ON)).toEqual([]);
+  expect(mineralReq(a).applicable).toBe(false);
+  expect(mineralSectionData(a)).toEqual({ transports_minerals: false });
+});
+
+test("No is refused when the services name mineral haulage", () => {
+  const a = draft();
+  a.mineral = { ...a.mineral, transports: false };
+  expect(mineralMissing(a, ON)[0]).toMatch(/services name mineral haulage/);
+});
+
+test("a Yes without capacity, custody or authorisation is incomplete", () => {
+  const a = draft();
+  a.mineral = {
+    ...a.mineral,
+    payloadPerTrip: "",
+    custody: { loading: true },
+    authorisation: { status: undefined, reference: "", issuer: "", expiresOn: "", reason: "" },
+  };
+  const missing = mineralMissing(a, ON);
+  expect(missing).toContain("Payload per trip in tonnes");
+  expect(missing).toContain("All custody declarations");
+  expect(missing).toContain("Authorisation");
+});
+
+test("an expired authorisation is refused", () => {
+  const a = draft();
+  a.mineral = {
+    ...a.mineral,
+    authorisation: { ...a.mineral.authorisation, expiresOn: "2026-01-01" },
+  };
+  expect(mineralMissing(a, ON)).toContain("Authorisation must not be expired");
+});
+
+test("driver-only operators may say capacity follows the assigned vehicle", () => {
+  const a = draft();
+  a.mineral = {
+    ...a.mineral,
+    vehicleAccess: ["driver_only"],
+    dependsOnAssignedVehicle: true,
+    payloadPerTrip: "",
+    monthlyTonnes: "",
+  };
+  expect(mineralMissing(a, ON)).toEqual([]);
+  expect(mineralSectionData(a).capacity_depends_on_assigned_vehicle).toBe(true);
+  a.mineral.vehicleAccess = ["owned"];
+  expect(mineralMissing(a, ON)).toContain(
+    "Capacity can follow an assigned vehicle only for driver-only operators",
+  );
+});
+
+test("no authorisation upload is asked for when none applies, but a reason is", () => {
+  const a = draft();
+  a.mineral = {
+    ...a.mineral,
+    authorisation: {
+      status: "not_applicable",
+      reference: "",
+      issuer: "",
+      expiresOn: "",
+      reason: "",
+    },
+  };
+  expect(mineralReq(a).applicable).toBe(false);
+  expect(mineralMissing(a, ON)).toContain("Why no mineral authorisation applies");
+});
+
+test("the backend receives the structured declaration", () => {
+  const data = mineralSectionData(draft());
+  expect(data.transports_minerals).toBe(true);
+  expect(data.minerals).toEqual(["tin_ore", "columbite"]);
+  expect(data.payload_tonnes_per_trip).toBe(20);
+  expect(data.operating_states).toEqual(["Plateau", "Kaduna"]);
+  expect(data.authorisation.status).toBe("held");
+  expect(Object.values(data.custody).every(Boolean)).toBe(true);
 });
 
 // --- trip lifecycle ---

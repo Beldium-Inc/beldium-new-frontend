@@ -248,14 +248,32 @@ export interface DomainReview {
   reviewed_at: string | null;
 }
 
+export type ConditionStatus =
+  "open" | "under_review" | "evidence_accepted" | "evidence_rejected" | "resolved";
+
 export interface ApprovalCondition {
   id: UUID;
+  application: UUID;
   title: string;
   description: string;
   due_date: string;
   service_scope: string;
+  /** What the officer asked for; empty on conditions recorded before this was asked. */
+  requested_document_type: string;
+  domain: LogisticsDomainKey | "";
+  instructions: string;
+  /** Worked out by the API from the linked evidence. */
+  status: ConditionStatus;
   cleared_at: string | null;
+  cleared_by: UUID | null;
+  cleared_by_name: string;
+  resolution_notes: string;
+  resolved_document: UUID | null;
+  resolved_version: number | null;
   is_overdue: boolean;
+  /** Every version submitted against this condition, newest first: the same rows as the register. */
+  evidence: LogisticsDocument[];
+  created_at: string;
 }
 
 export interface LogisticsApplication {
@@ -572,15 +590,17 @@ export function listApplicationConditions(id: UUID): Promise<ApprovalCondition[]
   return apiFetch<ApprovalCondition[]>(`${BASE}/applications/${id}/conditions/`);
 }
 
-export function createCondition(
-  id: UUID,
-  input: {
-    title: string;
-    description: string;
-    due_date: string;
-    service_scope?: string | undefined;
-  },
-): Promise<ApprovalCondition> {
+export interface NewConditionInput {
+  title: string;
+  description: string;
+  due_date: string;
+  service_scope?: string | undefined;
+  requested_document_type?: string | undefined;
+  domain?: LogisticsDomainKey | undefined;
+  instructions?: string | undefined;
+}
+
+export function createCondition(id: UUID, input: NewConditionInput): Promise<ApprovalCondition> {
   return apiFetch<ApprovalCondition>(`${BASE}/applications/${id}/conditions/`, {
     method: "POST",
     body: input,
@@ -596,8 +616,10 @@ export function listConditions(
 export function submitConditionEvidence(
   id: UUID,
   input: {
-    domain: LogisticsDomainKey;
-    document_type: string;
+    /** Defaults to the condition's section when it names one. */
+    domain?: LogisticsDomainKey | undefined;
+    /** Defaults to the condition's requested type when it names one. */
+    document_type?: string | undefined;
     title: string;
     file: File;
     issuer?: string | undefined;
@@ -612,12 +634,27 @@ export function submitConditionEvidence(
   });
 }
 
-export function reviewCondition(id: UUID, input: { notes: string }): Promise<ApprovalCondition> {
-  return apiFetch<ApprovalCondition>(`${BASE}/conditions/${id}/review/`, {
+/** Officer only. Needs every current piece of evidence accepted; never automatic. */
+export function resolveCondition(id: UUID, input: { notes: string }): Promise<ApprovalCondition> {
+  return apiFetch<ApprovalCondition>(`${BASE}/conditions/${id}/resolve/`, {
     method: "POST",
     body: input,
   });
 }
+
+/** Officer only. Attaches a current register document that arrived unlinked. */
+export function linkConditionEvidence(
+  id: UUID,
+  input: { document: UUID },
+): Promise<ApprovalCondition> {
+  return apiFetch<ApprovalCondition>(`${BASE}/conditions/${id}/link-evidence/`, {
+    method: "POST",
+    body: input,
+  });
+}
+
+/** @deprecated Use resolveCondition. */
+export const reviewCondition = resolveCondition;
 
 // --- restrictions ----------------------------------------------------------------
 

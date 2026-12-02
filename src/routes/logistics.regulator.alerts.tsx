@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { ShieldAlert } from "lucide-react";
 import { AppShell } from "@/verticals/logistics/AppShell";
 import { PageHeader, Panel, Pill, ReadOnlyNotice } from "@/verticals/logistics/bits";
+import { mineralState } from "@/verticals/logistics/mineral";
 import { useApp } from "@/verticals/logistics/store";
 
 export const Route = createFileRoute("/logistics/regulator/alerts")({
@@ -22,7 +23,7 @@ export const Route = createFileRoute("/logistics/regulator/alerts")({
 
 function RegulatorAlerts() {
   const { companies, audit } = useApp();
-  const restricted = companies.filter((c) => c.scores.mineral < 60 || c.risk === "High");
+  const restricted = companies.filter((c) => mineralState(c).restricted || c.risk === "High");
 
   return (
     <AppShell
@@ -46,9 +47,7 @@ function RegulatorAlerts() {
                 <div className="min-w-0 flex-1">
                   <p className="text-sm font-medium text-[var(--brand)]">{c.name}</p>
                   <p className="text-xs text-muted-foreground">
-                    {c.scores.mineral < 60
-                      ? "Mineral haulage restricted pending authorisation. "
-                      : ""}
+                    {mineralState(c).restricted ? `${mineralState(c).label}. ` : ""}
                     Risk score {c.riskScore}/100 ({c.risk}).
                   </p>
                 </div>

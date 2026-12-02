@@ -19,6 +19,7 @@ import {
   StatCard,
   StatusBadge,
 } from "@/verticals/logistics/bits";
+import { MineralScore } from "@/verticals/logistics/mineral";
 import { useApp } from "@/verticals/logistics/store";
 
 export const Route = createFileRoute("/logistics/partner/")({
@@ -44,6 +45,9 @@ function PartnerDashboard() {
   const { myCompany, requests, notifications } = useApp();
   const company = myCompany!;
   const open = requests.filter((r) => r.companyId === company.id && r.status === "Open");
+  const openConditions = (company.conditions ?? []).filter(
+    (c) => !c.cleared && c.status !== "evidence_accepted" && c.status !== "under_review",
+  );
 
   return (
     <AppShell role="partner" breadcrumbs={[{ label: company.name }, { label: "Dashboard" }]}>
@@ -52,6 +56,23 @@ function PartnerDashboard() {
         description={`Beldium ID ${company.id} · application submitted ${company.submitted} · reviewer ${company.reviewer}`}
         actions={<StatusBadge status={company.status} />}
       />
+
+      {openConditions.length > 0 ? (
+        <div className="mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-[var(--warning)]/40 bg-[var(--warning)]/10 px-4 py-3">
+          <AlertTriangle className="h-4 w-4 text-[var(--warning)]" />
+          <p className="min-w-0 flex-1 text-sm text-[var(--brand)]">
+            {openConditions.length === 1
+              ? `1 approval condition needs your evidence: ${openConditions[0]!.title}.`
+              : `${openConditions.length} approval conditions need your evidence.`}
+          </p>
+          <Link
+            to="/logistics/partner/application"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--link)] hover:underline"
+          >
+            Open conditions <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+      ) : null}
 
       {(company.restrictions ?? []).map((r) => (
         <ComplianceBanner
@@ -147,7 +168,7 @@ function PartnerDashboard() {
               <ScoreBar label="Drivers" value={company.scores.drivers} />
               <ScoreBar label="Insurance" value={company.scores.insurance} />
               <ScoreBar label="Health & safety" value={company.scores.safety} />
-              <ScoreBar label="Mineral transport" value={company.scores.mineral} />
+              <MineralScore company={company} />
             </div>
           </Panel>
           <Panel title="Company at a glance">

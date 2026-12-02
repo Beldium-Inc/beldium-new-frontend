@@ -43,7 +43,8 @@ import {
   respondToRequest,
   resolveRestriction,
   reviewLogisticsApplicationSection,
-  reviewCondition,
+  resolveCondition,
+  linkConditionEvidence,
   reviewDocument,
   reviewRequestResponse,
   withdrawRequest,
@@ -62,6 +63,7 @@ import {
   type LogisticsDomainKey,
   type NewLogisticsApplicationInput,
   type NewCompanyInput,
+  type NewConditionInput,
   type NewDriverInput,
   type NewVehicleInput,
   type UploadDocumentInput,
@@ -630,13 +632,7 @@ export function useWithdrawRequest() {
 export function useCreateCondition() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (input: {
-      id: UUID;
-      title: string;
-      description: string;
-      due_date: string;
-      service_scope?: string | undefined;
-    }) => {
+    mutationFn: (input: { id: UUID } & NewConditionInput) => {
       const { id, ...rest } = input;
       return createCondition(id, rest);
     },
@@ -655,11 +651,20 @@ export function useSubmitConditionEvidence() {
   });
 }
 
-export function useReviewCondition() {
+export function useResolveCondition() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input: { id: UUID; notes: string }) =>
-      reviewCondition(input.id, { notes: input.notes }),
+      resolveCondition(input.id, { notes: input.notes }),
+    onSuccess: () => invalidateLogistics(queryClient),
+  });
+}
+
+export function useLinkConditionEvidence() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { id: UUID; document: UUID }) =>
+      linkConditionEvidence(input.id, { document: input.document }),
     onSuccess: () => invalidateLogistics(queryClient),
   });
 }

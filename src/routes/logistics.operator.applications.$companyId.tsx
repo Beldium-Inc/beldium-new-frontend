@@ -21,7 +21,6 @@ import {
   Download,
   Eye,
   FileText,
-  Gauge,
   History,
   MessageSquarePlus,
   MessageSquareWarning,
@@ -46,7 +45,16 @@ import {
   StatusBadge,
 } from "@/verticals/logistics/bits";
 import { DeclaredProfilePanels } from "@/verticals/logistics/declared-profile";
-import { useApp } from "@/verticals/logistics/store";
+import { ConditionList } from "@/verticals/logistics/conditions";
+import {
+  MineralDeclarationView,
+  MineralScore,
+  declarationOf,
+  mineralState,
+  servicesMentionMinerals,
+} from "@/verticals/logistics/mineral";
+import { logisticsDocumentCatalogue } from "@/lib/onboarding/logistics";
+import { DOMAIN_LABEL, useApp } from "@/verticals/logistics/store";
 import { REQUEST_REASONS, type Company } from "@/verticals/logistics/mock-data";
 import { Preview, useProtectedFile } from "@/components/file-preview";
 import { ApiError } from "@/lib/api/errors";
@@ -252,7 +260,7 @@ function CompanyReview() {
             <ScoreBar label="Drivers" value={company.scores.drivers} />
             <ScoreBar label="Insurance" value={company.scores.insurance} />
             <ScoreBar label="Safety" value={company.scores.safety} />
-            <ScoreBar label="Mineral transport" value={company.scores.mineral} />
+            <MineralScore company={company} />
           </div>
         </Panel>
       ) : null}
@@ -386,11 +394,13 @@ function OverviewTab({ company }: { company: Company }) {
             <ScoreBar label="Driver compliance" value={company.scores.drivers} />
             <ScoreBar label="Insurance" value={company.scores.insurance} />
             <ScoreBar label="Health & safety" value={company.scores.safety} />
-            <ScoreBar label="Mineral transport" value={company.scores.mineral} />
+            <MineralScore company={company} />
           </div>
-          <p className="mt-4 rounded-lg bg-[var(--warning)]/15 px-3 py-2 text-xs text-[var(--warning-foreground)]">
-            Mineral transport scores 0, licence pending at the Mining Cadastre Office.
-          </p>
+          {mineralState(company).warning ? (
+            <p className="mt-4 rounded-lg bg-[var(--warning)]/15 px-3 py-2 text-xs text-[var(--warning-foreground)]">
+              {mineralState(company).warning}
+            </p>
+          ) : null}
         </Panel>
 
         <Panel title="Services offered">
@@ -471,6 +481,9 @@ function ChecksTab({ company }: { company: Company }) {
                       ))}
                     </ul>
                   ) : null}
+                  {section.key === "mineral" ? (
+                    <MineralDeclarationView data={section.data} />
+                  ) : null}
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-[11px] text-muted-foreground">Linked documents:</span>
                     {section.documentIds.length === 0 ? (
@@ -530,9 +543,13 @@ function ChecksTab({ company }: { company: Company }) {
 
         <Panel title="Domain scores">
           <div className="space-y-3">
-            {company.checks.map((c) => (
-              <ScoreBar key={c.key} label={c.label} value={c.score} />
-            ))}
+            {company.checks.map((c) =>
+              c.key === "mineral" ? (
+                <MineralScore key={c.key} company={company} label={c.label} />
+              ) : (
+                <ScoreBar key={c.key} label={c.label} value={c.score} />
+              ),
+            )}
           </div>
         </Panel>
       </div>
@@ -566,7 +583,27 @@ function SignOffForm({
   );
   const [score, setScore] = React.useState(section.score ? String(section.score) : "");
   const [notes, setNotes] = React.useState("");
-  const [applicable, setApplicable] = React.useState(section.applicable ?? true);
+  // The company's own answer decides whether Mineral transport applies; the
+  // reviewer can only choose for older applications that never answered.
+  const declared = section.key === "mineral" ? declarationOf(section.data) : "none";
+  const forced =
+    section.key !== "mineral"
+      ? null
+      : declared === "yes" || servicesMentionMinerals(company)
+        ? true
+        : declared === "no"
+          ? false
+          : null;
+  const mineralLock =
+    forced === true
+      ? declared === "yes"
+        ? "Mineral transport applies: the company declared that it transports solid minerals, so it cannot be marked not applicable."
+        : "Mineral transport applies: the company's services include mineral haulage, so it cannot be marked not applicable."
+      : forced === false
+        ? "The company declared no mineral haulage, so this domain is recorded as not applicable."
+        : "";
+  const [applicableChoice, setApplicable] = React.useState(section.applicable ?? true);
+  const applicable = forced ?? applicableChoice;
   const [saving, setSaving] = React.useState(false);
 
   const linked = section.documentIds
@@ -642,14 +679,18 @@ function SignOffForm({
         </label>
       </div>
       {section.key === "mineral" ? (
-        <label className="mt-3 flex items-center gap-2 text-xs text-[var(--brand)]">
-          <input
-            type="checkbox"
-            checked={applicable}
-            onChange={(e) => setApplicable(e.target.checked)}
-          />
-          This company transports minerals (untick only if it declared no mineral services)
-        </label>
+        mineralLock ? (
+          <p className="mt-3 text-xs text-muted-foreground">{mineralLock}</p>
+        ) : (
+          <label className="mt-3 flex items-center gap-2 text-xs text-[var(--brand)]">
+            <input
+              type="checkbox"
+              checked={applicable}
+              onChange={(e) => setApplicable(e.target.checked)}
+            />
+            This company transports minerals (untick only if it declared no mineral services)
+          </label>
+        )
       ) : null}
       <textarea
         rows={2}
@@ -833,6 +874,13 @@ function DocumentsTab({ company }: { company: Company }) {
                     {(d.version ?? 1) > 1 ? (
                       <Pill tone="info" className="px-2 text-[10px]">
                         v{d.version} · replaces earlier file
+                      </Pill>
+                    ) : null}
+                    {d.conditionId ? (
+                      <Pill tone="neutral" className="px-2 text-[10px]">
+                        Condition evidence:{" "}
+                        {company.conditions?.find((c) => c.id === d.conditionId)?.title ??
+                          "condition"}
                       </Pill>
                     ) : null}
                     <DocStatusBadge status={d.status} />
@@ -1636,7 +1684,22 @@ function RequestsTab({ company }: { company: Company }) {
 
 /* ---------------------------- Decision ---------------------------- */
 
-type ConditionDraft = { title: string; description: string; due: string; scope: string };
+type ConditionDraft = {
+  title: string;
+  description: string;
+  due: string;
+  scope: string;
+  documentType: string;
+  instructions: string;
+};
+const EMPTY_DRAFT: ConditionDraft = {
+  title: "",
+  description: "",
+  due: "",
+  scope: "",
+  documentType: "",
+  instructions: "",
+};
 type FinalDecision = "Approved" | "Conditionally Approved" | "Rejected";
 
 function DecisionTab({ company }: { company: Company }) {
@@ -1689,8 +1752,12 @@ function DecisionTab({ company }: { company: Company }) {
     }
     const conditional = decision === "Conditionally Approved";
     if (conditional) {
-      if (drafts.some((d) => !d.title.trim() || !d.description.trim() || !d.due)) {
-        toast.error("Each condition needs a title, a description and a due date.");
+      if (
+        drafts.some((d) => !d.title.trim() || !d.description.trim() || !d.due || !d.documentType)
+      ) {
+        toast.error(
+          "Each condition needs a title, a description, the document requested and a due date.",
+        );
         return;
       }
       if (drafts.length === 0 && outstanding.length === 0) {
@@ -1710,6 +1777,8 @@ function DecisionTab({ company }: { company: Company }) {
               description: d.description.trim(),
               due_date: d.due,
               ...(d.scope ? { service_scope: d.scope } : {}),
+              ...(d.documentType ? { requested_document_type: d.documentType } : {}),
+              ...(d.instructions.trim() ? { instructions: d.instructions.trim() } : {}),
             }))
           : undefined,
       );
@@ -1775,15 +1844,10 @@ function DecisionTab({ company }: { company: Company }) {
                 Conditions (for conditional approval)
               </p>
               {outstanding.length > 0 ? (
-                <ul className="mb-2 space-y-1">
-                  {outstanding.map((c) => (
-                    <li key={c.id} className="flex items-center gap-2 text-xs text-[var(--brand)]">
-                      <Gauge className="h-3.5 w-3.5 text-[var(--warning)]" /> {c.title} · due{" "}
-                      {c.due}
-                      {c.overdue ? " (overdue)" : ""}
-                    </li>
-                  ))}
-                </ul>
+                <p className="mb-2 text-xs text-muted-foreground">
+                  {outstanding.length} open condition(s) below under Approval conditions. Add more
+                  here if the decision needs them.
+                </p>
               ) : null}
               {drafts.map((d, i) => (
                 <div
@@ -1811,6 +1875,26 @@ function DecisionTab({ company }: { company: Company }) {
                     className={cn(field, "sm:col-span-2")}
                   />
                   <select
+                    value={d.documentType}
+                    onChange={(e) => setDraft(i, { documentType: e.target.value })}
+                    aria-label="Document requested"
+                    className={cn(field, "sm:col-span-2")}
+                  >
+                    <option value="">Document requested…</option>
+                    {logisticsDocumentCatalogue.map((doc) => (
+                      <option key={doc.type} value={doc.type}>
+                        {doc.title} ({DOMAIN_LABEL[doc.domain]})
+                      </option>
+                    ))}
+                  </select>
+                  <textarea
+                    rows={2}
+                    value={d.instructions}
+                    onChange={(e) => setDraft(i, { instructions: e.target.value })}
+                    placeholder="Instructions for the applicant (optional)"
+                    className={cn(field, "sm:col-span-2")}
+                  />
+                  <select
                     value={d.scope}
                     onChange={(e) => setDraft(i, { scope: e.target.value })}
                     aria-label="Service restricted until cleared"
@@ -1834,9 +1918,7 @@ function DecisionTab({ company }: { company: Company }) {
               ))}
               <button
                 type="button"
-                onClick={() =>
-                  setDrafts((rows) => [...rows, { title: "", description: "", due: "", scope: "" }])
-                }
+                onClick={() => setDrafts((rows) => [...rows, { ...EMPTY_DRAFT }])}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-[var(--brand)]"
               >
                 <MessageSquarePlus className="h-3.5 w-3.5" /> Add condition
@@ -1899,16 +1981,15 @@ function DecisionTab({ company }: { company: Company }) {
                 <span className="text-xs text-muted-foreground">{existing.at}</span>
               </div>
               <p className="mt-2 text-sm text-muted-foreground">{existing.summary}</p>
-              {outstanding.length > 0 ? (
-                <ul className="mt-3 space-y-1">
-                  {outstanding.map((c) => (
-                    <li key={c.id} className="flex items-center gap-2 text-xs text-[var(--brand)]">
-                      <Gauge className="h-3.5 w-3.5 text-[var(--warning)]" /> {c.title} · due{" "}
-                      {c.due}
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
+            </Panel>
+          ) : null}
+
+          {(company.conditions ?? []).length > 0 ? (
+            <Panel
+              title="Approval conditions"
+              description="Review each condition's evidence, then resolve it. Uploading alone never clears a condition."
+            >
+              <ConditionList company={company} mode="reviewer" />
             </Panel>
           ) : null}
         </div>
@@ -1957,7 +2038,60 @@ function DecisionTab({ company }: { company: Company }) {
 
 /* ---------------------------- Activity ---------------------------- */
 
+const MILESTONE_LABEL = {
+  submitted: "Application received",
+  picked_up: "Picked up for review",
+  verified: "Fully verified",
+} as const;
+
+/** The milestone emails the applicant was sent, and whether each arrived (LC-02). */
+function MilestoneEmails({ company }: { company: Company }) {
+  const emails = company.milestoneEmails ?? [];
+  return (
+    <Panel
+      title="Applicant emails"
+      description="Sent once at each milestone. Failed sends are retried automatically."
+      bodyClassName="p-0"
+    >
+      {emails.length === 0 ? (
+        <p className="px-5 py-4 text-xs text-muted-foreground">No milestone email yet.</p>
+      ) : (
+        <ul className="divide-y divide-border">
+          {emails.map((e) => (
+            <li key={e.id} className="flex flex-wrap items-center gap-2 px-5 py-3">
+              <p className="text-sm font-medium text-[var(--brand)]">{MILESTONE_LABEL[e.event]}</p>
+              <Pill
+                tone={e.status === "sent" ? "success" : e.status === "failed" ? "danger" : "info"}
+              >
+                {e.status === "sent" ? "Delivered" : e.status === "failed" ? "Failed" : "Sending"}
+              </Pill>
+              <span className="ml-auto text-xs text-muted-foreground">
+                {e.sentAt || e.createdAt}
+              </span>
+              <p className="w-full text-xs text-muted-foreground">
+                To {e.recipient || "no address on file"}
+                {e.status === "failed"
+                  ? ` · ${e.attempts} attempt${e.attempts === 1 ? "" : "s"}${e.lastError ? ` · ${e.lastError}` : ""}`
+                  : ""}
+              </p>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Panel>
+  );
+}
+
 function ActivityTab({ company }: { company: Company }) {
+  return (
+    <div className="space-y-4">
+      <MilestoneEmails company={company} />
+      <ActivityLog company={company} />
+    </div>
+  );
+}
+
+function ActivityLog({ company }: { company: Company }) {
   return (
     <Panel
       title="Case activity"

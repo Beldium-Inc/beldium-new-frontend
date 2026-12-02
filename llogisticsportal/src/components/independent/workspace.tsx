@@ -3,6 +3,7 @@ import { ArrowRight, Plus } from "lucide-react";
 import * as React from "react";
 import { toast } from "sonner";
 
+import { ApprovalConditions } from "@/components/beldium/approval-conditions";
 import { fieldCls } from "@/components/beldium/ops";
 import { PageHeader } from "@/components/beldium/shell";
 import { Panel, StatCard } from "@/components/beldium/stat-card";
@@ -17,6 +18,7 @@ import {
   type Readiness,
   type VerificationRecord,
 } from "@/lib/independent/model";
+import { useLogisticsDashboard } from "@/lib/api/logistics-queries";
 import { useIndependentNotifications } from "@/lib/independent/notifications";
 import { useIndependent } from "@/lib/independent/store";
 import { isActiveTrip, nextStage } from "@/lib/trips/model";
@@ -312,6 +314,10 @@ export function Compliance() {
   const { workspace, respond } = useIndependent();
   const { application: a, review } = workspace;
   const status = useStatus();
+  // Conditions live on the real backend application, not the local record.
+  const dashboard = useLogisticsDashboard();
+  const backendApplicationId =
+    a.backend?.application ?? dashboard.data?.companies[0]?.application_id ?? null;
   const [reply, setReply] = React.useState<Record<string, string>>({});
   const [file, setFile] = React.useState<Record<string, string>>({});
   const [error, setError] = React.useState("");
@@ -320,6 +326,7 @@ export function Compliance() {
     <>
       <Header title="Compliance Centre" />
       <div className="space-y-4">
+        <ApprovalConditions applicationId={backendApplicationId} />
         <Panel title="Application record" action={<EditLink />}>
           <KeyValues
             items={[

@@ -3,7 +3,9 @@ import * as React from "react";
 import { ApiError } from "@/lib/api/errors";
 import type * as Api from "@/lib/api/logistics";
 import {
-  useApplicationConditions,
+  useLinkConditionEvidence,
+  useResolveCondition,
+  useSubmitConditionEvidence,
   useCreateInformationRequest,
   useDecideApplication,
   useLogisticsApplications,
@@ -65,7 +67,7 @@ const ROLE_TITLE: Record<Role, string> = {
   admin: "Platform Administrator",
 };
 
-const DOMAIN_LABEL: Record<LogisticsDomainKey, string> = {
+export const DOMAIN_LABEL: Record<LogisticsDomainKey, string> = {
   corporate: "Corporate Verification",
   regulatory: "Regulatory Licensing",
   fleet: "Fleet Compliance",
@@ -229,6 +231,9 @@ function toDocument(row: Api.LogisticsDocument, submittedAt?: string | null): Co
     uploadedBy: "",
     uploadedAt: row.created_at.slice(0, 16).replace("T", " "),
     version: row.version,
+    documentType: row.document_type,
+    conditionId: row.condition,
+    isCurrent: row.is_current,
     uploadedAfterSubmission: Boolean(submittedAt && row.created_at > submittedAt),
     status: DOC_STATUS[row.status],
     notes: [],
@@ -261,6 +266,7 @@ function toCheckSections(
       documentIds: documents.filter((d) => d.domain === key).map((d) => d.id),
       applicable: section?.applicable ?? true,
       hasData: Boolean(section && Object.keys(section.data).length > 0),
+      data: section?.data ?? {},
       reviewNotes: section?.review_notes ?? "",
       reviewedAt: section?.reviewed_at?.slice(0, 16).replace("T", " ") ?? "",
     };
@@ -343,6 +349,16 @@ function toNotification(row: Api.Notification, companyId?: string): Notification
 export const NOT_VETTED_MESSAGE =
   "Reviewer access is pending staff vetting. You can view the register, but reviews, verification, requests and decisions are locked until your account is vetted.";
 
+export interface ConditionInput {
+  title: string;
+  description: string;
+  due_date: string;
+  service_scope?: string;
+  requested_document_type?: string;
+  domain?: LogisticsDomainKey;
+  instructions?: string;
+}
+
 interface Ctx {
   session: Session | null;
   /** True only for staff, or a compliance operator whose organisation Beldium staff have verified. */
@@ -411,8 +427,17 @@ interface Ctx {
     companyId: string,
     decision: Exclude<Decision, "More Info Requested">,
     summary: string,
-    conditions?: { title: string; description: string; due_date: string; service_scope?: string }[],
+    conditions?: ConditionInput[],
   ) => Promise<void>;
+  /** Applicant: upload evidence against one condition. Never resolves it. */
+  submitConditionEvidence: (
+    conditionId: string,
+    input: { title: string; file: File; documentType?: string; domain?: LogisticsDomainKey },
+  ) => Promise<void>;
+  /** Officer: resolve a condition whose evidence has been accepted. */
+  resolveCondition: (conditionId: string, notes: string) => Promise<void>;
+  /** Officer: attach a current register document that arrived without a link. */
+  linkConditionEvidence: (conditionId: string, documentId: string) => Promise<void>;
   markNotificationRead: (id: string) => void;
   markAllRead: () => void;
 
@@ -460,10 +485,9 @@ export function AppStateProvider({
   const addDocumentNoteFor = useAddDocumentNote();
   const markReadFor = useMarkNotificationRead();
   const uploadFor = useUploadLogisticsApplicationDocument();
-
-  // Silence unused-hook warnings until a screen wires condition detail reads;
-  // the endpoint is exposed through logistics-queries for that later use.
-  void useApplicationConditions;
+  const conditionEvidenceFor = useSubmitConditionEvidence();
+  const resolveConditionFor = useResolveCondition();
+  const linkConditionEvidenceFor = useLinkConditionEvidence();
 
   const session = React.useMemo<Session | null>(() => {
     const account = currentUser.data;
@@ -607,6 +631,16 @@ export function AppStateProvider({
           application,
           documents.filter((doc) => doc.is_current),
         ),
+        milestoneEmails: (application?.milestone_emails ?? []).map((e) => ({
+          id: e.id,
+          event: e.event,
+          status: e.status,
+          recipient: e.recipient,
+          attempts: e.attempts,
+          lastError: e.last_error,
+          createdAt: e.created_at.slice(0, 16).replace("T", " "),
+          sentAt: e.sent_at?.slice(0, 16).replace("T", " ") ?? "",
+        })),
         conditions: (application?.conditions ?? []).map((c) => ({
           id: c.id,
           title: c.title,
@@ -615,6 +649,16 @@ export function AppStateProvider({
           scope: c.service_scope,
           cleared: Boolean(c.cleared_at),
           overdue: c.is_overdue,
+          requestedType: c.requested_document_type ?? "",
+          section: c.domain ? DOMAIN_LABEL[c.domain] : "",
+          instructions: c.instructions ?? "",
+          status: c.status ?? (c.cleared_at ? "resolved" : "open"),
+          resolvedAt: c.cleared_at?.slice(0, 16).replace("T", " ") ?? "",
+          resolvedBy: c.cleared_by_name ?? "",
+          resolutionNotes: c.resolution_notes ?? "",
+          resolvedVersion: c.resolved_version ?? null,
+          evidence: (c.evidence ?? []).map((doc) => toDocument(doc, application?.submitted_at)),
+          createdAt: c.created_at?.slice(0, 10) ?? "",
         })),
         restrictions: restrictionsRaw
           .filter((r) => r.company === row.id && !r.resolved_at)
@@ -873,6 +917,23 @@ export function AppStateProvider({
         rationale: summary,
         ...(conditions && conditions.length > 0 ? { conditions } : {}),
       });
+    },
+    submitConditionEvidence: async (conditionId, input) => {
+      await conditionEvidenceFor.mutateAsync({
+        id: conditionId,
+        title: input.title,
+        file: input.file,
+        document_type: input.documentType || undefined,
+        domain: input.domain,
+      });
+    },
+    resolveCondition: async (conditionId, notes) => {
+      reviewGuard();
+      await resolveConditionFor.mutateAsync({ id: conditionId, notes });
+    },
+    linkConditionEvidence: async (conditionId, documentId) => {
+      reviewGuard();
+      await linkConditionEvidenceFor.mutateAsync({ id: conditionId, document: documentId });
     },
     markNotificationRead: (id) => void markReadFor.mutateAsync(id),
     markAllRead: () => {

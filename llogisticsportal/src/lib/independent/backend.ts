@@ -24,6 +24,8 @@ import {
   type IndependentApplication,
   type IndependentBackendState,
   applicableReqs,
+  mineralNames,
+  mineralSectionData,
   val,
 } from "./model";
 
@@ -44,7 +46,9 @@ export const EVIDENCE_TO_DOCUMENT: Record<string, { type: string; domain: Logist
   corridor: { type: "logistics_corridor_risk_declaration", domain: "operational" },
 };
 
-const sectionData = (a: IndependentApplication): Record<LogisticsDomainKey, Record<string, unknown>> => {
+const sectionData = (
+  a: IndependentApplication,
+): Record<LogisticsDomainKey, Record<string, unknown>> => {
   const services = val(a.profile, "services") ?? "";
   return {
     corporate: { declared: true, operator_type: val(a.profile, "operatorType") },
@@ -71,7 +75,7 @@ const sectionData = (a: IndependentApplication): Record<LogisticsDomainKey, Reco
       safety: val(a.scope, "safety"),
       services,
     },
-    mineral: { declared: true, minerals: val(a.scope, "minerals") },
+    mineral: mineralSectionData(a),
     data: { declared: true, platform: "Beldium Logistics Hub" },
   };
 };
@@ -146,7 +150,7 @@ export async function submitIndependentToBackend({
           primary_service: services[0],
           operating_states: val(a.scope, "states"),
           transport_corridors: val(a.scope, "corridors"),
-          minerals_transported: val(a.scope, "minerals"),
+          minerals_transported: mineralNames(a),
           monthly_capacity: val(a.scope, "monthlyCapacity"),
         },
       },
@@ -204,10 +208,14 @@ export async function submitIndependentToBackend({
   }
   const applicationId = b.application;
 
-  const sections = (await getApplication(applicationId)).sections;
   const data = sectionData(a);
+  // The mineral answer is always saved, and first: Yes is what makes the
+  // Mineral transport domain applicable, and No is the recorded declaration
+  // the reviewer relies on to close it as not applicable (LC-03).
+  await saveLogisticsApplicationSection(applicationId, "mineral", data.mineral);
+  const sections = (await getApplication(applicationId)).sections;
   for (const section of sections) {
-    if (!section.applicable) continue;
+    if (section.key === "mineral" || !section.applicable) continue;
     if (section.data && Object.keys(section.data).length) continue;
     await saveLogisticsApplicationSection(applicationId, section.key, data[section.key]);
   }
