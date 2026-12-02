@@ -21,7 +21,6 @@ import {
   Download,
   Eye,
   FileText,
-  Gauge,
   History,
   MessageSquarePlus,
   MessageSquareWarning,
@@ -46,7 +45,9 @@ import {
   StatusBadge,
 } from "@/verticals/logistics/bits";
 import { DeclaredProfilePanels } from "@/verticals/logistics/declared-profile";
-import { useApp } from "@/verticals/logistics/store";
+import { ConditionList } from "@/verticals/logistics/conditions";
+import { logisticsDocumentCatalogue } from "@/lib/onboarding/logistics";
+import { DOMAIN_LABEL, useApp } from "@/verticals/logistics/store";
 import { REQUEST_REASONS, type Company } from "@/verticals/logistics/mock-data";
 import { Preview, useProtectedFile } from "@/components/file-preview";
 import { ApiError } from "@/lib/api/errors";
@@ -833,6 +834,13 @@ function DocumentsTab({ company }: { company: Company }) {
                     {(d.version ?? 1) > 1 ? (
                       <Pill tone="info" className="px-2 text-[10px]">
                         v{d.version} · replaces earlier file
+                      </Pill>
+                    ) : null}
+                    {d.conditionId ? (
+                      <Pill tone="neutral" className="px-2 text-[10px]">
+                        Condition evidence:{" "}
+                        {company.conditions?.find((c) => c.id === d.conditionId)?.title ??
+                          "condition"}
                       </Pill>
                     ) : null}
                     <DocStatusBadge status={d.status} />
@@ -1636,7 +1644,22 @@ function RequestsTab({ company }: { company: Company }) {
 
 /* ---------------------------- Decision ---------------------------- */
 
-type ConditionDraft = { title: string; description: string; due: string; scope: string };
+type ConditionDraft = {
+  title: string;
+  description: string;
+  due: string;
+  scope: string;
+  documentType: string;
+  instructions: string;
+};
+const EMPTY_DRAFT: ConditionDraft = {
+  title: "",
+  description: "",
+  due: "",
+  scope: "",
+  documentType: "",
+  instructions: "",
+};
 type FinalDecision = "Approved" | "Conditionally Approved" | "Rejected";
 
 function DecisionTab({ company }: { company: Company }) {
@@ -1689,8 +1712,12 @@ function DecisionTab({ company }: { company: Company }) {
     }
     const conditional = decision === "Conditionally Approved";
     if (conditional) {
-      if (drafts.some((d) => !d.title.trim() || !d.description.trim() || !d.due)) {
-        toast.error("Each condition needs a title, a description and a due date.");
+      if (
+        drafts.some((d) => !d.title.trim() || !d.description.trim() || !d.due || !d.documentType)
+      ) {
+        toast.error(
+          "Each condition needs a title, a description, the document requested and a due date.",
+        );
         return;
       }
       if (drafts.length === 0 && outstanding.length === 0) {
@@ -1710,6 +1737,8 @@ function DecisionTab({ company }: { company: Company }) {
               description: d.description.trim(),
               due_date: d.due,
               ...(d.scope ? { service_scope: d.scope } : {}),
+              ...(d.documentType ? { requested_document_type: d.documentType } : {}),
+              ...(d.instructions.trim() ? { instructions: d.instructions.trim() } : {}),
             }))
           : undefined,
       );
@@ -1775,15 +1804,10 @@ function DecisionTab({ company }: { company: Company }) {
                 Conditions (for conditional approval)
               </p>
               {outstanding.length > 0 ? (
-                <ul className="mb-2 space-y-1">
-                  {outstanding.map((c) => (
-                    <li key={c.id} className="flex items-center gap-2 text-xs text-[var(--brand)]">
-                      <Gauge className="h-3.5 w-3.5 text-[var(--warning)]" /> {c.title} · due{" "}
-                      {c.due}
-                      {c.overdue ? " (overdue)" : ""}
-                    </li>
-                  ))}
-                </ul>
+                <p className="mb-2 text-xs text-muted-foreground">
+                  {outstanding.length} open condition(s) below under Approval conditions. Add more
+                  here if the decision needs them.
+                </p>
               ) : null}
               {drafts.map((d, i) => (
                 <div
@@ -1811,6 +1835,26 @@ function DecisionTab({ company }: { company: Company }) {
                     className={cn(field, "sm:col-span-2")}
                   />
                   <select
+                    value={d.documentType}
+                    onChange={(e) => setDraft(i, { documentType: e.target.value })}
+                    aria-label="Document requested"
+                    className={cn(field, "sm:col-span-2")}
+                  >
+                    <option value="">Document requested…</option>
+                    {logisticsDocumentCatalogue.map((doc) => (
+                      <option key={doc.type} value={doc.type}>
+                        {doc.title} ({DOMAIN_LABEL[doc.domain]})
+                      </option>
+                    ))}
+                  </select>
+                  <textarea
+                    rows={2}
+                    value={d.instructions}
+                    onChange={(e) => setDraft(i, { instructions: e.target.value })}
+                    placeholder="Instructions for the applicant (optional)"
+                    className={cn(field, "sm:col-span-2")}
+                  />
+                  <select
                     value={d.scope}
                     onChange={(e) => setDraft(i, { scope: e.target.value })}
                     aria-label="Service restricted until cleared"
@@ -1834,9 +1878,7 @@ function DecisionTab({ company }: { company: Company }) {
               ))}
               <button
                 type="button"
-                onClick={() =>
-                  setDrafts((rows) => [...rows, { title: "", description: "", due: "", scope: "" }])
-                }
+                onClick={() => setDrafts((rows) => [...rows, { ...EMPTY_DRAFT }])}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-[var(--brand)]"
               >
                 <MessageSquarePlus className="h-3.5 w-3.5" /> Add condition
@@ -1899,16 +1941,15 @@ function DecisionTab({ company }: { company: Company }) {
                 <span className="text-xs text-muted-foreground">{existing.at}</span>
               </div>
               <p className="mt-2 text-sm text-muted-foreground">{existing.summary}</p>
-              {outstanding.length > 0 ? (
-                <ul className="mt-3 space-y-1">
-                  {outstanding.map((c) => (
-                    <li key={c.id} className="flex items-center gap-2 text-xs text-[var(--brand)]">
-                      <Gauge className="h-3.5 w-3.5 text-[var(--warning)]" /> {c.title} · due{" "}
-                      {c.due}
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
+            </Panel>
+          ) : null}
+
+          {(company.conditions ?? []).length > 0 ? (
+            <Panel
+              title="Approval conditions"
+              description="Review each condition's evidence, then resolve it. Uploading alone never clears a condition."
+            >
+              <ConditionList company={company} mode="reviewer" />
             </Panel>
           ) : null}
         </div>

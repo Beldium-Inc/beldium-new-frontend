@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Check, Circle, Loader2 } from "lucide-react";
 import { AppShell } from "@/verticals/logistics/AppShell";
 import { PageHeader, Panel, Pill, ScoreBar } from "@/verticals/logistics/bits";
+import { ConditionList } from "@/verticals/logistics/conditions";
 import { usePartnerChecklist } from "@/verticals/logistics/partner-documents";
 import { useApp } from "@/verticals/logistics/store";
 
@@ -80,6 +81,15 @@ function ApplicationPage() {
         title="Application progress"
         description={`Submitted ${c.submitted} · reviewer ${c.reviewer} · status ${c.status}`}
       />
+      {(c.conditions ?? []).length > 0 ? (
+        <Panel
+          className="mb-4"
+          title="Approval conditions"
+          description="Upload the evidence each condition asks for. A compliance officer reviews it and resolves the condition."
+        >
+          <ConditionList company={c} mode="applicant" />
+        </Panel>
+      ) : null}
       <div className="grid gap-4 lg:grid-cols-3">
         <Panel className="lg:col-span-2" title="Onboarding stages" bodyClassName="p-5">
           <ol className="space-y-4">

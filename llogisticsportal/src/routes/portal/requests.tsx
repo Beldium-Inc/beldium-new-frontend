@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { InformationRequests } from "@/components/beldium/application-status";
+import { ApprovalConditions } from "@/components/beldium/approval-conditions";
 import { PageHeader } from "@/components/beldium/shell";
 import { useWorkspace } from "@/lib/workspace";
 
@@ -30,7 +31,10 @@ function RequestsPage() {
       {workspace.loading ? (
         <p className="text-sm text-muted-foreground">Loading requests…</p>
       ) : (
-        <InformationRequests workspace={workspace} />
+        <div className="space-y-4">
+          <ApprovalConditions applicationId={workspace.record?.applicationId ?? null} />
+          <InformationRequests workspace={workspace} />
+        </div>
       )}
     </>
   );
