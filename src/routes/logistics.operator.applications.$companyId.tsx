@@ -46,6 +46,13 @@ import {
 } from "@/verticals/logistics/bits";
 import { DeclaredProfilePanels } from "@/verticals/logistics/declared-profile";
 import { ConditionList } from "@/verticals/logistics/conditions";
+import {
+  MineralDeclarationView,
+  MineralScore,
+  declarationOf,
+  mineralState,
+  servicesMentionMinerals,
+} from "@/verticals/logistics/mineral";
 import { logisticsDocumentCatalogue } from "@/lib/onboarding/logistics";
 import { DOMAIN_LABEL, useApp } from "@/verticals/logistics/store";
 import { REQUEST_REASONS, type Company } from "@/verticals/logistics/mock-data";
@@ -253,7 +260,7 @@ function CompanyReview() {
             <ScoreBar label="Drivers" value={company.scores.drivers} />
             <ScoreBar label="Insurance" value={company.scores.insurance} />
             <ScoreBar label="Safety" value={company.scores.safety} />
-            <ScoreBar label="Mineral transport" value={company.scores.mineral} />
+            <MineralScore company={company} />
           </div>
         </Panel>
       ) : null}
@@ -387,11 +394,13 @@ function OverviewTab({ company }: { company: Company }) {
             <ScoreBar label="Driver compliance" value={company.scores.drivers} />
             <ScoreBar label="Insurance" value={company.scores.insurance} />
             <ScoreBar label="Health & safety" value={company.scores.safety} />
-            <ScoreBar label="Mineral transport" value={company.scores.mineral} />
+            <MineralScore company={company} />
           </div>
-          <p className="mt-4 rounded-lg bg-[var(--warning)]/15 px-3 py-2 text-xs text-[var(--warning-foreground)]">
-            Mineral transport scores 0, licence pending at the Mining Cadastre Office.
-          </p>
+          {mineralState(company).warning ? (
+            <p className="mt-4 rounded-lg bg-[var(--warning)]/15 px-3 py-2 text-xs text-[var(--warning-foreground)]">
+              {mineralState(company).warning}
+            </p>
+          ) : null}
         </Panel>
 
         <Panel title="Services offered">
@@ -472,6 +481,9 @@ function ChecksTab({ company }: { company: Company }) {
                       ))}
                     </ul>
                   ) : null}
+                  {section.key === "mineral" ? (
+                    <MineralDeclarationView data={section.data} />
+                  ) : null}
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-[11px] text-muted-foreground">Linked documents:</span>
                     {section.documentIds.length === 0 ? (
@@ -531,9 +543,13 @@ function ChecksTab({ company }: { company: Company }) {
 
         <Panel title="Domain scores">
           <div className="space-y-3">
-            {company.checks.map((c) => (
-              <ScoreBar key={c.key} label={c.label} value={c.score} />
-            ))}
+            {company.checks.map((c) =>
+              c.key === "mineral" ? (
+                <MineralScore key={c.key} company={company} label={c.label} />
+              ) : (
+                <ScoreBar key={c.key} label={c.label} value={c.score} />
+              ),
+            )}
           </div>
         </Panel>
       </div>
@@ -567,7 +583,27 @@ function SignOffForm({
   );
   const [score, setScore] = React.useState(section.score ? String(section.score) : "");
   const [notes, setNotes] = React.useState("");
-  const [applicable, setApplicable] = React.useState(section.applicable ?? true);
+  // The company's own answer decides whether Mineral transport applies; the
+  // reviewer can only choose for older applications that never answered.
+  const declared = section.key === "mineral" ? declarationOf(section.data) : "none";
+  const forced =
+    section.key !== "mineral"
+      ? null
+      : declared === "yes" || servicesMentionMinerals(company)
+        ? true
+        : declared === "no"
+          ? false
+          : null;
+  const mineralLock =
+    forced === true
+      ? declared === "yes"
+        ? "Mineral transport applies: the company declared that it transports solid minerals, so it cannot be marked not applicable."
+        : "Mineral transport applies: the company's services include mineral haulage, so it cannot be marked not applicable."
+      : forced === false
+        ? "The company declared no mineral haulage, so this domain is recorded as not applicable."
+        : "";
+  const [applicableChoice, setApplicable] = React.useState(section.applicable ?? true);
+  const applicable = forced ?? applicableChoice;
   const [saving, setSaving] = React.useState(false);
 
   const linked = section.documentIds
@@ -643,14 +679,18 @@ function SignOffForm({
         </label>
       </div>
       {section.key === "mineral" ? (
-        <label className="mt-3 flex items-center gap-2 text-xs text-[var(--brand)]">
-          <input
-            type="checkbox"
-            checked={applicable}
-            onChange={(e) => setApplicable(e.target.checked)}
-          />
-          This company transports minerals (untick only if it declared no mineral services)
-        </label>
+        mineralLock ? (
+          <p className="mt-3 text-xs text-muted-foreground">{mineralLock}</p>
+        ) : (
+          <label className="mt-3 flex items-center gap-2 text-xs text-[var(--brand)]">
+            <input
+              type="checkbox"
+              checked={applicable}
+              onChange={(e) => setApplicable(e.target.checked)}
+            />
+            This company transports minerals (untick only if it declared no mineral services)
+          </label>
+        )
       ) : null}
       <textarea
         rows={2}

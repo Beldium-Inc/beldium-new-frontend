@@ -19,6 +19,7 @@ import {
   StatCard,
   StatusBadge,
 } from "@/verticals/logistics/bits";
+import { MineralScore } from "@/verticals/logistics/mineral";
 import { useApp } from "@/verticals/logistics/store";
 
 export const Route = createFileRoute("/logistics/partner/")({
@@ -167,7 +168,7 @@ function PartnerDashboard() {
               <ScoreBar label="Drivers" value={company.scores.drivers} />
               <ScoreBar label="Insurance" value={company.scores.insurance} />
               <ScoreBar label="Health & safety" value={company.scores.safety} />
-              <ScoreBar label="Mineral transport" value={company.scores.mineral} />
+              <MineralScore company={company} />
             </div>
           </Panel>
           <Panel title="Company at a glance">

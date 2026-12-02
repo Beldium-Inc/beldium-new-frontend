@@ -11,6 +11,7 @@ import {
 } from "recharts";
 import { AppShell } from "@/verticals/logistics/AppShell";
 import { PageHeader, Panel, Pill, RiskBadge, ScoreBar } from "@/verticals/logistics/bits";
+import { MineralScore, mineralState } from "@/verticals/logistics/mineral";
 import { useApp } from "@/verticals/logistics/store";
 
 export const Route = createFileRoute("/logistics/operator/risk")({
@@ -97,12 +98,10 @@ function RiskPage() {
               <ScoreBar label="Drivers" value={c.scores.drivers} />
               <ScoreBar label="Insurance" value={c.scores.insurance} />
               <ScoreBar label="Safety" value={c.scores.safety} />
-              <ScoreBar label="Mineral transport" value={c.scores.mineral} />
+              <MineralScore company={c} />
             </div>
             <div className="mt-4 flex items-center justify-between">
-              <Pill tone={c.scores.mineral === 0 ? "warning" : "success"}>
-                {c.scores.mineral === 0 ? "Mineral scope restricted" : "Mineral scope cleared"}
-              </Pill>
+              <Pill tone={mineralState(c).tone}>{mineralState(c).label}</Pill>
               <Link
                 to="/logistics/operator/applications/$companyId"
                 params={{ companyId: c.id }}

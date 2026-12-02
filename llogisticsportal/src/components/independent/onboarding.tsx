@@ -32,6 +32,7 @@ import {
   TextField,
   humanize,
 } from "./form";
+import { MineralDeclarationFields, MineralDeclarationSummary } from "./mineral-declaration";
 
 const VEHICLE_TYPES = [
   "Tipper truck",
@@ -65,8 +66,7 @@ export function IndependentVehicleForm({ onAdd }: { onAdd: (v: IndVehicle) => vo
       onSubmit={(e) => {
         e.preventDefault();
         if (!f.registration.trim() || !f.type) return setError("Enter the registration and type.");
-        if (!f.make.trim() || !f.model.trim())
-          return setError("Enter the vehicle make and model.");
+        if (!f.make.trim() || !f.model.trim()) return setError("Enter the vehicle make and model.");
         if (!(Number(f.year) >= 1900)) return setError("Enter the vehicle year.");
         if (!(Number(f.payload) > 0)) return setError("Enter a positive payload in tonnes.");
         if (!f.insuranceExpiry || !f.roadworthinessExpiry)
@@ -105,7 +105,12 @@ export function IndependentVehicleForm({ onAdd }: { onAdd: (v: IndVehicle) => vo
         />
         <TextField label="Make" value={f.make} onChange={set("make")} />
         <TextField label="Model" value={f.model} onChange={set("model")} />
-        <TextField label="Year of manufacture" type="number" value={f.year} onChange={set("year")} />
+        <TextField
+          label="Year of manufacture"
+          type="number"
+          value={f.year}
+          onChange={set("year")}
+        />
         <TextField
           label="Payload (tonnes)"
           type="number"
@@ -399,9 +404,12 @@ export function IndependentOnboarding() {
               {field("scope", "states", "Operating states (comma-separated)")}
               {field("scope", "corridors", "Corridors / routes")}
               {field("scope", "cargo", "Cargo types")}
-              {field("scope", "minerals", "Minerals, if any", { required: false })}
               {field("scope", "monthlyCapacity", "Monthly capacity")}
               {field("scope", "safety", "Safety and incident arrangements", { type: "textarea" })}
+              <MineralDeclarationFields
+                application={a}
+                onChange={(mineral) => update({ mineral })}
+              />
             </div>
           ) : null}
 
@@ -432,8 +440,8 @@ export function IndependentOnboarding() {
           {a.step === 6 ? (
             <>
               <p className="text-sm text-muted-foreground">
-                Upload a document for each requirement below. The wizard records the filename
-                only, and your statements do not verify the evidence.
+                Upload a document for each requirement below. The wizard records the filename only,
+                and your statements do not verify the evidence.
               </p>
               <div className="grid gap-4 sm:grid-cols-2">
                 {applicableReqs(a).map((r) =>
@@ -501,8 +509,22 @@ export function IndependentOnboarding() {
                       </Button>
                     </div>
                     {data ? (
-                      <KeyValues items={Object.entries(data).map(([k, v]) => [humanize(k), v])} />
-                    ) : i === 2 ? (
+                      <KeyValues
+                        items={Object.entries(data)
+                          // Drafts from before LC-03 kept a free-text minerals field.
+                          .filter(([k]) => !(i === 4 && k === "minerals"))
+                          .map(([k, v]) => [humanize(k), v])}
+                      />
+                    ) : null}
+                    {i === 4 ? (
+                      <div className="mt-3 border-t border-border pt-3">
+                        <p className="mb-2 text-xs font-semibold uppercase text-muted-foreground">
+                          Mineral haulage
+                        </p>
+                        <MineralDeclarationSummary application={a} />
+                      </div>
+                    ) : null}
+                    {data ? null : i === 2 ? (
                       <p className="text-sm">
                         {a.driverOnly
                           ? "Driver-only: no vehicle declared"
@@ -569,8 +591,7 @@ export function IndependentOnboarding() {
                     const absent = applicableReqs(a)
                       .filter((r) => !files[r.id])
                       .map((r) => r.name);
-                    if (absent.length)
-                      throw Error(`Re-select the file for: ${absent.join(", ")}`);
+                    if (absent.length) throw Error(`Re-select the file for: ${absent.join(", ")}`);
                     setSending(true);
                     // Each backend step saves its id, so a retry resumes safely.
                     await submitIndependentToBackend({

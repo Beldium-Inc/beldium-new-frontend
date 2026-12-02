@@ -87,6 +87,8 @@ export interface CheckSection {
   applicable?: boolean;
   /** The applicant has supplied this section's details. */
   hasData?: boolean;
+  /** The details themselves, as the applicant saved them. */
+  data?: Record<string, unknown>;
   /** What the reviewer wrote at sign-off, and when. */
   reviewNotes?: string;
   reviewedAt?: string;
