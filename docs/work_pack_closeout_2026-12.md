@@ -78,6 +78,15 @@ Steps are in the appendix of `docs/release_checklist.md`. Summary, once per Verc
 4. Backend owner: add the staging domains to `CORS_ALLOWED_ORIGINS`, `CSRF_TRUSTED_ORIGINS` and the matching portal origins on the staging API, or sign-in fails.
 5. The staging API itself (`api-staging.beldium.com`) must exist. If it does not, that is a separate AWS task.
 
+## CTO updated issue report (four issues)
+
+| Issue | Status | PR | Owner action |
+|---|---|---|---|
+| 1. Persistent application recovery, all sectors | Audited. Already in place for the compliance portal: one application per organisation (database rule), delete refused through the API, answers saved to the server, sign in resumes an unfinished application or shows its status. No code change. Not audited: the Miner Hub and haulage company portals, which have their own flows. | none | Decide whether audited admin removal of an application is wanted; today nobody can remove one. Check Miner Hub and haulage resume separately. |
+| 2. Document upload failure on Q&C step 9 | Already fixed by QC-02 direct-to-S3 uploads (merged 3 Dec): separate messages for session ended, refused file, connection lost and server fault; finishing an upload is safe to repeat; a retry replaces the document, no duplicates. Tests in `compliance/test_direct_uploads.py`. | merged earlier | Confirm on production after the next deploy that the S3 bucket CORS allows the portal origins. |
+| 3. Organisation Profile missing from the Q&C sidebar | Built: sidebar entry, verified record next to declared application, documents, Resume or View Application, change requests reviewed by Beldium. Checked in the browser against a local backend. | backend [#59](https://github.com/Beldium-Inc/beldium-backend/pull/59), frontend [#87](https://github.com/Beldium-Inc/beldium-new-frontend/pull/87) | Merge backend first, then frontend. A migration (organisations 0007) runs on deploy. |
+| 4. Q&C invitation email headed "Beldium Mining Compliance" | Fixed: email headings, subject, sender and accept link now follow the organisation's sector. Server checks (expiry, revoked, used, wrong recipient, wrong sector) pinned by tests. | backend [#58](https://github.com/Beldium-Inc/beldium-backend/pull/58) | Merge. Set `QUALITY_PORTAL_URL` on production if it differs from the default. |
+
 ## Operations tasks (O1 to O9)
 
 These are done in AWS, Vercel and Truehost consoles, so I cannot see their outcome from the code or the pull requests. Only O1 has a recorded status in the work pack. Statuses below are what the documents say; the owner must confirm the rest before the closeout is signed.
