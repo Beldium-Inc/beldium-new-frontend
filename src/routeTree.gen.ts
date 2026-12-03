@@ -110,6 +110,7 @@ import { Route as QualityIndexRouteImport } from './routes/quality.index'
 import { Route as QualityAuditRouteImport } from './routes/quality.audit'
 import { Route as QualityDashboardRouteImport } from './routes/quality.dashboard'
 import { Route as QualityNonconformitiesRouteImport } from './routes/quality.nonconformities'
+import { Route as QualityOrganisationRouteImport } from './routes/quality.organisation'
 import { Route as QualitySecurityRouteImport } from './routes/quality.security'
 import { Route as QualitySettingsRouteImport } from './routes/quality.settings'
 import { Route as QualityTeamRouteImport } from './routes/quality.team'
@@ -706,6 +707,11 @@ const QualityNonconformitiesRoute = QualityNonconformitiesRouteImport.update({
   path: '/nonconformities',
   getParentRoute: () => QualityRoute,
 } as any)
+const QualityOrganisationRoute = QualityOrganisationRouteImport.update({
+  id: '/organisation',
+  path: '/organisation',
+  getParentRoute: () => QualityRoute,
+} as any)
 const QualitySecurityRoute = QualitySecurityRouteImport.update({
   id: '/security',
   path: '/security',
@@ -1291,6 +1297,7 @@ export interface FileRoutesByFullPath {
   '/quality/audit': typeof QualityAuditRoute
   '/quality/dashboard': typeof QualityDashboardRoute
   '/quality/nonconformities': typeof QualityNonconformitiesRoute
+  '/quality/organisation': typeof QualityOrganisationRoute
   '/quality/security': typeof QualitySecurityRoute
   '/quality/settings': typeof QualitySettingsRoute
   '/quality/team': typeof QualityTeamRoute
@@ -1473,6 +1480,7 @@ export interface FileRoutesByTo {
   '/quality/audit': typeof QualityAuditRoute
   '/quality/dashboard': typeof QualityDashboardRoute
   '/quality/nonconformities': typeof QualityNonconformitiesRoute
+  '/quality/organisation': typeof QualityOrganisationRoute
   '/quality/security': typeof QualitySecurityRoute
   '/quality/settings': typeof QualitySettingsRoute
   '/quality/team': typeof QualityTeamRoute
@@ -1665,6 +1673,7 @@ export interface FileRoutesById {
   '/quality/audit': typeof QualityAuditRoute
   '/quality/dashboard': typeof QualityDashboardRoute
   '/quality/nonconformities': typeof QualityNonconformitiesRoute
+  '/quality/organisation': typeof QualityOrganisationRoute
   '/quality/security': typeof QualitySecurityRoute
   '/quality/settings': typeof QualitySettingsRoute
   '/quality/team': typeof QualityTeamRoute
@@ -1858,6 +1867,7 @@ export interface FileRouteTypes {
     | '/quality/audit'
     | '/quality/dashboard'
     | '/quality/nonconformities'
+    | '/quality/organisation'
     | '/quality/security'
     | '/quality/settings'
     | '/quality/team'
@@ -2040,6 +2050,7 @@ export interface FileRouteTypes {
     | '/quality/audit'
     | '/quality/dashboard'
     | '/quality/nonconformities'
+    | '/quality/organisation'
     | '/quality/security'
     | '/quality/settings'
     | '/quality/team'
@@ -2231,6 +2242,7 @@ export interface FileRouteTypes {
     | '/quality/audit'
     | '/quality/dashboard'
     | '/quality/nonconformities'
+    | '/quality/organisation'
     | '/quality/security'
     | '/quality/settings'
     | '/quality/team'
@@ -3055,6 +3067,13 @@ declare module '@tanstack/react-router' {
       path: '/nonconformities'
       fullPath: '/quality/nonconformities'
       preLoaderRoute: typeof QualityNonconformitiesRouteImport
+      parentRoute: typeof QualityRoute
+    }
+    '/quality/organisation': {
+      id: '/quality/organisation'
+      path: '/organisation'
+      fullPath: '/quality/organisation'
+      preLoaderRoute: typeof QualityOrganisationRouteImport
       parentRoute: typeof QualityRoute
     }
     '/quality/security': {
@@ -4049,6 +4068,7 @@ interface QualityRouteChildren {
   QualityAuditRoute: typeof QualityAuditRoute
   QualityDashboardRoute: typeof QualityDashboardRoute
   QualityNonconformitiesRoute: typeof QualityNonconformitiesRoute
+  QualityOrganisationRoute: typeof QualityOrganisationRoute
   QualitySecurityRoute: typeof QualitySecurityRoute
   QualitySettingsRoute: typeof QualitySettingsRoute
   QualityTeamRoute: typeof QualityTeamRoute
@@ -4067,6 +4087,7 @@ const QualityRouteChildren: QualityRouteChildren = {
   QualityAuditRoute: QualityAuditRoute,
   QualityDashboardRoute: QualityDashboardRoute,
   QualityNonconformitiesRoute: QualityNonconformitiesRoute,
+  QualityOrganisationRoute: QualityOrganisationRoute,
   QualitySecurityRoute: QualitySecurityRoute,
   QualitySettingsRoute: QualitySettingsRoute,
   QualityTeamRoute: QualityTeamRoute,
