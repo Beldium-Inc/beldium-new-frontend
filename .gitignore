@@ -39,3 +39,6 @@ Beldium-Mining-Compliance-Hub-2/
 .output
 .tanstack
 .wrangler
+
+# Local Vercel build output
+.vercel
