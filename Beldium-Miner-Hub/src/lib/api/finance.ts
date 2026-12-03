@@ -9,6 +9,16 @@ export interface Invoice {
   buyer_organisation: UUID;
   transaction_reference: string;
   amount: number;
+  /** Platform fee, null until its transaction reaches payment_settlement. */
+  platform_fee_rate: UUID | null;
+  /** Percent of the base, e.g. "5.0000". */
+  platform_fee_percent: string | null;
+  /** Agreed contract value the fee was taken on (committed tonnes x unit price). */
+  platform_fee_base_amount: string | null;
+  platform_fee_amount: string | null;
+  /** Organisation id of whoever owes the fee. */
+  platform_fee_payer: UUID | null;
+  platform_fee_fixed_at: string | null;
   currency: string;
   advance_percent: number;
   status: InvoiceStatus;

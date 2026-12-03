@@ -5,6 +5,7 @@ import { PageHeader, StatCard } from "@/components/miner-shell";
 import { Bar, DataTable, Panel, StageChip, Td, TxLink } from "@/components/ecosystem-ui";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PlatformFeeCell } from "@/components/platform-fee";
 import { useTransactions } from "@/lib/api/ecosystem-queries";
 
 function tonnes(v: number): string {
@@ -49,7 +50,7 @@ function TransactionsPage() {
       </div>
 
       <Panel>
-        <DataTable head={["Transaction", "Buyer", "Mineral", "Committed", "Aggregated", "Value", "Current stage", "Progress"]}>
+        <DataTable head={["Transaction", "Buyer", "Mineral", "Committed", "Aggregated", "Value", "Platform fee", "Current stage", "Progress"]}>
           {rows.map((tx) => (
             <tr key={tx.id}>
               <Td><TxLink id={tx.id} reference={tx.reference} /></Td>
@@ -58,6 +59,7 @@ function TransactionsPage() {
               <Td>{tonnes(tx.committed_tonnes)}</Td>
               <Td>{tonnes(tx.aggregated_tonnes)}</Td>
               <Td>{usd(tx.value)}</Td>
+              <Td><PlatformFeeCell fee={tx} /></Td>
               <Td><StageChip stage={tx.stage} /></Td>
               <Td className="w-32"><Bar pct={tx.progress_percent} /><div className="mt-1 text-xs text-muted-foreground">{tx.progress_percent}%</div></Td>
             </tr>

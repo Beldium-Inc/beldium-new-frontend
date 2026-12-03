@@ -35,6 +35,7 @@ import { Chip } from "./chips";
 import { BeldiumLogo } from "@/components/beldium-logo";
 import { SetupBanner } from "@/components/setup-banner";
 import { GetHelpLink } from "@/components/get-help-link";
+import { EvidenceExportLink } from "@/components/evidence-shell";
 
 const icons: Record<string, typeof Gauge> = {
   gauge: Gauge,
@@ -217,6 +218,7 @@ export function Shell({ children }: { children: ReactNode }) {
             </Chip>
           </div>
 
+          <EvidenceExportLink />
           <GetHelpLink compact />
 
           <Popover>

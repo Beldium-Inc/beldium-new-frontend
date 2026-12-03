@@ -116,6 +116,8 @@ import { Route as QualityTeamRouteImport } from './routes/quality.team'
 import { Route as QualityUsersRouteImport } from './routes/quality.users'
 import { Route as QualityVaultRouteImport } from './routes/quality.vault'
 import { Route as StaffComplianceVettingRouteImport } from './routes/staff.compliance-vetting'
+import { Route as TransactionsIndexRouteImport } from './routes/transactions.index'
+import { Route as TransactionsTransactionIdRouteImport } from './routes/transactions.$transactionId'
 import { Route as VerifyHashRouteImport } from './routes/verify.$hash'
 import { Route as WarehousingIndexRouteImport } from './routes/warehousing.index'
 import { Route as WarehousingSecurityRouteImport } from './routes/warehousing.security'
@@ -734,6 +736,17 @@ const StaffComplianceVettingRoute = StaffComplianceVettingRouteImport.update({
   path: '/staff/compliance-vetting',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TransactionsIndexRoute = TransactionsIndexRouteImport.update({
+  id: '/transactions/',
+  path: '/transactions/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TransactionsTransactionIdRoute =
+  TransactionsTransactionIdRouteImport.update({
+    id: '/transactions/$transactionId',
+    path: '/transactions/$transactionId',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const VerifyHashRoute = VerifyHashRouteImport.update({
   id: '/verify/$hash',
   path: '/verify/$hash',
@@ -1284,6 +1297,7 @@ export interface FileRoutesByFullPath {
   '/quality/users': typeof QualityUsersRoute
   '/quality/vault': typeof QualityVaultRoute
   '/staff/compliance-vetting': typeof StaffComplianceVettingRoute
+  '/transactions/$transactionId': typeof TransactionsTransactionIdRoute
   '/verify/$hash': typeof VerifyHashRoute
   '/warehousing/security': typeof WarehousingSecurityRoute
   '/warehousing/team': typeof WarehousingTeamRoute
@@ -1295,6 +1309,7 @@ export interface FileRoutesByFullPath {
   '/onboarding/': typeof OnboardingIndexRoute
   '/processing/': typeof ProcessingIndexRoute
   '/quality/': typeof QualityIndexRoute
+  '/transactions/': typeof TransactionsIndexRoute
   '/warehousing/': typeof WarehousingIndexRoute
   '/export/exporters/$id': typeof ExportExportersIdRoute
   '/export/shipments/$id': typeof ExportShipmentsIdRoute
@@ -1464,6 +1479,7 @@ export interface FileRoutesByTo {
   '/quality/users': typeof QualityUsersRoute
   '/quality/vault': typeof QualityVaultRoute
   '/staff/compliance-vetting': typeof StaffComplianceVettingRoute
+  '/transactions/$transactionId': typeof TransactionsTransactionIdRoute
   '/verify/$hash': typeof VerifyHashRoute
   '/warehousing/security': typeof WarehousingSecurityRoute
   '/warehousing/team': typeof WarehousingTeamRoute
@@ -1475,6 +1491,7 @@ export interface FileRoutesByTo {
   '/onboarding': typeof OnboardingIndexRoute
   '/processing': typeof ProcessingIndexRoute
   '/quality': typeof QualityIndexRoute
+  '/transactions': typeof TransactionsIndexRoute
   '/warehousing': typeof WarehousingIndexRoute
   '/export/exporters/$id': typeof ExportExportersIdRoute
   '/export/shipments/$id': typeof ExportShipmentsIdRoute
@@ -1654,6 +1671,7 @@ export interface FileRoutesById {
   '/quality/users': typeof QualityUsersRoute
   '/quality/vault': typeof QualityVaultRoute
   '/staff/compliance-vetting': typeof StaffComplianceVettingRoute
+  '/transactions/$transactionId': typeof TransactionsTransactionIdRoute
   '/verify/$hash': typeof VerifyHashRoute
   '/warehousing/security': typeof WarehousingSecurityRoute
   '/warehousing/team': typeof WarehousingTeamRoute
@@ -1665,6 +1683,7 @@ export interface FileRoutesById {
   '/onboarding/': typeof OnboardingIndexRoute
   '/processing/': typeof ProcessingIndexRoute
   '/quality/': typeof QualityIndexRoute
+  '/transactions/': typeof TransactionsIndexRoute
   '/warehousing/': typeof WarehousingIndexRoute
   '/export/exporters/$id': typeof ExportExportersIdRoute
   '/export/shipments/$id': typeof ExportShipmentsIdRoute
@@ -1845,6 +1864,7 @@ export interface FileRouteTypes {
     | '/quality/users'
     | '/quality/vault'
     | '/staff/compliance-vetting'
+    | '/transactions/$transactionId'
     | '/verify/$hash'
     | '/warehousing/security'
     | '/warehousing/team'
@@ -1856,6 +1876,7 @@ export interface FileRouteTypes {
     | '/onboarding/'
     | '/processing/'
     | '/quality/'
+    | '/transactions/'
     | '/warehousing/'
     | '/export/exporters/$id'
     | '/export/shipments/$id'
@@ -2025,6 +2046,7 @@ export interface FileRouteTypes {
     | '/quality/users'
     | '/quality/vault'
     | '/staff/compliance-vetting'
+    | '/transactions/$transactionId'
     | '/verify/$hash'
     | '/warehousing/security'
     | '/warehousing/team'
@@ -2036,6 +2058,7 @@ export interface FileRouteTypes {
     | '/onboarding'
     | '/processing'
     | '/quality'
+    | '/transactions'
     | '/warehousing'
     | '/export/exporters/$id'
     | '/export/shipments/$id'
@@ -2214,6 +2237,7 @@ export interface FileRouteTypes {
     | '/quality/users'
     | '/quality/vault'
     | '/staff/compliance-vetting'
+    | '/transactions/$transactionId'
     | '/verify/$hash'
     | '/warehousing/security'
     | '/warehousing/team'
@@ -2225,6 +2249,7 @@ export interface FileRouteTypes {
     | '/onboarding/'
     | '/processing/'
     | '/quality/'
+    | '/transactions/'
     | '/warehousing/'
     | '/export/exporters/$id'
     | '/export/shipments/$id'
@@ -2318,7 +2343,9 @@ export interface RootRouteChildren {
   SigninRoute: typeof SigninRoute
   WarehousingRoute: typeof WarehousingRouteWithChildren
   StaffComplianceVettingRoute: typeof StaffComplianceVettingRoute
+  TransactionsTransactionIdRoute: typeof TransactionsTransactionIdRoute
   VerifyHashRoute: typeof VerifyHashRoute
+  TransactionsIndexRoute: typeof TransactionsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -3070,6 +3097,20 @@ declare module '@tanstack/react-router' {
       path: '/staff/compliance-vetting'
       fullPath: '/staff/compliance-vetting'
       preLoaderRoute: typeof StaffComplianceVettingRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/transactions/': {
+      id: '/transactions/'
+      path: '/transactions'
+      fullPath: '/transactions/'
+      preLoaderRoute: typeof TransactionsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/transactions/$transactionId': {
+      id: '/transactions/$transactionId'
+      path: '/transactions/$transactionId'
+      fullPath: '/transactions/$transactionId'
+      preLoaderRoute: typeof TransactionsTransactionIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/verify/$hash': {
@@ -4121,7 +4162,9 @@ const rootRouteChildren: RootRouteChildren = {
   SigninRoute: SigninRoute,
   WarehousingRoute: WarehousingRouteWithChildren,
   StaffComplianceVettingRoute: StaffComplianceVettingRoute,
+  TransactionsTransactionIdRoute: TransactionsTransactionIdRoute,
   VerifyHashRoute: VerifyHashRoute,
+  TransactionsIndexRoute: TransactionsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

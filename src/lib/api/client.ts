@@ -208,3 +208,100 @@ export async function apiFetchBlob(url: string, signal?: AbortSignal): Promise<B
   if (!response.ok) throw apiErrorFromBody(await readBody(response), response.status);
   return response.blob();
 }
+
+/** A file the API sent as an attachment, ready to hand to `saveDownload`. */
+export interface ApiDownload {
+  blob: Blob;
+  /** From `Content-Disposition`, or `fallbackName` when the header has none. */
+  filename: string;
+}
+
+/**
+ * Pull the filename out of a `Content-Disposition` header. Handles the RFC 5987
+ * `filename*=UTF-8''...` form as well as the plain quoted one.
+ */
+export function filenameFromDisposition(header: string | null): string | null {
+  if (!header) return null;
+  const encoded = /filename\*\s*=\s*(?:UTF-8|utf-8)?''([^;]+)/.exec(header);
+  if (encoded?.[1]) {
+    try {
+      return decodeURIComponent(encoded[1].trim().replace(/^"|"$/g, ""));
+    } catch {
+      // Fall through to the plain form.
+    }
+  }
+  const plain = /filename\s*=\s*("([^"]*)"|[^;]+)/.exec(header);
+  const name = (plain?.[2] ?? plain?.[1] ?? "").trim();
+  return name || null;
+}
+
+/**
+ * GET an API endpoint that answers with a file (an evidence export, a report)
+ * and return it as a Blob with its filename. Sends the bearer token and
+ * refreshes once on a 401, like `apiFetch`, and turns a refusal into an
+ * `ApiError` carrying the server's message. A plain link can't do this: it
+ * would arrive without the token.
+ */
+export async function apiDownload(
+  path: string,
+  options: {
+    query?: Record<string, QueryValue> | undefined;
+    fallbackName: string;
+    signal?: AbortSignal | undefined;
+  },
+): Promise<ApiDownload> {
+  const url = new URL(apiUrl(path));
+  for (const [key, value] of Object.entries(options.query ?? {})) {
+    if (value === undefined || value === null || value === "") continue;
+    url.searchParams.set(key, String(value));
+  }
+
+  const send = async (accessToken: string | null): Promise<Response> => {
+    // JSON first so a refusal comes back as the usual error envelope.
+    const headers: Record<string, string> = {
+      Accept: "application/json, text/csv;q=0.9, */*;q=0.8",
+    };
+    if (accessToken) headers["Authorization"] = `Bearer ${accessToken}`;
+    const init: RequestInit = { headers };
+    if (options.signal) init.signal = options.signal;
+    try {
+      return await fetch(url.toString(), init);
+    } catch (cause) {
+      if (options.signal?.aborted) throw cause;
+      throw networkError(cause);
+    }
+  };
+
+  let response = await send(readTokens()?.access ?? null);
+  if (response.status === 401 && hasSession()) {
+    const outcome = await refreshAccessToken();
+    if (outcome.status === "refreshed") response = await send(outcome.tokens.access);
+  }
+  if (!response.ok) throw apiErrorFromBody(await readBody(response), response.status);
+
+  let blob: Blob;
+  try {
+    blob = await response.blob();
+  } catch (cause) {
+    throw networkError(cause);
+  }
+  return {
+    blob,
+    filename:
+      filenameFromDisposition(response.headers.get("content-disposition")) ?? options.fallbackName,
+  };
+}
+
+/** Hand a downloaded file to the browser's save flow. */
+export function saveDownload({ blob, filename }: ApiDownload): void {
+  const href = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = href;
+  link.download = filename;
+  link.rel = "noopener";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  // Give the browser a moment to start the save before the URL goes away.
+  setTimeout(() => URL.revokeObjectURL(href), 1000);
+}
