@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { DocumentUploadStatus, useDocumentUploads } from "./document-uploads";
 import { useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { Check, Loader2, Upload } from "lucide-react";
@@ -36,7 +37,6 @@ import {
   useCreateComplianceApplication,
   useCreateOrganisation,
   useSubmitApplication,
-  useUploadDocument,
   type ComplianceApplication,
   type QualitySectionData,
   type QualitySectionSlug,
@@ -116,7 +116,7 @@ export function QualityOrgApplicationFlow() {
   const createOrganisation = useCreateOrganisation();
   const createApplication = useCreateComplianceApplication();
   const submit = useSubmitApplication(applicationId);
-  const uploadDocument = useUploadDocument(applicationId);
+  const documentUploads = useDocumentUploads(applicationId);
 
   const [org, setOrg] = useState({
     legal_name: "",
@@ -152,7 +152,6 @@ export function QualityOrgApplicationFlow() {
     sampling_procedure_summary: "",
   });
   const [declaration, setDeclaration] = useState(emptyQualityDeclaration);
-  const [uploadingType, setUploadingType] = useState<string | null>(null);
 
   // Rehydrate from whatever the server holds the first time it arrives.
   const [seeded, setSeeded] = useState(false);
@@ -412,21 +411,8 @@ export function QualityOrgApplicationFlow() {
     }
   };
 
-  const onUpload = async (documentType: string, title: string, file: File) => {
-    if (!applicationId) {
-      toast.error("Save the organisation details first.");
-      return;
-    }
-    setUploadingType(documentType);
-    try {
-      await uploadDocument.mutateAsync({ document_type: documentType, file, title });
-      toast.success(`${title} uploaded.`);
-    } catch (error) {
-      setFieldErrors(reportError(error, "That file could not be uploaded."));
-    } finally {
-      setUploadingType(null);
-    }
-  };
+  const onUpload = (documentType: string, title: string, file: File) =>
+    documentUploads.start(documentType, title, file);
 
   const documentsByType = useMemo(
     () => new Map((application?.documents ?? []).map((d) => [d.document_type, d])),
@@ -753,6 +739,13 @@ export function QualityOrgApplicationFlow() {
                     key={item.type}
                     title={item.title}
                     required={item.required}
+                    footer={
+                      <DocumentUploadStatus
+                        upload={documentUploads.uploads[item.type]}
+                        onRetry={() => documentUploads.retry(item.type)}
+                        onDismiss={() => documentUploads.dismiss(item.type)}
+                      />
+                    }
                     detail={
                       uploaded
                         ? [
@@ -773,11 +766,11 @@ export function QualityOrgApplicationFlow() {
                         onChange={(event) => {
                           const file = event.target.files?.[0];
                           event.target.value = "";
-                          if (file) void onUpload(item.type, item.title, file);
+                          if (file) onUpload(item.type, item.title, file);
                         }}
                       />
                       <span className="inline-flex cursor-pointer items-center gap-1.5 rounded-[10px] border border-border px-3 py-1.5 text-xs font-medium hover:bg-muted">
-                        {uploadingType === item.type ? (
+                        {documentUploads.isBusy(item.type) ? (
                           <Loader2 className="size-3.5 animate-spin" />
                         ) : (
                           <Upload className="size-3.5" />

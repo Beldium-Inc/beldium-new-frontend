@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { DocumentUploadStatus, useDocumentUploads } from "./document-uploads";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "@tanstack/react-router";
 import { Check, Loader2, Trash2, Upload } from "lucide-react";
@@ -27,7 +28,6 @@ import {
   useDocumentRequirements,
   useSaveSection,
   useSubmitApplication,
-  useUploadDocument,
   type ComplianceApplication,
   type OrganisationProfileData,
   type OrganisationType,
@@ -167,7 +167,9 @@ export function OrgApplicationFlow({ startAtDocuments = false }: { startAtDocume
   const submit = useSubmitApplication(applicationId);
 
   const requirements = useDocumentRequirements(applicationId);
-  const uploadDocument = useUploadDocument(applicationId);
+  const documentUploads = useDocumentUploads(applicationId, {
+    onUploaded: () => void queryClient.invalidateQueries({ queryKey: ["account-setup"] }),
+  });
   const createPersonnel = useCreatePersonnel(applicationId);
 
   // --- form state, seeded from whatever the API has already stored ----------
@@ -241,7 +243,6 @@ export function OrgApplicationFlow({ startAtDocuments = false }: { startAtDocume
   });
   const [cvFile, setCvFile] = useState<File | null>(null);
   const [certificateFile, setCertificateFile] = useState<File | null>(null);
-  const [uploadingType, setUploadingType] = useState<string | null>(null);
 
   // Rehydrate each form from the saved section the first time it arrives, so
   // reopening the flow shows what the server actually holds.
@@ -954,28 +955,19 @@ export function OrgApplicationFlow({ startAtDocuments = false }: { startAtDocume
                         type="file"
                         className="hidden"
                         accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
-                        onChange={async (event) => {
+                        onChange={(event) => {
                           const file = event.target.files?.[0];
                           event.target.value = "";
-                          if (!file) return;
-                          setUploadingType(requirement.document_type);
-                          try {
-                            await uploadDocument.mutateAsync({
-                              document_type: requirement.document_type,
+                          if (file)
+                            documentUploads.start(
+                              requirement.document_type,
+                              requirement.title,
                               file,
-                              title: requirement.title,
-                            });
-                            void queryClient.invalidateQueries({ queryKey: ["account-setup"] });
-                            toast.success(`${requirement.title} uploaded.`);
-                          } catch (error) {
-                            setFieldErrors(reportError(error, "That file could not be uploaded."));
-                          } finally {
-                            setUploadingType(null);
-                          }
+                            );
                         }}
                       />
                       <span className="inline-flex cursor-pointer items-center gap-1.5 rounded-[10px] border border-border px-3 py-1.5 text-xs font-medium hover:bg-muted">
-                        {uploadingType === requirement.document_type ? (
+                        {documentUploads.isBusy(requirement.document_type) ? (
                           <Loader2 className="size-3.5 animate-spin" />
                         ) : (
                           <Upload className="size-3.5" />
@@ -983,6 +975,13 @@ export function OrgApplicationFlow({ startAtDocuments = false }: { startAtDocume
                         {requirement.status === "not_submitted" ? "Upload" : "Replace"}
                       </span>
                     </label>
+                    <div className="w-full empty:hidden">
+                      <DocumentUploadStatus
+                        upload={documentUploads.uploads[requirement.document_type]}
+                        onRetry={() => documentUploads.retry(requirement.document_type)}
+                        onDismiss={() => documentUploads.dismiss(requirement.document_type)}
+                      />
+                    </div>
                   </div>
                 );
               })}

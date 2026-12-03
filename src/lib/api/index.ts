@@ -2,6 +2,7 @@ export * from "./auth";
 export * from "./config";
 export * from "./client";
 export * from "./compliance";
+export * from "./direct-upload";
 export * from "./ecosystem";
 export * from "./ecosystem-queries";
 export * from "./errors";

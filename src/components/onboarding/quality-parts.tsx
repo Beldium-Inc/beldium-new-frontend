@@ -181,11 +181,14 @@ export function DocumentRow({
   required: isRequired,
   detail,
   children,
+  footer,
 }: {
   title: string;
   required: boolean;
   detail: string;
   children: ReactNode;
+  /** Full-width line under the row, e.g. upload progress. */
+  footer?: ReactNode;
 }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-border px-4 py-3">
@@ -201,6 +204,7 @@ export function DocumentRow({
         <p className="text-xs text-muted-foreground">{detail}</p>
       </div>
       <div className="flex shrink-0 items-center gap-2">{children}</div>
+      {footer ? <div className="w-full">{footer}</div> : null}
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { apiFetch } from "./client";
+import { uploadComplianceDocumentDirect, type UploadCallbacks } from "./direct-upload";
 import type {
   ApplicationActivity,
   ApplicationMessage,
@@ -327,18 +328,16 @@ export function listDocuments(id: UUID): Promise<ComplianceDocument[]> {
  * `document_type` that is neither required nor already requested by a reviewer.
  * Re-uploading an existing type returns 200 and resets it to `submitted`.
  */
+/**
+ * Upload or replace a checklist document. Sends the file straight to storage
+ * when the API offers it (see direct-upload.ts), with progress.
+ */
 export function uploadDocument(
   id: UUID,
   input: { document_type: string; file: File; title?: string },
+  callbacks?: UploadCallbacks,
 ): Promise<ComplianceDocument> {
-  const form = new FormData();
-  form.append("document_type", input.document_type);
-  form.append("title", input.title ?? input.document_type);
-  form.append("file", input.file);
-  return apiFetch<ComplianceDocument>(`/compliance-applications/${id}/documents/`, {
-    method: "POST",
-    body: form,
-  });
+  return uploadComplianceDocumentDirect(id, input, callbacks);
 }
 
 /** The checklist for the application's sector and where each document stands. */
