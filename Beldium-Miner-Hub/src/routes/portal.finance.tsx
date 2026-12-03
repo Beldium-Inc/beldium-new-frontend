@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { PageHeader, StatCard } from "@/components/miner-shell";
 import { DataTable, EmptyState, Panel, StatusPill, Td } from "@/components/ecosystem-ui";
+import { PlatformFeeCell } from "@/components/platform-fee";
 import { useInvoices } from "@/lib/api/finance-queries";
 
 function usd(v: number): string {
@@ -26,11 +27,12 @@ function FinancePage() {
         {rows.length === 0 ? (
           <EmptyState label="No invoices yet." />
         ) : (
-          <DataTable head={["Transaction ref", "Amount", "Advance", "Due", "Paid", "Outstanding", "Status"]}>
+          <DataTable head={["Transaction ref", "Amount", "Platform fee", "Advance", "Due", "Paid", "Outstanding", "Status"]}>
             {rows.map((inv) => (
               <tr key={inv.id}>
                 <Td className="font-medium">{inv.transaction_reference}</Td>
                 <Td>{usd(inv.amount)}</Td>
+                <Td><PlatformFeeCell fee={inv} /></Td>
                 <Td>{inv.advance_percent}%</Td>
                 <Td className="text-xs">{inv.due_at ?? "-"}</Td>
                 <Td className="text-xs">{inv.paid_at ?? "-"}</Td>

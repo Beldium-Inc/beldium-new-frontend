@@ -1,5 +1,6 @@
 import { Menu } from "lucide-react";
 import type { ReactNode } from "react";
+import { EvidenceExportLink } from "@/components/evidence-shell";
 import { GetHelpLink } from "@/components/get-help-link";
 import { cn } from "@/lib/utils";
 
@@ -51,6 +52,7 @@ export function DashboardHeader({
             actions ? "flex" : "hidden",
           )}
         >
+          <EvidenceExportLink />
           <GetHelpLink className="hidden sm:inline-flex" />
           {actions}
         </div>

@@ -4,6 +4,7 @@ import { PageHeader, StatCard } from "@/components/miner-shell";
 import { Bar, DataTable, Panel, StatusPill, Td } from "@/components/ecosystem-ui";
 import { StatusChip } from "@/components/status-chip";
 import { Button } from "@/components/ui/button";
+import { PlatformFeeSummary } from "@/components/platform-fee";
 import { LIFECYCLE_STAGES, nextStage } from "@/lib/api/ecosystem";
 import { useAdvanceTransactionStage, useRecordSettlement, useTransaction } from "@/lib/api/ecosystem-queries";
 
@@ -104,6 +105,16 @@ function TransactionDetail() {
         </Panel>
 
         <div className="grid gap-6">
+          <Panel title="Platform fee" description="Beldium's fee on the agreed contract value.">
+            <PlatformFeeSummary
+              fee={tx}
+              parties={{
+                seller: { id: tx.seller_organisation, name: tx.seller_name },
+                buyer: { id: tx.buyer_organisation, name: tx.buyer_name },
+              }}
+            />
+          </Panel>
+
           <Panel title="Cross-domain links">
             <dl className="grid grid-cols-2 gap-3 text-sm">
               <div><dt className="text-xs text-muted-foreground">Quality sample</dt><dd>{tx.quality_sample ?? "-"}</dd></div>

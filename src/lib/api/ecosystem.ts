@@ -1,4 +1,4 @@
-import { apiFetch } from "./client";
+import { apiDownload, apiFetch, type ApiDownload } from "./client";
 import type { Paginated, UUID } from "./types";
 
 // The cross-domain transaction spine: a buyer's Rfq becomes a Transaction,
@@ -170,6 +170,16 @@ export interface Transaction {
   committed_tonnes: string;
   aggregated_tonnes: string;
   unit_price: string;
+  /** Platform fee, null until the transaction reaches payment_settlement. */
+  platform_fee_rate: UUID | null;
+  /** Percent of the base, e.g. "5.0000". */
+  platform_fee_percent: string | null;
+  /** Agreed contract value the fee was taken on (committed tonnes x unit price). */
+  platform_fee_base_amount: string | null;
+  platform_fee_amount: string | null;
+  /** Organisation id of whoever owes the fee. */
+  platform_fee_payer: UUID | null;
+  platform_fee_fixed_at: string | null;
   currency: string;
   incoterm: string;
   destination: string;
@@ -285,6 +295,35 @@ export function advanceTransactionStage(
   return apiFetch<TransactionDetail>(`${BASE}/transactions/${id}/advance-stage/`, {
     method: "POST",
     body: input,
+  });
+}
+
+// --- Evidence export --------------------------------------------------------
+// Staff, and verified compliance-partner members linked to the transaction,
+// may export. The server decides and logs every export; the UI only hides
+// controls from people who clearly can't use them.
+
+export type EvidenceFormat = "json" | "csv";
+
+export function exportTransactionEvidence(
+  id: UUID,
+  format: EvidenceFormat,
+  fallbackReference = "transaction",
+): Promise<ApiDownload> {
+  return apiDownload(`${BASE}/transactions/${id}/evidence-export/`, {
+    query: { file_format: format },
+    fallbackName: `${fallbackReference}-evidence.${format}`,
+  });
+}
+
+/** Dates are YYYY-MM-DD, inclusive, and at most 92 calendar days apart. */
+export function exportTransactionEvidenceRange(
+  startDate: string,
+  endDate: string,
+): Promise<ApiDownload> {
+  return apiDownload(`${BASE}/transactions/evidence-export-range/`, {
+    query: { start_date: startDate, end_date: endDate },
+    fallbackName: `transaction-evidence-${startDate}-${endDate}.csv`,
   });
 }
 
