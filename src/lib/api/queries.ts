@@ -486,7 +486,7 @@ export function useDashboard(options: { enabled?: boolean } = {}) {
 }
 
 /** Personnel and document writes change `progress`, so the parent is stale too. */
-function invalidateApplication(
+export function invalidateApplication(
   queryClient: ReturnType<typeof useQueryClient>,
   id: UUID | null,
 ): void {
