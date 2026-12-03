@@ -5,8 +5,10 @@ import { PageHeader, StatCard } from "@/components/miner-shell";
 import { Bar, DataTable, Panel, StageChip, Td, TxLink } from "@/components/ecosystem-ui";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { BalanceDueCell } from "@/components/invoice-balance";
 import { PlatformFeeCell } from "@/components/platform-fee";
 import { useTransactions } from "@/lib/api/ecosystem-queries";
+import { useInvoices } from "@/lib/api/finance-queries";
 
 function tonnes(v: number): string {
   return `${v.toLocaleString(undefined, { maximumFractionDigits: 1 })} t`;
@@ -19,6 +21,10 @@ export const Route = createFileRoute("/portal/transactions/")({ component: Trans
 
 function TransactionsPage() {
   const transactionsQuery = useTransactions();
+  const invoicesQuery = useInvoices();
+  // Balance due lives on the invoice. A transaction whose invoice did not load shows "-", never 0.
+  const invoiceRows = Array.isArray(invoicesQuery.data) ? invoicesQuery.data : (invoicesQuery.data?.results ?? []);
+  const invoiceById = new Map(invoiceRows.map((inv) => [inv.id, inv]));
   const [q, setQ] = useState("");
   const [scope, setScope] = useState<"active" | "all" | "closed">("active");
 
@@ -50,7 +56,7 @@ function TransactionsPage() {
       </div>
 
       <Panel>
-        <DataTable head={["Transaction", "Buyer", "Mineral", "Committed", "Aggregated", "Value", "Platform fee", "Current stage", "Progress"]}>
+        <DataTable head={["Transaction", "Buyer", "Mineral", "Committed", "Aggregated", "Value", "Platform fee", "Balance due", "Current stage", "Progress"]}>
           {rows.map((tx) => (
             <tr key={tx.id}>
               <Td><TxLink id={tx.id} reference={tx.reference} /></Td>
@@ -60,6 +66,13 @@ function TransactionsPage() {
               <Td>{tonnes(tx.aggregated_tonnes)}</Td>
               <Td>{usd(tx.value)}</Td>
               <Td><PlatformFeeCell fee={tx} /></Td>
+              <Td>
+                {tx.finance_invoice ? (
+                  <BalanceDueCell invoice={invoiceById.get(tx.finance_invoice)} />
+                ) : (
+                  <span className="text-xs text-muted-foreground">No invoice</span>
+                )}
+              </Td>
               <Td><StageChip stage={tx.stage} /></Td>
               <Td className="w-32"><Bar pct={tx.progress_percent} /><div className="mt-1 text-xs text-muted-foreground">{tx.progress_percent}%</div></Td>
             </tr>

@@ -3,6 +3,7 @@ import { useState } from "react";
 
 import { EvidenceExportMenu, EvidenceRangeExport } from "@/components/evidence-export";
 import { EvidenceShell } from "@/components/evidence-shell";
+import { BalanceDueCell } from "@/components/invoice-balance";
 import { PlatformFeeCell, formatMoney } from "@/components/platform-fee";
 import { Input } from "@/components/ui/input";
 import {
@@ -15,6 +16,7 @@ import {
 } from "@/components/ui/table";
 import { stageLabel } from "@/lib/api/ecosystem";
 import { useTransactions } from "@/lib/api/ecosystem-queries";
+import { useInvoices } from "@/lib/api/finance-queries";
 
 // Client-only: the auth guard reads the token from localStorage.
 export const Route = createFileRoute("/transactions/")({ ssr: false, component: Page });
@@ -30,6 +32,10 @@ function Page() {
 function TransactionsList() {
   const { data, isPending, error } = useTransactions();
   const [q, setQ] = useState("");
+  const invoices = useInvoices();
+  // Balance due comes from the invoice, so index the invoices by id. A transaction
+  // whose invoice did not load shows "-", never a balance of 0.
+  const invoiceById = new Map((invoices.data?.results ?? []).map((inv) => [inv.id, inv]));
   const all = data?.results ?? [];
   const needle = q.trim().toLowerCase();
   const rows = needle
@@ -91,6 +97,7 @@ function TransactionsList() {
                   <TableHead>Mineral</TableHead>
                   <TableHead className="text-right">Contract value</TableHead>
                   <TableHead>Platform fee</TableHead>
+                  <TableHead>Balance due</TableHead>
                   <TableHead>Stage</TableHead>
                   <TableHead>Created</TableHead>
                   <TableHead className="text-right">Evidence</TableHead>
@@ -118,6 +125,13 @@ function TransactionsList() {
                     </TableCell>
                     <TableCell className="text-sm">
                       <PlatformFeeCell fee={tx} />
+                    </TableCell>
+                    <TableCell className="text-sm">
+                      {tx.finance_invoice ? (
+                        <BalanceDueCell invoice={invoiceById.get(tx.finance_invoice)} />
+                      ) : (
+                        <span className="text-xs text-muted-foreground">No invoice</span>
+                      )}
                     </TableCell>
                     <TableCell className="text-sm">{stageLabel(tx.stage)}</TableCell>
                     <TableCell className="text-xs text-muted-foreground">
