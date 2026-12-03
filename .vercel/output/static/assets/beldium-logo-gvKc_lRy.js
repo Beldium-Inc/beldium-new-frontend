@@ -1,1 +1,0 @@
-import{t as e}from"./jsx-runtime-B-hcVAMW.js";import{t}from"./utils-B6KiDbIe.js";var n=e();function r({className:e}){return(0,n.jsx)(`span`,{className:t(`grid size-9 shrink-0 place-items-center overflow-hidden rounded-xl bg-white`,e),children:(0,n.jsx)(`img`,{src:`/logo.png`,alt:``,"aria-hidden":!0,className:`size-[78%] object-contain`})})}export{r as t};

@@ -1,1 +1,0 @@
-var e=`beldium.pendingInvitation.v1`;function t(t){try{localStorage.setItem(e,t)}catch{}}function n(){try{return localStorage.getItem(e)}catch{return null}}function r(){try{localStorage.removeItem(e)}catch{}}export{n,t as r,r as t};

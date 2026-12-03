@@ -1,1 +1,0 @@
-import{T as e,l as t,u as n}from"./queries-B_VKPHgY.js";function r(){let r=e(),i=n(),a=r.data?.results?.[0]??null,o=i.data?.results?.find(e=>e.organisation===a?.id)??i.data?.results?.[0]??null,s=t(o?.id??null),c=s.data??o;return{organisation:a,application:c,applicationId:c?.id??null,loading:r.isLoading||i.isLoading,error:r.error??i.error??s.error}}export{r as t};

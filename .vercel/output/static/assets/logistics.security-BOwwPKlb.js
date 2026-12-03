@@ -1,1 +1,0 @@
-import{t as e}from"./jsx-runtime-B-hcVAMW.js";import{t}from"./AppShell-BXR0JiaR.js";import{Y as n}from"./index-B0G4uh1i.js";import{t as r}from"./SecurityWorkspace-BBQRNZ1Z.js";var i=e();function a(){let{session:e}=n(),a=e?.vertical===`logistics`?e.role:`operator`;return(0,i.jsx)(t,{role:a,breadcrumbs:[{label:`Security`}],children:(0,i.jsx)(r,{})})}export{a as component};

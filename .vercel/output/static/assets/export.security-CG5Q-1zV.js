@@ -1,1 +1,0 @@
-import{t as e}from"./jsx-runtime-B-hcVAMW.js";import{t}from"./AppShell-2TgAhY08.js";import{t as n}from"./SecurityWorkspace-BBQRNZ1Z.js";var r=e();function i(){return(0,r.jsx)(t,{title:`Security`,subtitle:`Two-step sign-in with an authenticator app`,children:(0,r.jsx)(n,{})})}export{i as component};

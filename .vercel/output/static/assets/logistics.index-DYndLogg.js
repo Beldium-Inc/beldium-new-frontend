@@ -1,1 +1,0 @@
-import{t as e}from"./jsx-runtime-B-hcVAMW.js";import{t}from"./vertical-home-B6Mzntc_.js";var n=e(),r=()=>(0,n.jsx)(t,{slug:`logistics`});export{r as component};
