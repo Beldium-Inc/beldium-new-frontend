@@ -58,6 +58,11 @@ export interface Invoice {
   notes: string;
   amount_paid: string;
   amount_outstanding: string;
+  /** Amount minus cleared payments (B2). */
+  balance: string;
+  /** Whole days since the invoice was issued. */
+  age_days: number | null;
+  days_overdue: number;
   payments: Payment[];
   created_at: string;
   updated_at: string;

@@ -3,6 +3,7 @@ import { ArrowLeft } from "lucide-react";
 
 import { EvidenceExportMenu } from "@/components/evidence-export";
 import { EvidenceShell } from "@/components/evidence-shell";
+import { InvoiceBalanceSummary } from "@/components/invoice-balance";
 import { PlatformFeeSummary, formatMoney } from "@/components/platform-fee";
 import {
   LIFECYCLE_STAGES,
@@ -132,12 +133,11 @@ function InvoiceSection({ invoiceId, tx }: { invoiceId: string; tx: TransactionD
         </p>
       ) : (
         <>
-          <dl className="mb-4 grid grid-cols-2 gap-3 text-sm">
-            <Field label="Reference" value={invoice.reference} />
-            <Field label="Status" value={invoice.status.replace(/_/g, " ")} />
-            <Field label="Amount" value={formatMoney(invoice.amount, invoice.currency)} />
-            <Field label="Due" value={invoice.due_at ? invoice.due_at.slice(0, 10) : "-"} />
-          </dl>
+          <p className="mb-3 text-sm">
+            <span className="text-xs text-muted-foreground">Reference </span>
+            <span className="font-mono text-xs font-medium">{invoice.reference}</span>
+          </p>
+          <InvoiceBalanceSummary invoice={invoice} className="mb-4" />
           <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
             Platform fee on this invoice
           </p>

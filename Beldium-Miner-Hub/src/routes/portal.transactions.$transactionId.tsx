@@ -4,7 +4,9 @@ import { PageHeader, StatCard } from "@/components/miner-shell";
 import { Bar, DataTable, Panel, StatusPill, Td } from "@/components/ecosystem-ui";
 import { StatusChip } from "@/components/status-chip";
 import { Button } from "@/components/ui/button";
+import { InvoiceBalanceSummary } from "@/components/invoice-balance";
 import { PlatformFeeSummary } from "@/components/platform-fee";
+import { useInvoice } from "@/lib/api/finance-queries";
 import { LIFECYCLE_STAGES, nextStage } from "@/lib/api/ecosystem";
 import { useAdvanceTransactionStage, useRecordSettlement, useTransaction } from "@/lib/api/ecosystem-queries";
 
@@ -115,6 +117,10 @@ function TransactionDetail() {
             />
           </Panel>
 
+          {tx.finance_invoice ? (
+            <InvoicePanel invoiceId={tx.finance_invoice} />
+          ) : null}
+
           <Panel title="Cross-domain links">
             <dl className="grid grid-cols-2 gap-3 text-sm">
               <div><dt className="text-xs text-muted-foreground">Quality sample</dt><dd>{tx.quality_sample ?? "-"}</dd></div>
@@ -157,5 +163,20 @@ function TransactionDetail() {
         </div>
       </div>
     </div>
+  );
+}
+
+function InvoicePanel({ invoiceId }: { invoiceId: string }) {
+  const { data: invoice, isPending, error } = useInvoice(invoiceId);
+  return (
+    <Panel title="Invoice and balance" description="Amount due minus the payments that have cleared.">
+      {isPending ? (
+        <p className="text-sm text-muted-foreground">Loading invoice…</p>
+      ) : error || !invoice ? (
+        <p className="text-sm text-muted-foreground">{error?.message ?? "Invoice not available."}</p>
+      ) : (
+        <InvoiceBalanceSummary invoice={invoice} />
+      )}
+    </Panel>
   );
 }
