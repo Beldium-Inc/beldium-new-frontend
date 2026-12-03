@@ -15,6 +15,7 @@ import {
   UserCog,
   Users,
   KeyRound,
+  Building2,
 } from "lucide-react";
 import type { QualityAction, QualityRecordType } from "@/lib/api/quality";
 import { useBeldium } from "@/verticals/quality/store";
@@ -33,6 +34,7 @@ type AppPath =
   | "/quality/nonconformities"
   | "/quality/audit"
   | "/quality/vault"
+  | "/quality/organisation"
   | "/quality/team"
   | "/quality/users"
   | "/quality/settings"
@@ -56,6 +58,7 @@ const allNav = {
   ncr: { to: "/quality/nonconformities", label: "Non-conformities", icon: ShieldAlert },
   audit: { to: "/quality/audit", label: "Audit trail", icon: ScrollText },
   vault: { to: "/quality/vault", label: "Document vault", icon: Archive },
+  organisation: { to: "/quality/organisation", label: "Organisation profile", icon: Building2 },
   team: { to: "/quality/team", label: "Team", icon: Users },
   users: { to: "/quality/users", label: "Users and roles", icon: UserCog },
   settings: { to: "/quality/settings", label: "Rule settings", icon: SlidersHorizontal },
@@ -101,15 +104,24 @@ export const navByRole: Record<Role, NavItem[]> = {
     allNav.certificates,
     allNav.ncr,
     allNav.vault,
+    allNav.organisation,
     allNav.team,
     allNav.security,
   ],
-  miner: [allNav.dashboard, allNav.samples, allNav.certificates, allNav.team, allNav.security],
+  miner: [
+    allNav.dashboard,
+    allNav.samples,
+    allNav.certificates,
+    allNav.organisation,
+    allNav.team,
+    allNav.security,
+  ],
   buyer: [
     allNav.dashboard,
     allNav.samples,
     allNav.certificates,
     allNav.ncr,
+    allNav.organisation,
     allNav.team,
     allNav.security,
   ],
