@@ -1,0 +1,1 @@
+function e(e){return e===`reviewer`||e===`viewer`?`external`:`internal`}var t=`beldium.governanceInvitation.v1`;function n(e){try{localStorage.setItem(t,e)}catch{}}function r(){try{return localStorage.getItem(t)}catch{return null}}function i(){try{localStorage.removeItem(t)}catch{}}export{n as i,e as n,r,i as t};

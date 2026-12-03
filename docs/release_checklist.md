@@ -66,6 +66,10 @@ Logistics portal):
    `LOGISTICS_PORTAL_ORIGINS`. Without the portal entry, sign-in fails with
    "This account belongs to a different Beldium portal". Backend owner's task.
 
+Safety net (main app, `vite.config.ts`): a Vercel build of the `staging` branch
+stops with an error unless `VITE_API_URL` is set and is not the production API,
+so a forgotten variable cannot point staging at production data.
+
 Checked on 25 Nov 2026: all three apps build with
 `VITE_API_URL=https://api-staging.beldium.com`, and the built policy reads
 `connect-src 'self' https://api-staging.beldium.com`.

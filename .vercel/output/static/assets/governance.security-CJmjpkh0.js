@@ -1,0 +1,1 @@
+import{t as e}from"./SecurityWorkspace-BBQRNZ1Z.js";var t=e;export{t as component};

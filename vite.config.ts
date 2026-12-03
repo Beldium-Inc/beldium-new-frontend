@@ -15,6 +15,24 @@ import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 const PRODUCTION_API = "https://api.beldium.com";
 let apiUrl =
   process.env["VITE_API_URL"] || loadEnv("production", process.cwd(), "VITE_")["VITE_API_URL"];
+// The staging site must never talk to production. A build of the `staging` branch
+// has to name the staging API, so a forgotten variable stops the build instead of
+// quietly pointing staging at production data (work pack F2, docs/release_checklist.md).
+if (process.env["VERCEL_GIT_COMMIT_REF"] === "staging") {
+  const origin = (() => {
+    try {
+      return new URL((apiUrl ?? "").trim()).origin;
+    } catch {
+      return "";
+    }
+  })();
+  if (!origin || origin === PRODUCTION_API) {
+    throw new Error(
+      `The staging branch must be built with VITE_API_URL=https://api-staging.beldium.com (got "${apiUrl ?? ""}"). ` +
+        "Set it for the staging branch in the Vercel project (Settings, Environment Variables).",
+    );
+  }
+}
 if (process.env["VERCEL"] && !apiUrl?.trim()) {
   console.warn(`VITE_API_URL is not set in this Vercel project. Using ${PRODUCTION_API}.`);
   process.env["VITE_API_URL"] = PRODUCTION_API;

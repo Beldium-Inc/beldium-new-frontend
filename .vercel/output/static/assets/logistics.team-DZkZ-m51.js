@@ -1,0 +1,1 @@
+import{t as e}from"./jsx-runtime-B-hcVAMW.js";import{t}from"./AppShell-BXR0JiaR.js";import{t as n}from"./TeamWorkspace-31zLB56o.js";import{Y as r}from"./index-B0G4uh1i.js";var i=e();function a(){let{session:e}=r(),a=e?.vertical===`logistics`?e.role:`operator`;return(0,i.jsx)(t,{role:a,breadcrumbs:[{label:`Team`}],children:(0,i.jsx)(n,{})})}export{a as component};

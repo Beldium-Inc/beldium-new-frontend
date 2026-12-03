@@ -1,0 +1,1 @@
+import{t as e}from"./jsx-runtime-B-hcVAMW.js";import{t}from"./AppShell-BXR0JiaR.js";import{n}from"./transport-DwTBKPPB.js";var r=e();function i(){return(0,r.jsx)(t,{role:`operator`,breadcrumbs:[{label:`Compliance Operations`,to:`/logistics/operator`},{label:`Transport`}],children:(0,r.jsx)(n,{basePath:`/logistics/operator/transport`})})}export{i as component};

@@ -1,0 +1,1 @@
+import{t as e}from"./jsx-runtime-B-hcVAMW.js";import{t}from"./AppShell-2TgAhY08.js";import{t as n}from"./TeamWorkspace-31zLB56o.js";var r=e();function i(){return(0,r.jsx)(t,{title:`Team`,subtitle:`Members, join requests, invitations and join code`,children:(0,r.jsx)(n,{})})}export{i as component};

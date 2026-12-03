@@ -1,0 +1,1 @@
+import{a as e,n as t}from"./jsx-runtime-B-hcVAMW.js";import{Y as n,rt as r}from"./index-B0G4uh1i.js";var i=e(t(),1);function a(){let{signOut:e}=r(),{signOut:t}=n();return(0,i.useCallback)(()=>{t(),e()},[e,t])}export{a as t};

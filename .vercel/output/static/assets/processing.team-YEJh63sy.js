@@ -1,0 +1,1 @@
+import{t as e}from"./jsx-runtime-B-hcVAMW.js";import{t}from"./TeamWorkspace-31zLB56o.js";var n=e();function r(){return(0,n.jsx)(`div`,{className:`mx-auto max-w-6xl`,children:(0,n.jsx)(t,{})})}export{r as component};
