@@ -4,6 +4,7 @@ import { ExternalLink } from "lucide-react";
 import { AuthShell, OptionCard, ProgressHeader } from "@/components/onboarding/ui";
 import { Button } from "@/components/ui/button";
 import { joinsWithCode } from "@/lib/onboarding/data";
+import { safeBeldiumRedirect } from "@/lib/hosts";
 import {
   useOnboardingOptions,
   type DashboardKey,
@@ -60,7 +61,8 @@ function RolePage() {
 
   const next = (o: OnboardingOption) => {
     if (o.external_url) {
-      window.location.href = o.external_url;
+      const target = safeBeldiumRedirect(o.external_url);
+      if (target) window.location.href = target;
       return;
     }
     setRole(o.role);

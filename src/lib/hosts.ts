@@ -126,3 +126,31 @@ export function goToComplianceHost(path: string): void {
 export function goToQcHost(path: string): void {
   window.location.replace(qcUrl(path));
 }
+
+/**
+ * The address to send someone to when an onboarding option points at another
+ * Beldium site, or null when it must not be followed.
+ *
+ * The address comes from the API, so it is checked before the browser goes
+ * there: https on beldium.com or one of its subdomains, or a path inside this
+ * app. Plain http and localhost are allowed in development only, where the
+ * portals run on local ports.
+ */
+export function safeBeldiumRedirect(target: string): string | null {
+  if (typeof window === "undefined") return null;
+  let url: URL;
+  try {
+    url = new URL(target, window.location.origin);
+  } catch {
+    return null;
+  }
+  if (url.origin === window.location.origin) return url.href;
+  const host = url.hostname;
+  const beldium = host === "beldium.com" || host.endsWith(".beldium.com");
+  if (url.protocol === "https:" && beldium) return url.href;
+  const local = host === "localhost" || host.endsWith(".localhost");
+  if (import.meta.env.DEV && local && (url.protocol === "http:" || url.protocol === "https:")) {
+    return url.href;
+  }
+  return null;
+}
