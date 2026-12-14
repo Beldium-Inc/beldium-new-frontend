@@ -46,7 +46,7 @@ import {
 } from "@/verticals/logistics/bits";
 import { DeclaredProfilePanels } from "@/verticals/logistics/declared-profile";
 import { ConditionList } from "@/verticals/logistics/conditions";
-import { dataPlatformGaps } from "@/verticals/logistics/data-platform";
+import { blockerPhrases, dataPlatformGaps } from "@/verticals/logistics/data-platform";
 import {
   MineralDeclarationView,
   MineralScore,
@@ -560,6 +560,11 @@ function ChecksTab({ company }: { company: Company }) {
 
 type SignOffStatus = "passed" | "attention" | "failed";
 
+/** A document type's title from the checklist, for the sign-off warning. */
+function documentTitle(type: string): string | undefined {
+  return logisticsDocumentCatalogue.find((d) => d.type === type)?.title;
+}
+
 /**
  * Why "Passed" would be refused, worked out on this screen for servers that do
  * not send pass_blockers yet. Data & Platform passes on the operator's
@@ -634,7 +639,9 @@ function SignOffForm({
   const linked = section.documentIds
     .map((id) => company.documents.find((d) => d.id === id))
     .filter((d): d is Company["documents"][number] => Boolean(d));
-  const gaps: string[] = section.passBlockers ?? localGaps(section, linked);
+  const gaps: string[] = section.passBlockers
+    ? blockerPhrases(section.passBlockers, documentTitle)
+    : localGaps(section, linked);
 
   const save = async () => {
     const value = Number(score);
