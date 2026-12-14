@@ -6,6 +6,7 @@
 // Nothing here is a government permit or a real compliance decision.
 
 import { isActiveTrip, type TransportAssignment } from "@/lib/trips/model";
+import { dataPlatformMissing, dataPlatformOf, type DataPlatformAnswers } from "@/lib/data-platform";
 
 export type Fields = Record<string, string | undefined>;
 
@@ -189,6 +190,8 @@ export interface IndependentApplication {
   authorizations: Record<string, boolean>;
   evidence: Record<string, EvidencePlaceholder>;
   declarations: Record<string, boolean>;
+  /** Absent on drafts saved before the Data & Platform questions; read it through dataPlatformOf(). */
+  dataPlatform?: DataPlatformAnswers | undefined;
   status: "Draft" | "Submitted";
   reference?: string | undefined;
   submittedAt?: string | undefined;
@@ -564,6 +567,7 @@ export function indMissing(a: IndependentApplication, step: number, on = today()
         ...IND_DECLARATIONS.filter(([k]) => !a.declarations[k]).map(
           ([, label]) => `${label.split(" ").slice(0, 5).join(" ")}…`,
         ),
+        ...dataPlatformMissing(dataPlatformOf(a.dataPlatform)).map((m) => `Data & Platform: ${m}`),
       ];
     default:
       return a.declarations["submit"] ? [] : ["Confirm submission"];
@@ -857,6 +861,13 @@ export const SEED_IND_APP: IndependentApplication = {
     ].map((k) => [k, { filename: `demo-${k}.pdf`, declared: true }]),
   ),
   declarations: { ...Object.fromEntries(IND_DECLARATIONS.map(([k]) => [k, true])), submit: true },
+  dataPlatform: {
+    ...dataPlatformOf(undefined),
+    dataProtectionDeclaration: true,
+    dataSharingConsent: true,
+    activeTracking: "no",
+    platformIntegration: "manual",
+  },
   status: "Submitted",
   reference: "BLC-IND-DEMO0001",
   submittedAt: "2026-10-01T09:00:00.000Z",
