@@ -14,6 +14,8 @@ export interface RegisterInput {
   phone_number?: string;
   country?: string;
   onboarding_role?: string;
+  /** The sector chosen on the role screen, so emails name the right workspace and link to it. */
+  registration_sector?: string;
 }
 
 export interface RegisterResponse {

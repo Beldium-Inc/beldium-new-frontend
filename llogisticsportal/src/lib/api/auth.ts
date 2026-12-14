@@ -14,6 +14,8 @@ export interface RegisterInput {
   phone_number?: string;
   country?: string;
   onboarding_role?: string;
+  /** organisation, independent or join, so the welcome email links to the right application. */
+  registration_path?: "organisation" | "independent" | "join";
 }
 
 export interface RegisterResponse {
