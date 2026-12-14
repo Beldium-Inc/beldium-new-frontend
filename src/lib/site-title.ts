@@ -1,7 +1,7 @@
 import { createIsomorphicFn } from "@tanstack/react-start";
 import { getRequestHost } from "@tanstack/react-start/server";
 
-import { isQcHostname, isWarehouseHostname } from "@/lib/hosts";
+import { isFinanceHostname, isQcHostname, isWarehouseHostname } from "@/lib/hosts";
 
 // Route `head()` runs on the server for the first page load and in the browser
 // after that, so the host has to be read from wherever it is running. Reading
@@ -12,6 +12,7 @@ const currentHostname = createIsomorphicFn()
 
 const Q_AND_C = "Beldium Quality & Control";
 const WAREHOUSE = "Beldium Warehouse Operators";
+const FINANCE = "Beldium Finance Hub";
 
 /**
  * A page title for the site the person is on. The pages shared by both sites
@@ -22,5 +23,6 @@ export function siteTitle(title: string): string {
   const host = currentHostname();
   if (isQcHostname(host)) return title.replace(/Beldium Compliance( Platform)?/, Q_AND_C);
   if (isWarehouseHostname(host)) return title.replace(/Beldium Compliance( Platform)?/, WAREHOUSE);
+  if (isFinanceHostname(host)) return title.replace(/Beldium Compliance( Platform)?/, FINANCE);
   return title;
 }
