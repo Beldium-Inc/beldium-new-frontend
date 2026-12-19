@@ -12,7 +12,7 @@ import { apiFetch } from "../api/client";
 import { useHasTokens } from "../api/queries";
 import type { VerticalSlug } from "../verticals";
 import type { OnboardingRole, OrgPath } from "./types";
-import { isQcHost, isWarehouseHost } from "../hosts";
+import { isExportHost, isQcHost, isWarehouseHost } from "../hosts";
 
 export type OptionKind = "register" | "join" | "regulatory" | "specific";
 export type DashboardKey = "applicant" | "partner";
@@ -243,6 +243,40 @@ export const WAREHOUSE_OPERATOR_SIDE: OnboardingDashboard = {
 };
 
 /**
+ * What export.beldium.com offers: the exporting organisations themselves. They
+ * register their company (the participant application, BE-O3, which already
+ * has an export form) or join a company already on Beldium. The compliance
+ * operators and regulators who verify exporters sign up on the compliance site.
+ */
+export const EXPORTER_SIDE: OnboardingDashboard = {
+  key: "applicant",
+  label: "Exporter",
+  description: "Exporting organisations shipping Nigerian minerals to buyers abroad.",
+  options: [
+    {
+      key: "register",
+      kind: "register",
+      label: "Register an exporting organisation",
+      description:
+        "Your organisation is not on Beldium yet. Register it, then complete the exporter application. You become its administrator.",
+      role: "participant",
+      org_path: "new",
+      note: "Organisation · you become the admin",
+    },
+    {
+      key: "join",
+      kind: "join",
+      label: "Join your organisation's export team",
+      description:
+        "Your organisation is already on Beldium. Use the join code from your administrator, or the link in your invitation email.",
+      role: "participant-member",
+      org_path: "existing",
+      note: "Staff until your admin changes your role",
+    },
+  ],
+};
+
+/**
  * Regulators sit above Quality & Control. Labs and Q&C staff sign up on
  * qualitycontrol.beldium.com, which offers no regulator options; regulators
  * sign up on the compliance site, where the Quality & Control oversight entry
@@ -253,6 +287,7 @@ function forThisSite(
   sector: VerticalSlug | null,
 ): OnboardingDashboard[] {
   if (isWarehouseHost()) return sector === "warehousing" ? [WAREHOUSE_OPERATOR_SIDE] : [];
+  if (isExportHost()) return sector === "export" ? [EXPORTER_SIDE] : [];
   if (isQcHost()) {
     return dashboards.map((d) => ({
       ...d,

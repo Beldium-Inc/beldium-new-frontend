@@ -4,8 +4,16 @@ import { FileCheck2, MapPin, ShieldCheck } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { BeldiumLogo } from "@/components/beldium-logo";
-import { isQcHost, isWarehouseHost, qcUrl, warehouseUrl } from "@/lib/hosts";
+import {
+  exportUrl,
+  isExportHost,
+  isQcHost,
+  isWarehouseHost,
+  qcUrl,
+  warehouseUrl,
+} from "@/lib/hosts";
 import { MINER_PORTAL_URL } from "@/lib/onboarding/options";
+import { ExportLanding } from "@/verticals/export/landing";
 import { WarehouseLanding } from "@/verticals/warehousing/landing";
 import { readStoredSession, useSession } from "@/lib/session";
 import { COMPLIANCE_SITE_VERTICALS, homeFor } from "@/lib/verticals";
@@ -65,6 +73,8 @@ const highlights = [
 function EntryPage() {
   // warehouse.beldium.com is the warehouse operators' own front door.
   if (isWarehouseHost()) return <WarehouseLanding />;
+  // export.beldium.com is the exporters' own front door (the Export Hub).
+  if (isExportHost()) return <ExportLanding />;
   return <ComplianceEntryPage />;
 }
 
@@ -132,6 +142,14 @@ function ComplianceEntryPage() {
               Go to the warehouse operator site
             </a>{" "}
             Receiving, inventory and releases have their own site.
+          </p>
+
+          <p className="mt-2 text-sm text-muted-foreground">
+            An exporting organisation?{" "}
+            <a href={exportUrl("/")} className="font-semibold text-brand underline">
+              Go to the Export Hub
+            </a>{" "}
+            Exporters register and prepare shipments on their own site.
           </p>
 
           <div className="mt-12 grid gap-4 sm:grid-cols-3">

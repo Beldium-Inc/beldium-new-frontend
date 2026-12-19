@@ -13,9 +13,13 @@ export const COMPLIANCE_HOST = "compliance.beldium.com";
 // Warehouse operators run their facilities on their own front-facing site.
 // The compliance partners and regulators who review them stay on compliance.
 export const WAREHOUSE_HOST = "warehouse.beldium.com";
+// Exporters (the sector's own companies) work on the Export Hub. The
+// compliance operators and regulators who verify them stay on compliance.
+export const EXPORT_HOST = "export.beldium.com";
 
 const QC_PREFIXES = ["qualitycontrol.", "qac."];
 const WAREHOUSE_PREFIXES = ["warehouse.", "warehousing."];
+const EXPORT_PREFIXES = ["export."];
 
 function hostname(): string | null {
   return typeof window === "undefined" ? null : window.location.hostname;
@@ -43,14 +47,25 @@ export function isWarehouseHost(): boolean {
   return host !== null && isWarehouseHostname(host);
 }
 
+/** True when the given hostname is the Export Hub for exporters. */
+export function isExportHostname(host: string): boolean {
+  return EXPORT_PREFIXES.some((p) => host.startsWith(p));
+}
+
+/** True on export.beldium.com, export.localhost and their staging hosts. */
+export function isExportHost(): boolean {
+  const host = hostname();
+  return host !== null && isExportHostname(host);
+}
+
 /**
- * True on a deployed Beldium host other than the Quality & Control and
- * warehouse operator ones. False on
+ * True on a deployed Beldium host other than the Quality & Control,
+ * warehouse operator and Export Hub ones. False on
  * localhost and preview URLs, so local work and previews never bounce away.
  */
 export function isOtherBeldiumHost(): boolean {
   const host = hostname();
-  if (!host || isQcHost() || isWarehouseHost()) return false;
+  if (!host || isQcHost() || isWarehouseHost() || isExportHost()) return false;
   return host === "beldium.com" || host.endsWith(".beldium.com");
 }
 
@@ -110,6 +125,27 @@ export function warehouseUrl(path: string): string {
     }
   }
   return `https://${WAREHOUSE_HOST}${path}`;
+}
+
+/**
+ * Full URL of a path on the Export Hub. Locally that is export.localhost on the
+ * same port.
+ */
+export function exportUrl(path: string): string {
+  const configured = import.meta.env["VITE_EXPORT_SITE_URL"] as string | undefined;
+  if (configured) return `${configured.replace(/\/$/, "")}${path}`;
+  if (typeof window !== "undefined") {
+    const { protocol, hostname, port } = window.location;
+    if (hostname === "localhost" || hostname === "127.0.0.1" || hostname.endsWith(".localhost")) {
+      return `${protocol}//export.localhost${port ? `:${port}` : ""}${path}`;
+    }
+  }
+  return `https://${EXPORT_HOST}${path}`;
+}
+
+/** Sends the browser to the Export Hub, keeping the given path. */
+export function goToExportHost(path: string): void {
+  window.location.replace(exportUrl(path));
 }
 
 /** Sends the browser to the warehouse operators' site, keeping the given path. */

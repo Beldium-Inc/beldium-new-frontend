@@ -2,7 +2,14 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import * as React from "react";
 import { AuthShell, OptionCard, ProgressHeader } from "@/components/onboarding/ui";
 import { Button } from "@/components/ui/button";
-import { isQcHost, isWarehouseHost, qcUrl, warehouseUrl } from "@/lib/hosts";
+import {
+  exportUrl,
+  isExportHost,
+  isQcHost,
+  isWarehouseHost,
+  qcUrl,
+  warehouseUrl,
+} from "@/lib/hosts";
 import { useOnboarding } from "@/lib/onboarding/store";
 import { COMPLIANCE_SITE_VERTICALS } from "@/lib/verticals";
 
@@ -13,9 +20,16 @@ function SectorPage() {
   const navigate = useNavigate();
   const selected = sector ?? "mining";
 
-  // qualitycontrol.beldium.com only onboards Quality & Control accounts, and
-  // warehouse.beldium.com only warehouse operators: skip the chooser on both.
-  const siteSector = isQcHost() ? "quality" : isWarehouseHost() ? "warehousing" : null;
+  // qualitycontrol.beldium.com only onboards Quality & Control accounts,
+  // warehouse.beldium.com only warehouse operators and export.beldium.com only
+  // exporters: skip the chooser on all three.
+  const siteSector = isQcHost()
+    ? "quality"
+    : isWarehouseHost()
+      ? "warehousing"
+      : isExportHost()
+        ? "export"
+        : null;
   React.useEffect(() => {
     if (siteSector) {
       setSector(siteSector);
@@ -90,6 +104,12 @@ function SectorPage() {
         Running a warehouse, depot or bonded store?{" "}
         <a href={warehouseUrl("/onboarding/sector")} className="font-semibold text-brand underline">
           Register on the warehouse operator site
+        </a>
+      </p>
+      <p className="mt-2 text-sm text-muted-foreground">
+        Registering an exporting organisation?{" "}
+        <a href={exportUrl("/onboarding/sector")} className="font-semibold text-brand underline">
+          Register on the Export Hub
         </a>
       </p>
     </AuthShell>
