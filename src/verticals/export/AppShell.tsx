@@ -21,6 +21,14 @@ import { cn } from "@/lib/utils";
 import { useStore } from "@/verticals/export/store";
 import type { Role } from "@/verticals/export/mock-data";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { BeldiumLogo } from "@/components/beldium-logo";
 import { DashboardHeader } from "@/components/dashboard-header";
 
@@ -80,7 +88,6 @@ export function AppShell({
 }) {
   const { user, logout } = useStore();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const [mobileNav, setMobileNav] = React.useState(false);
   const [collapsed, setCollapsed] = React.useState(() => {
     if (typeof window === "undefined") return false;
     try {
@@ -89,8 +96,6 @@ export function AppShell({
       return false;
     }
   });
-
-  React.useEffect(() => setMobileNav(false), [pathname]);
 
   React.useEffect(() => {
     try {
@@ -103,72 +108,72 @@ export function AppShell({
   if (!user) return null;
   const items = NAV[user.role];
 
-  const navList = (
-    <nav className="flex flex-col gap-1">
-      {items.map((item) => {
-        // "My shipments" stays lit on a shipment's page but not on New shipment,
-        // which has its own entry; exact entries only light on their own page.
-        const active =
-          pathname === item.to ||
-          pathname === `${item.to}/` ||
-          (!item.exact &&
-            pathname.startsWith(`${item.to}/`) &&
-            !items.some(
-              (other) => other.exact && (pathname === other.to || pathname === `${other.to}/`),
-            ));
-        return (
-          <Link
-            key={item.to}
-            to={item.to}
-            title={collapsed ? item.label : undefined}
-            className={cn(
-              "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
-              collapsed && "lg:justify-center",
-              active
-                ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                : "text-sidebar-foreground/75 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground",
-            )}
-          >
-            <item.icon className="size-4 shrink-0" />
-            <span className={cn(collapsed && "lg:hidden")}>{item.label}</span>
-          </Link>
-        );
-      })}
-    </nav>
-  );
+  // "My shipments" stays lit on a shipment's page but not on New shipment,
+  // which has its own entry; exact entries only light on their own page.
+  const isActive = (item: NavItem) =>
+    pathname === item.to ||
+    pathname === `${item.to}/` ||
+    (!item.exact &&
+      pathname.startsWith(`${item.to}/`) &&
+      !items.some(
+        (other) => other.exact && (pathname === other.to || pathname === `${other.to}/`),
+      ));
 
-  const brand = (
-    <div className={cn("flex items-center gap-2.5", collapsed && "lg:justify-center")}>
-      <BeldiumLogo className="size-9 rounded-lg" />
-      <div className={cn("leading-tight", collapsed && "lg:hidden")}>
-        <p className="font-display text-sm font-semibold text-sidebar-primary">Beldium</p>
-        <p className="text-[11px] text-sidebar-foreground/70">
-          {user.role === "exporter" ? "Export Hub" : "Export Compliance"}
-        </p>
-      </div>
-    </div>
-  );
-
+  // The same frame as the warehousing and processing sectors: sidebar, brand
+  // block and nav from the shared standard, the shared header and a profile
+  // menu that holds Log out.
   return (
-    <div className="min-h-screen bg-background">
+    <div className="flex min-h-screen bg-background">
       <aside
         className={cn(
-          "fixed inset-y-0 left-0 z-40 hidden flex-col justify-between border-r border-sidebar-border bg-sidebar px-4 py-5 transition-[width] duration-200 lg:flex",
-          collapsed ? "w-64 lg:w-20" : "w-64",
+          "sticky top-0 relative hidden h-screen shrink-0 flex-col bg-sidebar px-4 py-6 text-sidebar-foreground transition-[width] duration-200 lg:flex",
+          collapsed ? "lg:w-20" : "w-72",
         )}
       >
-        <div className="space-y-8">
-          {brand}
-          {navList}
+        <div className={cn("flex items-center gap-3 px-2", collapsed && "lg:justify-center")}>
+          <BeldiumLogo className="size-10 shrink-0" />
+          <div className={cn("leading-tight", collapsed && "lg:hidden")}>
+            <p className="font-heading text-sm font-semibold text-sidebar-accent-foreground">
+              Beldium
+            </p>
+            <p className="text-xs text-sidebar-foreground/70">
+              {user.role === "exporter" ? "Export Hub" : "Export Compliance"}
+            </p>
+          </div>
         </div>
-        <div
-          className={cn("space-y-3 border-t border-sidebar-border pt-4", collapsed && "lg:hidden")}
+
+        <nav className="mt-8 flex flex-1 flex-col gap-1 overflow-y-auto">
+          {items.map((item) => {
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.to}
+                to={item.to}
+                title={collapsed ? item.label : undefined}
+                className={cn(
+                  "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors",
+                  collapsed && "lg:justify-center",
+                  isActive(item)
+                    ? "bg-sidebar-primary text-sidebar-primary-foreground"
+                    : "text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+                )}
+              >
+                <Icon className="size-4 shrink-0" />
+                <span className={cn(collapsed && "lg:hidden")}>{item.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
+
+        <p
+          className={cn(
+            "mt-4 border-t border-sidebar-border pt-4 text-[11px] leading-relaxed text-sidebar-foreground/60",
+            collapsed && "lg:hidden",
+          )}
         >
-          <p className="text-[11px] leading-relaxed text-sidebar-foreground/60">
-            Compliance verification records issued by Beldium are independent assurance documents,
-            not government permits.
-          </p>
-        </div>
+          Compliance verification records issued by Beldium are independent assurance documents, not
+          government permits.
+        </p>
 
         <button
           onClick={() => setCollapsed((c) => !c)}
@@ -183,47 +188,60 @@ export function AppShell({
         </button>
       </aside>
 
-      {mobileNav && (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <button
-            aria-label="Close navigation"
-            className="absolute inset-0 bg-primary/40"
-            onClick={() => setMobileNav(false)}
-          />
-          <div className="absolute inset-y-0 left-0 max-w-[85vw] w-64 space-y-8 overflow-y-auto bg-sidebar px-4 py-5">
-            {brand}
-            {navList}
-          </div>
-        </div>
-      )}
-
-      <div className={cn("transition-[padding] duration-200", collapsed ? "lg:pl-20" : "lg:pl-64")}>
+      <div className="flex min-w-0 flex-1 flex-col">
         <DashboardHeader
           title={title}
           subtitle={subtitle}
-          onOpenNav={() => setMobileNav(true)}
           actions={
             <>
               {actions}
-              <div className="hidden items-center gap-2.5 border-l border-border pl-3 sm:flex">
-                <span className="grid size-9 place-items-center rounded-full bg-accent text-xs font-semibold text-accent-foreground">
-                  {user.initials}
-                </span>
-                <div className="leading-tight">
-                  <p className="text-sm font-medium">{user.name}</p>
-                  <p className="text-[11px] text-muted-foreground">{ROLE_LABEL[user.role]}</p>
-                </div>
-              </div>
-              <Button variant="outline" size="sm" onClick={logout}>
-                <LogOut className="size-4" />
-                <span className="hidden sm:inline">Log out</span>
-              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="outline"
+                    className="h-11 gap-3 rounded-xl border-border pl-2 pr-3"
+                  >
+                    <span className="flex size-8 items-center justify-center rounded-lg bg-secondary font-heading text-xs font-semibold text-secondary-foreground">
+                      {user.initials}
+                    </span>
+                    <span className="hidden text-left leading-tight sm:block">
+                      <span className="block text-sm font-medium text-foreground">{user.name}</span>
+                      <span className="block text-xs text-muted-foreground">
+                        {ROLE_LABEL[user.role]}
+                      </span>
+                    </span>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-72 rounded-2xl">
+                  <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
+                    {user.org}
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem className="gap-2 rounded-lg" onSelect={logout}>
+                    <LogOut className="size-4" />
+                    <span className="text-sm">Log out</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </>
           }
         />
-        <main className="mx-auto w-full max-w-[1400px] space-y-6 px-4 py-6 sm:px-6">
-          {children}
-        </main>
+        <nav className="flex gap-1 overflow-x-auto border-b border-border bg-card/95 px-4 py-2 backdrop-blur lg:hidden">
+          {items.map((item) => (
+            <Link
+              key={item.to}
+              to={item.to}
+              className={cn(
+                "whitespace-nowrap rounded-lg px-3 py-1.5 text-xs",
+                isActive(item) ? "bg-secondary text-secondary-foreground" : "text-muted-foreground",
+              )}
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+
+        <main className="mx-auto w-full max-w-[1400px] flex-1 space-y-6 px-6 py-8">{children}</main>
       </div>
     </div>
   );

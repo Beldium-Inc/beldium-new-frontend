@@ -215,12 +215,13 @@ export function PracticeDataNote({
 }) {
   return (
     <p
+      role="note"
       className={cn(
-        "flex items-start gap-2 rounded-lg border border-warning/30 bg-warning-soft px-3 py-2 text-xs leading-relaxed text-warning",
+        "flex items-start gap-2.5 rounded-xl border border-warning/40 bg-warning/10 px-4 py-3 text-xs leading-relaxed text-foreground",
         className,
       )}
     >
-      <FlaskConical className="mt-0.5 size-3.5 shrink-0" />
+      <FlaskConical className="mt-0.5 size-4 shrink-0" />
       <span>
         <span className="font-semibold">Practice data.</span>{" "}
         {children ??
