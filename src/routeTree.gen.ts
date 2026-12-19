@@ -126,6 +126,8 @@ import { Route as VerifyHashRouteImport } from './routes/verify.$hash'
 import { Route as WarehousingIndexRouteImport } from './routes/warehousing.index'
 import { Route as WarehousingSecurityRouteImport } from './routes/warehousing.security'
 import { Route as WarehousingTeamRouteImport } from './routes/warehousing.team'
+import { Route as ExportExporterIndexRouteImport } from './routes/export.exporter.index'
+import { Route as ExportExporterOnboardingRouteImport } from './routes/export.exporter.onboarding'
 import { Route as ExportExportersIndexRouteImport } from './routes/export.exporters.index'
 import { Route as ExportExportersIdRouteImport } from './routes/export.exporters.$id'
 import { Route as ExportShipmentsIndexRouteImport } from './routes/export.shipments.index'
@@ -200,6 +202,9 @@ import { Route as WarehousingRegulatorFacilitiesRouteImport } from './routes/war
 import { Route as WarehousingRegulatorIncidentsRouteImport } from './routes/warehousing.regulator.incidents'
 import { Route as WarehousingRegulatorInspectionsRouteImport } from './routes/warehousing.regulator.inspections'
 import { Route as WarehousingRegulatorReportsRouteImport } from './routes/warehousing.regulator.reports'
+import { Route as ExportExporterShipmentsIndexRouteImport } from './routes/export.exporter.shipments.index'
+import { Route as ExportExporterShipmentsShipmentIdRouteImport } from './routes/export.exporter.shipments.$shipmentId'
+import { Route as ExportExporterShipmentsNewRouteImport } from './routes/export.exporter.shipments.new'
 import { Route as LogisticsOperatorApplicationsCompanyIdRouteImport } from './routes/logistics.operator.applications.$companyId'
 import { Route as LogisticsOperatorTransportIndexRouteImport } from './routes/logistics.operator.transport.index'
 import { Route as LogisticsOperatorTransportMovementIdRouteImport } from './routes/logistics.operator.transport.$movementId'
@@ -796,6 +801,17 @@ const WarehousingTeamRoute = WarehousingTeamRouteImport.update({
   path: '/team',
   getParentRoute: () => WarehousingRoute,
 } as any)
+const ExportExporterIndexRoute = ExportExporterIndexRouteImport.update({
+  id: '/exporter/',
+  path: '/exporter/',
+  getParentRoute: () => ExportRoute,
+} as any)
+const ExportExporterOnboardingRoute =
+  ExportExporterOnboardingRouteImport.update({
+    id: '/exporter/onboarding',
+    path: '/exporter/onboarding',
+    getParentRoute: () => ExportRoute,
+  } as any)
 const ExportExportersIndexRoute = ExportExportersIndexRouteImport.update({
   id: '/exporters/',
   path: '/exporters/',
@@ -1210,6 +1226,24 @@ const WarehousingRegulatorReportsRoute =
     path: '/regulator/reports',
     getParentRoute: () => WarehousingRoute,
   } as any)
+const ExportExporterShipmentsIndexRoute =
+  ExportExporterShipmentsIndexRouteImport.update({
+    id: '/exporter/shipments/',
+    path: '/exporter/shipments/',
+    getParentRoute: () => ExportRoute,
+  } as any)
+const ExportExporterShipmentsShipmentIdRoute =
+  ExportExporterShipmentsShipmentIdRouteImport.update({
+    id: '/exporter/shipments/$shipmentId',
+    path: '/exporter/shipments/$shipmentId',
+    getParentRoute: () => ExportRoute,
+  } as any)
+const ExportExporterShipmentsNewRoute =
+  ExportExporterShipmentsNewRouteImport.update({
+    id: '/exporter/shipments/new',
+    path: '/exporter/shipments/new',
+    getParentRoute: () => ExportRoute,
+  } as any)
 const LogisticsOperatorApplicationsCompanyIdRoute =
   LogisticsOperatorApplicationsCompanyIdRouteImport.update({
     id: '/$companyId',
@@ -1371,6 +1405,7 @@ export interface FileRoutesByFullPath {
   '/quality/': typeof QualityIndexRoute
   '/transactions/': typeof TransactionsIndexRoute
   '/warehousing/': typeof WarehousingIndexRoute
+  '/export/exporter/onboarding': typeof ExportExporterOnboardingRoute
   '/export/exporters/$id': typeof ExportExportersIdRoute
   '/export/shipments/$id': typeof ExportShipmentsIdRoute
   '/export/shipments/new': typeof ExportShipmentsNewRoute
@@ -1426,6 +1461,7 @@ export interface FileRoutesByFullPath {
   '/warehousing/regulator/incidents': typeof WarehousingRegulatorIncidentsRoute
   '/warehousing/regulator/inspections': typeof WarehousingRegulatorInspectionsRoute
   '/warehousing/regulator/reports': typeof WarehousingRegulatorReportsRoute
+  '/export/exporter/': typeof ExportExporterIndexRoute
   '/export/exporters/': typeof ExportExportersIndexRoute
   '/export/shipments/': typeof ExportShipmentsIndexRoute
   '/finance/operator/': typeof FinanceOperatorIndexRoute
@@ -1445,10 +1481,13 @@ export interface FileRoutesByFullPath {
   '/warehousing/operator/': typeof WarehousingOperatorIndexRoute
   '/warehousing/partner/': typeof WarehousingPartnerIndexRoute
   '/warehousing/regulator/': typeof WarehousingRegulatorIndexRoute
+  '/export/exporter/shipments/$shipmentId': typeof ExportExporterShipmentsShipmentIdRoute
+  '/export/exporter/shipments/new': typeof ExportExporterShipmentsNewRoute
   '/logistics/operator/applications/$companyId': typeof LogisticsOperatorApplicationsCompanyIdRoute
   '/logistics/operator/transport/$movementId': typeof LogisticsOperatorTransportMovementIdRoute
   '/logistics/regulator/transport/$movementId': typeof LogisticsRegulatorTransportMovementIdRoute
   '/warehousing/partner/applications/$id': typeof WarehousingPartnerApplicationsIdRoute
+  '/export/exporter/shipments/': typeof ExportExporterShipmentsIndexRoute
   '/logistics/operator/transport/': typeof LogisticsOperatorTransportIndexRoute
   '/logistics/regulator/transport/': typeof LogisticsRegulatorTransportIndexRoute
   '/warehousing/partner/applications/': typeof WarehousingPartnerApplicationsIndexRoute
@@ -1561,6 +1600,7 @@ export interface FileRoutesByTo {
   '/quality': typeof QualityIndexRoute
   '/transactions': typeof TransactionsIndexRoute
   '/warehousing': typeof WarehousingIndexRoute
+  '/export/exporter/onboarding': typeof ExportExporterOnboardingRoute
   '/export/exporters/$id': typeof ExportExportersIdRoute
   '/export/shipments/$id': typeof ExportShipmentsIdRoute
   '/export/shipments/new': typeof ExportShipmentsNewRoute
@@ -1616,6 +1656,7 @@ export interface FileRoutesByTo {
   '/warehousing/regulator/incidents': typeof WarehousingRegulatorIncidentsRoute
   '/warehousing/regulator/inspections': typeof WarehousingRegulatorInspectionsRoute
   '/warehousing/regulator/reports': typeof WarehousingRegulatorReportsRoute
+  '/export/exporter': typeof ExportExporterIndexRoute
   '/export/exporters': typeof ExportExportersIndexRoute
   '/export/shipments': typeof ExportShipmentsIndexRoute
   '/finance/operator': typeof FinanceOperatorIndexRoute
@@ -1635,10 +1676,13 @@ export interface FileRoutesByTo {
   '/warehousing/operator': typeof WarehousingOperatorIndexRoute
   '/warehousing/partner': typeof WarehousingPartnerIndexRoute
   '/warehousing/regulator': typeof WarehousingRegulatorIndexRoute
+  '/export/exporter/shipments/$shipmentId': typeof ExportExporterShipmentsShipmentIdRoute
+  '/export/exporter/shipments/new': typeof ExportExporterShipmentsNewRoute
   '/logistics/operator/applications/$companyId': typeof LogisticsOperatorApplicationsCompanyIdRoute
   '/logistics/operator/transport/$movementId': typeof LogisticsOperatorTransportMovementIdRoute
   '/logistics/regulator/transport/$movementId': typeof LogisticsRegulatorTransportMovementIdRoute
   '/warehousing/partner/applications/$id': typeof WarehousingPartnerApplicationsIdRoute
+  '/export/exporter/shipments': typeof ExportExporterShipmentsIndexRoute
   '/logistics/operator/transport': typeof LogisticsOperatorTransportIndexRoute
   '/logistics/regulator/transport': typeof LogisticsRegulatorTransportIndexRoute
   '/warehousing/partner/applications': typeof WarehousingPartnerApplicationsIndexRoute
@@ -1762,6 +1806,7 @@ export interface FileRoutesById {
   '/quality/': typeof QualityIndexRoute
   '/transactions/': typeof TransactionsIndexRoute
   '/warehousing/': typeof WarehousingIndexRoute
+  '/export/exporter/onboarding': typeof ExportExporterOnboardingRoute
   '/export/exporters/$id': typeof ExportExportersIdRoute
   '/export/shipments/$id': typeof ExportShipmentsIdRoute
   '/export/shipments/new': typeof ExportShipmentsNewRoute
@@ -1817,6 +1862,7 @@ export interface FileRoutesById {
   '/warehousing/regulator/incidents': typeof WarehousingRegulatorIncidentsRoute
   '/warehousing/regulator/inspections': typeof WarehousingRegulatorInspectionsRoute
   '/warehousing/regulator/reports': typeof WarehousingRegulatorReportsRoute
+  '/export/exporter/': typeof ExportExporterIndexRoute
   '/export/exporters/': typeof ExportExportersIndexRoute
   '/export/shipments/': typeof ExportShipmentsIndexRoute
   '/finance/operator/': typeof FinanceOperatorIndexRoute
@@ -1836,10 +1882,13 @@ export interface FileRoutesById {
   '/warehousing/operator/': typeof WarehousingOperatorIndexRoute
   '/warehousing/partner/': typeof WarehousingPartnerIndexRoute
   '/warehousing/regulator/': typeof WarehousingRegulatorIndexRoute
+  '/export/exporter/shipments/$shipmentId': typeof ExportExporterShipmentsShipmentIdRoute
+  '/export/exporter/shipments/new': typeof ExportExporterShipmentsNewRoute
   '/logistics/operator/applications/$companyId': typeof LogisticsOperatorApplicationsCompanyIdRoute
   '/logistics/operator/transport/$movementId': typeof LogisticsOperatorTransportMovementIdRoute
   '/logistics/regulator/transport/$movementId': typeof LogisticsRegulatorTransportMovementIdRoute
   '/warehousing/partner/applications/$id': typeof WarehousingPartnerApplicationsIdRoute
+  '/export/exporter/shipments/': typeof ExportExporterShipmentsIndexRoute
   '/logistics/operator/transport/': typeof LogisticsOperatorTransportIndexRoute
   '/logistics/regulator/transport/': typeof LogisticsRegulatorTransportIndexRoute
   '/warehousing/partner/applications/': typeof WarehousingPartnerApplicationsIndexRoute
@@ -1964,6 +2013,7 @@ export interface FileRouteTypes {
     | '/quality/'
     | '/transactions/'
     | '/warehousing/'
+    | '/export/exporter/onboarding'
     | '/export/exporters/$id'
     | '/export/shipments/$id'
     | '/export/shipments/new'
@@ -2019,6 +2069,7 @@ export interface FileRouteTypes {
     | '/warehousing/regulator/incidents'
     | '/warehousing/regulator/inspections'
     | '/warehousing/regulator/reports'
+    | '/export/exporter/'
     | '/export/exporters/'
     | '/export/shipments/'
     | '/finance/operator/'
@@ -2038,10 +2089,13 @@ export interface FileRouteTypes {
     | '/warehousing/operator/'
     | '/warehousing/partner/'
     | '/warehousing/regulator/'
+    | '/export/exporter/shipments/$shipmentId'
+    | '/export/exporter/shipments/new'
     | '/logistics/operator/applications/$companyId'
     | '/logistics/operator/transport/$movementId'
     | '/logistics/regulator/transport/$movementId'
     | '/warehousing/partner/applications/$id'
+    | '/export/exporter/shipments/'
     | '/logistics/operator/transport/'
     | '/logistics/regulator/transport/'
     | '/warehousing/partner/applications/'
@@ -2154,6 +2208,7 @@ export interface FileRouteTypes {
     | '/quality'
     | '/transactions'
     | '/warehousing'
+    | '/export/exporter/onboarding'
     | '/export/exporters/$id'
     | '/export/shipments/$id'
     | '/export/shipments/new'
@@ -2209,6 +2264,7 @@ export interface FileRouteTypes {
     | '/warehousing/regulator/incidents'
     | '/warehousing/regulator/inspections'
     | '/warehousing/regulator/reports'
+    | '/export/exporter'
     | '/export/exporters'
     | '/export/shipments'
     | '/finance/operator'
@@ -2228,10 +2284,13 @@ export interface FileRouteTypes {
     | '/warehousing/operator'
     | '/warehousing/partner'
     | '/warehousing/regulator'
+    | '/export/exporter/shipments/$shipmentId'
+    | '/export/exporter/shipments/new'
     | '/logistics/operator/applications/$companyId'
     | '/logistics/operator/transport/$movementId'
     | '/logistics/regulator/transport/$movementId'
     | '/warehousing/partner/applications/$id'
+    | '/export/exporter/shipments'
     | '/logistics/operator/transport'
     | '/logistics/regulator/transport'
     | '/warehousing/partner/applications'
@@ -2354,6 +2413,7 @@ export interface FileRouteTypes {
     | '/quality/'
     | '/transactions/'
     | '/warehousing/'
+    | '/export/exporter/onboarding'
     | '/export/exporters/$id'
     | '/export/shipments/$id'
     | '/export/shipments/new'
@@ -2409,6 +2469,7 @@ export interface FileRouteTypes {
     | '/warehousing/regulator/incidents'
     | '/warehousing/regulator/inspections'
     | '/warehousing/regulator/reports'
+    | '/export/exporter/'
     | '/export/exporters/'
     | '/export/shipments/'
     | '/finance/operator/'
@@ -2428,10 +2489,13 @@ export interface FileRouteTypes {
     | '/warehousing/operator/'
     | '/warehousing/partner/'
     | '/warehousing/regulator/'
+    | '/export/exporter/shipments/$shipmentId'
+    | '/export/exporter/shipments/new'
     | '/logistics/operator/applications/$companyId'
     | '/logistics/operator/transport/$movementId'
     | '/logistics/regulator/transport/$movementId'
     | '/warehousing/partner/applications/$id'
+    | '/export/exporter/shipments/'
     | '/logistics/operator/transport/'
     | '/logistics/regulator/transport/'
     | '/warehousing/partner/applications/'
@@ -3278,6 +3342,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WarehousingTeamRouteImport
       parentRoute: typeof WarehousingRoute
     }
+    '/export/exporter/': {
+      id: '/export/exporter/'
+      path: '/exporter'
+      fullPath: '/export/exporter/'
+      preLoaderRoute: typeof ExportExporterIndexRouteImport
+      parentRoute: typeof ExportRoute
+    }
+    '/export/exporter/onboarding': {
+      id: '/export/exporter/onboarding'
+      path: '/exporter/onboarding'
+      fullPath: '/export/exporter/onboarding'
+      preLoaderRoute: typeof ExportExporterOnboardingRouteImport
+      parentRoute: typeof ExportRoute
+    }
     '/export/exporters/': {
       id: '/export/exporters/'
       path: '/exporters'
@@ -3796,6 +3874,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WarehousingRegulatorReportsRouteImport
       parentRoute: typeof WarehousingRoute
     }
+    '/export/exporter/shipments/': {
+      id: '/export/exporter/shipments/'
+      path: '/exporter/shipments'
+      fullPath: '/export/exporter/shipments/'
+      preLoaderRoute: typeof ExportExporterShipmentsIndexRouteImport
+      parentRoute: typeof ExportRoute
+    }
+    '/export/exporter/shipments/$shipmentId': {
+      id: '/export/exporter/shipments/$shipmentId'
+      path: '/exporter/shipments/$shipmentId'
+      fullPath: '/export/exporter/shipments/$shipmentId'
+      preLoaderRoute: typeof ExportExporterShipmentsShipmentIdRouteImport
+      parentRoute: typeof ExportRoute
+    }
+    '/export/exporter/shipments/new': {
+      id: '/export/exporter/shipments/new'
+      path: '/exporter/shipments/new'
+      fullPath: '/export/exporter/shipments/new'
+      preLoaderRoute: typeof ExportExporterShipmentsNewRouteImport
+      parentRoute: typeof ExportRoute
+    }
     '/logistics/operator/applications/$companyId': {
       id: '/logistics/operator/applications/$companyId'
       path: '/$companyId'
@@ -3857,11 +3956,16 @@ interface ExportRouteChildren {
   ExportSecurityRoute: typeof ExportSecurityRoute
   ExportTeamRoute: typeof ExportTeamRoute
   ExportIndexRoute: typeof ExportIndexRoute
+  ExportExporterOnboardingRoute: typeof ExportExporterOnboardingRoute
   ExportExportersIdRoute: typeof ExportExportersIdRoute
   ExportShipmentsIdRoute: typeof ExportShipmentsIdRoute
   ExportShipmentsNewRoute: typeof ExportShipmentsNewRoute
+  ExportExporterIndexRoute: typeof ExportExporterIndexRoute
   ExportExportersIndexRoute: typeof ExportExportersIndexRoute
   ExportShipmentsIndexRoute: typeof ExportShipmentsIndexRoute
+  ExportExporterShipmentsShipmentIdRoute: typeof ExportExporterShipmentsShipmentIdRoute
+  ExportExporterShipmentsNewRoute: typeof ExportExporterShipmentsNewRoute
+  ExportExporterShipmentsIndexRoute: typeof ExportExporterShipmentsIndexRoute
 }
 
 const ExportRouteChildren: ExportRouteChildren = {
@@ -3873,11 +3977,17 @@ const ExportRouteChildren: ExportRouteChildren = {
   ExportSecurityRoute: ExportSecurityRoute,
   ExportTeamRoute: ExportTeamRoute,
   ExportIndexRoute: ExportIndexRoute,
+  ExportExporterOnboardingRoute: ExportExporterOnboardingRoute,
   ExportExportersIdRoute: ExportExportersIdRoute,
   ExportShipmentsIdRoute: ExportShipmentsIdRoute,
   ExportShipmentsNewRoute: ExportShipmentsNewRoute,
+  ExportExporterIndexRoute: ExportExporterIndexRoute,
   ExportExportersIndexRoute: ExportExportersIndexRoute,
   ExportShipmentsIndexRoute: ExportShipmentsIndexRoute,
+  ExportExporterShipmentsShipmentIdRoute:
+    ExportExporterShipmentsShipmentIdRoute,
+  ExportExporterShipmentsNewRoute: ExportExporterShipmentsNewRoute,
+  ExportExporterShipmentsIndexRoute: ExportExporterShipmentsIndexRoute,
 }
 
 const ExportRouteWithChildren =

@@ -4,7 +4,7 @@ import { ArrowLeft, Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { BeldiumLogo } from "@/components/beldium-logo";
 import type { VerificationState } from "@/lib/onboarding/types";
-import { isQcHost, isWarehouseHost } from "@/lib/hosts";
+import { isExportHost, isQcHost, isWarehouseHost } from "@/lib/hosts";
 
 export function ProgressHeader({
   step,
@@ -72,7 +72,9 @@ export function AuthShell({
                 ? "Quality & Control"
                 : isWarehouseHost()
                   ? "Warehouse Operators"
-                  : "Compliance Platform"}
+                  : isExportHost()
+                    ? "Export Hub"
+                    : "Compliance Platform"}
             </span>
           </span>
         </Link>

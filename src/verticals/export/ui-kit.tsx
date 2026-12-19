@@ -2,7 +2,7 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 import { DISCLAIMER } from "@/verticals/export/mock-data";
 import type { ExportApplicationStatus, ExportEvidenceStatus } from "@/lib/api/export";
-import { ShieldAlert } from "lucide-react";
+import { FlaskConical, ShieldAlert } from "lucide-react";
 
 export function Panel({
   title,
@@ -198,5 +198,35 @@ export function ScoreBar({ value }: { value: number }) {
     <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary">
       <div className={cn("h-full rounded-full", tone)} style={{ width: `${value}%` }} />
     </div>
+  );
+}
+
+/**
+ * Says that what the screen shows is practice data: the Export Hub's
+ * organisation onboarding and shipment drafts have no back end yet, so they
+ * are kept in this browser and reach no reviewer, customs office or regulator.
+ */
+export function PracticeDataNote({
+  className,
+  children,
+}: {
+  className?: string;
+  children?: React.ReactNode;
+}) {
+  return (
+    <p
+      role="note"
+      className={cn(
+        "flex items-start gap-2.5 rounded-xl border border-warning/40 bg-warning/10 px-4 py-3 text-xs leading-relaxed text-foreground",
+        className,
+      )}
+    >
+      <FlaskConical className="mt-0.5 size-4 shrink-0" />
+      <span>
+        <span className="font-semibold">Practice data.</span>{" "}
+        {children ??
+          "Kept in this browser only until the Export Hub service is live. Nothing here is sent to Beldium's reviewers, customs or any regulator."}
+      </span>
+    </p>
   );
 }

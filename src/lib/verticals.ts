@@ -110,8 +110,11 @@ export const VERTICALS: Vertical[] = [
       {
         id: "exporter",
         label: "Exporter",
-        blurb: "Submit consignments, upload evidence and track verification status.",
-        home: "/dashboard",
+        blurb:
+          "Register your exporting organisation, prepare shipments and track evidence readiness on the Export Hub.",
+        home: "/exporter",
+        // Exporters sign in on their own site (export.beldium.com).
+        hiddenOnSignIn: true,
       },
       {
         id: "regulator",
