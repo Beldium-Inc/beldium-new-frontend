@@ -6,6 +6,7 @@
 
 import { apiFetch } from "@/lib/api/client";
 import { createOrganisation } from "@/lib/api/organisations";
+import { dataPlatformOf, dataPlatformPayload } from "@/lib/data-platform";
 import {
   type LogisticsDomainKey,
   type NewDriverInput,
@@ -76,7 +77,12 @@ const sectionData = (
       services,
     },
     mineral: mineralSectionData(a),
-    data: { declared: true, platform: "Beldium Logistics Hub" },
+    data: {
+      declared: true,
+      platform: "Beldium Logistics Hub",
+      // The same field ids the organisation path sends and the reviewer checks.
+      ...dataPlatformPayload(dataPlatformOf(a.dataPlatform)),
+    },
   };
 };
 

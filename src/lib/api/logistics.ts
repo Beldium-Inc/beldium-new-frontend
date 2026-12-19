@@ -334,6 +334,12 @@ export interface DomainReview {
   score: number;
   review_notes: string;
   reviewed_at: string | null;
+  /**
+   * Plain reasons the back end will refuse "passed" for this section, for
+   * example a missing mandatory answer or an unverified document. Absent on
+   * servers that do not send it yet.
+   */
+  pass_blockers?: string[];
 }
 
 export type ConditionStatus =
