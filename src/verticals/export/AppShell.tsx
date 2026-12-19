@@ -1,6 +1,7 @@
 import * as React from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
+  BadgeCheck,
   BellRing,
   Building2,
   ChevronsLeft,
@@ -35,10 +36,16 @@ const NAV: Record<Role, NavItem[]> = {
     { to: "/export/team", label: "Team", icon: Users },
     { to: "/export/security", label: "Security", icon: KeyRound },
   ],
+  // The Export Hub (export.beldium.com). The first four are the exporter
+  // workspace; "Beldium record" onwards are the live records the compliance
+  // desk reviews (admission application, submitted shipments, documents).
   exporter: [
-    { to: "/export/dashboard", label: "Dashboard", icon: LayoutDashboard },
-    { to: "/export/shipments", label: "My shipments", icon: Ship },
-    { to: "/export/shipments/new", label: "New shipment", icon: PlusCircle },
+    { to: "/export/exporter", label: "Dashboard", icon: LayoutDashboard, exact: true },
+    { to: "/export/exporter/onboarding", label: "Organisation onboarding", icon: Building2 },
+    { to: "/export/exporter/shipments", label: "My shipments", icon: Ship },
+    { to: "/export/exporter/shipments/new", label: "New shipment", icon: PlusCircle, exact: true },
+    { to: "/export/dashboard", label: "Beldium record", icon: BadgeCheck },
+    { to: "/export/shipments", label: "Submitted consignments", icon: ScrollText },
     { to: "/export/documents", label: "Documents", icon: FileStack },
     { to: "/export/monitoring", label: "Alerts", icon: BellRing },
     { to: "/export/team", label: "Team", icon: Users },
@@ -99,8 +106,16 @@ export function AppShell({
   const navList = (
     <nav className="flex flex-col gap-1">
       {items.map((item) => {
+        // "My shipments" stays lit on a shipment's page but not on New shipment,
+        // which has its own entry; exact entries only light on their own page.
         const active =
-          pathname === item.to || (item.to !== "/" && pathname.startsWith(`${item.to}/`));
+          pathname === item.to ||
+          pathname === `${item.to}/` ||
+          (!item.exact &&
+            pathname.startsWith(`${item.to}/`) &&
+            !items.some(
+              (other) => other.exact && (pathname === other.to || pathname === `${other.to}/`),
+            ));
         return (
           <Link
             key={item.to}
@@ -127,7 +142,9 @@ export function AppShell({
       <BeldiumLogo className="size-9 rounded-lg" />
       <div className={cn("leading-tight", collapsed && "lg:hidden")}>
         <p className="font-display text-sm font-semibold text-sidebar-primary">Beldium</p>
-        <p className="text-[11px] text-sidebar-foreground/70">Export Compliance</p>
+        <p className="text-[11px] text-sidebar-foreground/70">
+          {user.role === "exporter" ? "Export Hub" : "Export Compliance"}
+        </p>
       </div>
     </div>
   );
