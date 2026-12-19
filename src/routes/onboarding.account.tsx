@@ -75,6 +75,7 @@ function AccountPage() {
         first_name: parts[0] ?? "",
         last_name: parts.slice(1).join(" "),
         phone_number: formatPhoneNumber(account.phone),
+        ...(sector ? { registration_sector: sector } : {}),
       });
       updateAccount({ emailVerified: false });
       toast.success("Account created. We emailed you a six-digit code.");

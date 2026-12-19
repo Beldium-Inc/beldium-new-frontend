@@ -105,13 +105,18 @@ export function listOrganisationJoinRequests(id: UUID): Promise<JoinRequest[]> {
   return apiFetch<JoinRequest[]>(`/organisations/${id}/join-requests/`);
 }
 
-/** Redeem an invitation token. The invitation must match the caller's email. */
+/**
+ * Redeem an invitation token. The invitation must match the caller's email.
+ * Passing the sector makes the server refuse an invitation from an
+ * organisation in another sector, so it is accepted in the right portal.
+ */
 export function acceptInvitation(
   token: string,
+  sector?: string,
 ): Promise<{ organisation_id: UUID; role: MembershipRole }> {
   return apiFetch<{ organisation_id: UUID; role: MembershipRole }>("/invitations/accept/", {
     method: "POST",
-    body: { token },
+    body: sector ? { token, sector } : { token },
   });
 }
 
