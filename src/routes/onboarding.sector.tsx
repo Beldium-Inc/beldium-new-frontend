@@ -3,7 +3,9 @@ import * as React from "react";
 import { AuthShell, OptionCard, ProgressHeader } from "@/components/onboarding/ui";
 import { Button } from "@/components/ui/button";
 import {
+  exportUrl,
   financeUrl,
+  isExportHost,
   isFinanceHost,
   isProcessingHost,
   isQcHost,
@@ -22,19 +24,21 @@ function SectorPage() {
   const navigate = useNavigate();
   const selected = sector ?? "mining";
 
-  // qualitycontrol.beldium.com only onboards Quality & Control accounts, and
+  // qualitycontrol.beldium.com only onboards Quality & Control accounts,
   // warehouse.beldium.com only warehouse operators, processing.beldium.com only
-  // processing companies, and finance.beldium.com only financing institutions:
-  // skip the chooser on all four.
+  // processing companies, export.beldium.com only exporters and
+  // finance.beldium.com only financing institutions: skip the chooser on all five.
   const siteSector = isQcHost()
     ? "quality"
     : isWarehouseHost()
       ? "warehousing"
       : isProcessingHost()
         ? "processing"
-        : isFinanceHost()
-          ? "finance"
-          : null;
+        : isExportHost()
+          ? "export"
+          : isFinanceHost()
+            ? "finance"
+            : null;
   React.useEffect(() => {
     if (siteSector) {
       setSector(siteSector);
@@ -118,6 +122,12 @@ function SectorPage() {
           className="font-semibold text-brand underline"
         >
           Register on the processing site
+        </a>
+      </p>
+      <p className="mt-2 text-sm text-muted-foreground">
+        Registering an exporting organisation?{" "}
+        <a href={exportUrl("/onboarding/sector")} className="font-semibold text-brand underline">
+          Register on the Export Hub
         </a>
       </p>
       <p className="mt-2 text-sm text-muted-foreground">
