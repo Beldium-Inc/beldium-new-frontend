@@ -3,6 +3,8 @@ import { AppShell } from "@/verticals/warehousing/app-shell";
 import { Panel, StatCard, StatusPill, toneForStatus } from "@/verticals/warehousing/compliance-ui";
 import { labelStatus } from "@/verticals/warehousing/data";
 import { useDemo } from "@/verticals/warehousing/store";
+import { decisionFor } from "@/verticals/warehousing/practice/data";
+import { SELF, usePracticeDb } from "@/verticals/warehousing/practice/store";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -88,6 +90,8 @@ function OperatorDashboard() {
           </div>
         </Panel>
 
+        <PracticeApplicationPanel />
+
         <Panel title="Lots" description="Current inventory on your register.">
           <Table>
             <TableHeader>
@@ -125,5 +129,48 @@ function OperatorDashboard() {
         </Panel>
       </div>
     </AppShell>
+  );
+}
+
+/**
+ * Where the operator's compliance application stands (practice data until the
+ * warehousing API stores it), with the way in to the eight-step form.
+ */
+function PracticeApplicationPanel() {
+  const db = usePracticeDb();
+  if (!db) return null;
+  const app = db.applications.find((a) => a.owner === SELF);
+  const org = app ? decisionFor(db.decisions, app.id, "") : undefined;
+  const openRequests = app
+    ? db.requests.filter((r) => r.applicationId === app.id && !r.response).length
+    : 0;
+  return (
+    <Panel
+      title="Compliance application"
+      description="Organization, facilities, declarations and evidence readiness for independent verification. Practice data held in this browser."
+      actions={
+        <Button asChild size="sm" variant={app && app.status !== "Draft" ? "outline" : "default"}>
+          <Link to="/warehousing/operator/application">
+            {!app ? "Start application" : app.status === "Draft" ? "Resume application" : "Open"}
+          </Link>
+        </Button>
+      }
+    >
+      <div className="flex flex-wrap items-center gap-3 text-sm">
+        <StatusPill tone={app && app.status !== "Draft" ? "info" : "neutral"}>
+          {app?.status ?? "Not started"}
+        </StatusPill>
+        {app && app.status !== "Draft" ? (
+          <span className="text-muted-foreground">
+            Organization: {org?.decision ?? "Pending review"} · {app.facilities.length} facilities ·{" "}
+            {openRequests} open information requests
+          </span>
+        ) : (
+          <span className="text-muted-foreground">
+            Eight steps. Drafts are saved on this browser as you go.
+          </span>
+        )}
+      </div>
+    </Panel>
   );
 }
