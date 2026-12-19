@@ -135,8 +135,8 @@ export function InstitutionDashboard() {
                 variant={activeInst?.status === "Verified" ? "secondary" : "outline"}
                 className={
                   activeInst?.status === "Verified"
-                    ? "bg-success text-success-foreground"
-                    : "bg-warning/30 text-warning-foreground"
+                    ? "bg-success-soft text-success"
+                    : "bg-warning-soft text-warning"
                 }
               >
                 {activeInst?.status}
