@@ -3,6 +3,8 @@ import { AppShell } from "@/verticals/warehousing/app-shell";
 import { Panel, StatCard, StatusPill, toneForStatus } from "@/verticals/warehousing/compliance-ui";
 import { labelStatus } from "@/verticals/warehousing/data";
 import { useDemo } from "@/verticals/warehousing/store";
+import { OversightSummary } from "@/verticals/warehousing/practice/verification";
+import { usePracticeDb } from "@/verticals/warehousing/practice/store";
 import {
   Table,
   TableBody,
@@ -183,7 +185,15 @@ function RegulatorDashboard() {
             </TableBody>
           </Table>
         </Panel>
+
+        <PracticeOversight />
       </div>
     </AppShell>
   );
+}
+
+/** Verification engine outcomes held as practice data until the API stores them. */
+function PracticeOversight() {
+  const db = usePracticeDb();
+  return db ? <OversightSummary db={db} /> : null;
 }

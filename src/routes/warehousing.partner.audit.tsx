@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "@/verticals/warehousing/app-shell";
 import { Panel } from "@/verticals/warehousing/compliance-ui";
 import { useDemo } from "@/verticals/warehousing/store";
+import { PracticeAuditPanel } from "@/verticals/warehousing/practice/verification";
 import {
   Table,
   TableBody,
@@ -62,6 +63,9 @@ function AuditPage() {
           </TableBody>
         </Table>
       </Panel>
+      <div className="mt-6">
+        <PracticeAuditPanel />
+      </div>
     </AppShell>
   );
 }
