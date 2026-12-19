@@ -22,12 +22,26 @@ import {
   Users,
   X,
   KeyRound,
+  Building2,
+  ClipboardList,
+  Cog,
+  FileSearch,
+  ListChecks,
+  MessageSquareWarning,
+  PackageOpen,
+  ScanSearch,
+  Truck,
+  Workflow,
 } from "lucide-react";
 import { useAppState } from "@/verticals/processing/store";
 import { Pill } from "@/verticals/processing/bpc";
 import { cn } from "@/lib/utils";
 import { BeldiumLogo } from "@/components/beldium-logo";
 import { GetHelpLink } from "@/components/get-help-link";
+
+const PROCESSOR_HOME = "/processing/processor";
+/** Landing pages match only exactly, so they do not light up for every page below them. */
+const HOME_PATHS = ["/processing/dashboard", PROCESSOR_HOME];
 
 type NavItem = { to: string; label: string; icon: React.ElementType; badge?: string | undefined };
 
@@ -57,9 +71,9 @@ function buildOperatorNav(counts: NavBadgeCounts): { group: string; items: NavIt
           badge: counts.openNonConformities ? String(counts.openNonConformities) : undefined,
         },
         { to: "/processing/inspections", label: "Inspections", icon: ClipboardCheck },
-        { to: "/processing/onboarding", label: "New Application", icon: ScrollText },
       ],
     },
+    ...operatorVerificationNav(),
     {
       group: "Context",
       items: [
@@ -72,23 +86,61 @@ function buildOperatorNav(counts: NavBadgeCounts): { group: string; items: NavIt
   ];
 }
 
-const APPLICANT_NAV: { group: string; items: NavItem[] }[] = [
+/**
+ * The prototype's operator verification screens, held as practice data until
+ * the processing API stores operator applications (see processing-backend-needs).
+ */
+function operatorVerificationNav(): { group: string; items: NavItem[] }[] {
+  return [
+    {
+      group: "Operator verification · practice",
+      items: [
+        { to: "/processing/verification", label: "Verification", icon: ScanSearch },
+        {
+          to: "/processing/information-requests",
+          label: "Information requests",
+          icon: MessageSquareWarning,
+        },
+        { to: "/processing/operators", label: "Operators", icon: Building2 },
+        { to: "/processing/facilities", label: "Facilities", icon: Factory },
+        { to: "/processing/documents", label: "Documents", icon: FileSearch },
+      ],
+    },
+  ];
+}
+
+/** The processing company's own workspace, on processing.beldium.com. */
+const PROCESSOR_NAV: { group: string; items: NavItem[] }[] = [
   {
-    group: "My application",
+    group: "Compliance application",
     items: [
-      { to: "/processing/dashboard", label: "Dashboard", icon: LayoutDashboard },
-      { to: "/processing/application", label: "Application", icon: ScrollText },
-      { to: "/processing/nonconformities", label: "Findings", icon: AlertTriangle },
-      { to: "/processing/inspections", label: "Inspections", icon: ClipboardCheck },
+      { to: PROCESSOR_HOME, label: "Dashboard", icon: LayoutDashboard },
+      { to: "/processing/processor/application", label: "Application", icon: ScrollText },
+      { to: "/processing/processor/findings", label: "Findings", icon: AlertTriangle },
+      { to: "/processing/processor/inspections", label: "Inspections", icon: ClipboardCheck },
+    ],
+  },
+  {
+    group: "Operator workspace · practice",
+    items: [
+      { to: "/processing/processor/registration", label: "Operator application", icon: ListChecks },
+      { to: "/processing/processor/facilities", label: "Facilities", icon: Factory },
+      { to: "/processing/processor/equipment", label: "Equipment", icon: Cog },
+      { to: "/processing/processor/capacity", label: "Capacity", icon: Gauge },
+      { to: "/processing/processor/assignments", label: "Assignments", icon: ClipboardList },
+      { to: "/processing/processor/intake", label: "Mineral intake", icon: PackageOpen },
+      { to: "/processing/processor/production", label: "Production batches", icon: Workflow },
+      { to: "/processing/processor/output", label: "Output & dispatch", icon: Truck },
+      { to: "/processing/processor/personnel", label: "Personnel", icon: Users },
     ],
   },
   {
     group: "My operation",
     items: [
-      { to: "/processing/traceability", label: "Operational Traceability", icon: Boxes },
-      { to: "/processing/incidents", label: "Incidents", icon: Siren },
-      { to: "/processing/team", label: "Team", icon: Users },
-      { to: "/processing/security", label: "Security", icon: KeyRound },
+      { to: "/processing/processor/traceability", label: "Operational Traceability", icon: Boxes },
+      { to: "/processing/processor/incidents", label: "Incidents", icon: Siren },
+      { to: "/processing/processor/team", label: "Team", icon: Users },
+      { to: "/processing/processor/security", label: "Security", icon: KeyRound },
     ],
   },
 ];
@@ -104,6 +156,7 @@ function buildRegulatorNav(counts: NavBadgeCounts): { group: string; items: NavI
         { to: "/processing/inspections", label: "Inspection Queue", icon: ClipboardCheck },
       ],
     },
+    ...operatorVerificationNav(),
     {
       group: "Signals",
       items: [
@@ -218,7 +271,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     user.role === "operator"
       ? buildOperatorNav(badgeCounts)
       : user.role === "processor"
-        ? APPLICANT_NAV
+        ? PROCESSOR_NAV
         : buildRegulatorNav(badgeCounts);
 
   const sidebar = (
@@ -238,7 +291,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className={cn("leading-tight", collapsed && "lg:hidden")}>
           <p className="text-sm font-semibold">Beldium</p>
           <p className="block text-[11px] font-normal tracking-wide text-primary-foreground/60 uppercase">
-            Processing Compliance
+            {user.role === "processor" ? "Processing Operator" : "Processing Compliance"}
           </p>
         </div>
         <button
@@ -282,7 +335,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 const Icon = item.icon;
                 const active =
                   pathname === item.to ||
-                  (item.to !== "/processing/dashboard" && pathname.startsWith(item.to));
+                  (!HOME_PATHS.includes(item.to) && pathname.startsWith(item.to));
                 return (
                   <Link
                     key={item.to}
@@ -325,7 +378,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           collapsed && "lg:hidden",
         )}
       >
-        Live register · Beldium Processing Compliance API
+        {user.role === "processor"
+          ? "Live application · practice workspace records in this browser"
+          : "Live register · Beldium Processing Compliance API"}
       </div>
     </div>
   );
@@ -459,29 +514,48 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                       </div>
                     );
                   })}
-                  <div className="mt-1 flex gap-1 border-t border-border pt-1">
-                    <Link
-                      to="/processing/nonconformities"
-                      onClick={() => setNotifOpen(false)}
-                      className="flex-1 rounded-lg px-3 py-2 text-center text-[11px] font-medium hover:bg-accent"
-                    >
-                      All findings
-                    </Link>
-                    <Link
-                      to="/processing/environmental"
-                      onClick={() => setNotifOpen(false)}
-                      className="flex-1 rounded-lg px-3 py-2 text-center text-[11px] font-medium hover:bg-accent"
-                    >
-                      All alerts
-                    </Link>
-                    <Link
-                      to="/processing/inspections"
-                      onClick={() => setNotifOpen(false)}
-                      className="flex-1 rounded-lg px-3 py-2 text-center text-[11px] font-medium hover:bg-accent"
-                    >
-                      Inspections
-                    </Link>
-                  </div>
+                  {user.role === "processor" ? (
+                    <div className="mt-1 flex gap-1 border-t border-border pt-1">
+                      <Link
+                        to="/processing/processor/findings"
+                        onClick={() => setNotifOpen(false)}
+                        className="flex-1 rounded-lg px-3 py-2 text-center text-[11px] font-medium hover:bg-accent"
+                      >
+                        All findings
+                      </Link>
+                      <Link
+                        to="/processing/processor/inspections"
+                        onClick={() => setNotifOpen(false)}
+                        className="flex-1 rounded-lg px-3 py-2 text-center text-[11px] font-medium hover:bg-accent"
+                      >
+                        Inspections
+                      </Link>
+                    </div>
+                  ) : (
+                    <div className="mt-1 flex gap-1 border-t border-border pt-1">
+                      <Link
+                        to="/processing/nonconformities"
+                        onClick={() => setNotifOpen(false)}
+                        className="flex-1 rounded-lg px-3 py-2 text-center text-[11px] font-medium hover:bg-accent"
+                      >
+                        All findings
+                      </Link>
+                      <Link
+                        to="/processing/environmental"
+                        onClick={() => setNotifOpen(false)}
+                        className="flex-1 rounded-lg px-3 py-2 text-center text-[11px] font-medium hover:bg-accent"
+                      >
+                        All alerts
+                      </Link>
+                      <Link
+                        to="/processing/inspections"
+                        onClick={() => setNotifOpen(false)}
+                        className="flex-1 rounded-lg px-3 py-2 text-center text-[11px] font-medium hover:bg-accent"
+                      >
+                        Inspections
+                      </Link>
+                    </div>
+                  )}
                 </div>
               ) : null}
             </div>

@@ -91,21 +91,25 @@ import { Route as OnboardingSubmittedRouteImport } from './routes/onboarding.sub
 import { Route as OnboardingVerifyRouteImport } from './routes/onboarding.verify'
 import { Route as OnboardingWelcomeRouteImport } from './routes/onboarding.welcome'
 import { Route as ProcessingIndexRouteImport } from './routes/processing.index'
-import { Route as ProcessingApplicationRouteImport } from './routes/processing.application'
+import { Route as ProcessingActivateRouteImport } from './routes/processing.activate'
 import { Route as ProcessingApplicationsRouteImport } from './routes/processing.applications'
 import { Route as ProcessingAuditRouteImport } from './routes/processing.audit'
 import { Route as ProcessingDashboardRouteImport } from './routes/processing.dashboard'
+import { Route as ProcessingDocumentsRouteImport } from './routes/processing.documents'
 import { Route as ProcessingEnvironmentalRouteImport } from './routes/processing.environmental'
+import { Route as ProcessingFacilitiesRouteImport } from './routes/processing.facilities'
 import { Route as ProcessingIncidentsRouteImport } from './routes/processing.incidents'
+import { Route as ProcessingInformationRequestsRouteImport } from './routes/processing.information-requests'
 import { Route as ProcessingInspectionsRouteImport } from './routes/processing.inspections'
 import { Route as ProcessingMonitoringRouteImport } from './routes/processing.monitoring'
 import { Route as ProcessingNonconformitiesRouteImport } from './routes/processing.nonconformities'
-import { Route as ProcessingOnboardingRouteImport } from './routes/processing.onboarding'
+import { Route as ProcessingOperatorsRouteImport } from './routes/processing.operators'
 import { Route as ProcessingProcessorsRouteImport } from './routes/processing.processors'
 import { Route as ProcessingReportsRouteImport } from './routes/processing.reports'
 import { Route as ProcessingSecurityRouteImport } from './routes/processing.security'
 import { Route as ProcessingTeamRouteImport } from './routes/processing.team'
 import { Route as ProcessingTraceabilityRouteImport } from './routes/processing.traceability'
+import { Route as ProcessingVerificationRouteImport } from './routes/processing.verification'
 import { Route as QualityIndexRouteImport } from './routes/quality.index'
 import { Route as QualityAuditRouteImport } from './routes/quality.audit'
 import { Route as QualityDashboardRouteImport } from './routes/quality.dashboard'
@@ -164,6 +168,24 @@ import { Route as MiningApplicationsApplicationIdRouteImport } from './routes/mi
 import { Route as MiningSitesIndexRouteImport } from './routes/mining.sites.index'
 import { Route as MiningSitesSiteIdRouteImport } from './routes/mining.sites.$siteId'
 import { Route as ProcessingApplicationsIdRouteImport } from './routes/processing.applications.$id'
+import { Route as ProcessingProcessorIndexRouteImport } from './routes/processing.processor.index'
+import { Route as ProcessingProcessorApplicationRouteImport } from './routes/processing.processor.application'
+import { Route as ProcessingProcessorAssignmentsRouteImport } from './routes/processing.processor.assignments'
+import { Route as ProcessingProcessorCapacityRouteImport } from './routes/processing.processor.capacity'
+import { Route as ProcessingProcessorEquipmentRouteImport } from './routes/processing.processor.equipment'
+import { Route as ProcessingProcessorFacilitiesRouteImport } from './routes/processing.processor.facilities'
+import { Route as ProcessingProcessorFindingsRouteImport } from './routes/processing.processor.findings'
+import { Route as ProcessingProcessorIncidentsRouteImport } from './routes/processing.processor.incidents'
+import { Route as ProcessingProcessorInspectionsRouteImport } from './routes/processing.processor.inspections'
+import { Route as ProcessingProcessorIntakeRouteImport } from './routes/processing.processor.intake'
+import { Route as ProcessingProcessorOnboardingRouteImport } from './routes/processing.processor.onboarding'
+import { Route as ProcessingProcessorOutputRouteImport } from './routes/processing.processor.output'
+import { Route as ProcessingProcessorPersonnelRouteImport } from './routes/processing.processor.personnel'
+import { Route as ProcessingProcessorProductionRouteImport } from './routes/processing.processor.production'
+import { Route as ProcessingProcessorRegistrationRouteImport } from './routes/processing.processor.registration'
+import { Route as ProcessingProcessorSecurityRouteImport } from './routes/processing.processor.security'
+import { Route as ProcessingProcessorTeamRouteImport } from './routes/processing.processor.team'
+import { Route as ProcessingProcessorTraceabilityRouteImport } from './routes/processing.processor.traceability'
 import { Route as ProcessingProcessorsIdRouteImport } from './routes/processing.processors.$id'
 import { Route as QualityApplicationsIndexRouteImport } from './routes/quality.applications.index'
 import { Route as QualityApplicationsIdRouteImport } from './routes/quality.applications.$id'
@@ -611,9 +633,9 @@ const ProcessingIndexRoute = ProcessingIndexRouteImport.update({
   path: '/',
   getParentRoute: () => ProcessingRoute,
 } as any)
-const ProcessingApplicationRoute = ProcessingApplicationRouteImport.update({
-  id: '/application',
-  path: '/application',
+const ProcessingActivateRoute = ProcessingActivateRouteImport.update({
+  id: '/activate',
+  path: '/activate',
   getParentRoute: () => ProcessingRoute,
 } as any)
 const ProcessingApplicationsRoute = ProcessingApplicationsRouteImport.update({
@@ -631,9 +653,19 @@ const ProcessingDashboardRoute = ProcessingDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => ProcessingRoute,
 } as any)
+const ProcessingDocumentsRoute = ProcessingDocumentsRouteImport.update({
+  id: '/documents',
+  path: '/documents',
+  getParentRoute: () => ProcessingRoute,
+} as any)
 const ProcessingEnvironmentalRoute = ProcessingEnvironmentalRouteImport.update({
   id: '/environmental',
   path: '/environmental',
+  getParentRoute: () => ProcessingRoute,
+} as any)
+const ProcessingFacilitiesRoute = ProcessingFacilitiesRouteImport.update({
+  id: '/facilities',
+  path: '/facilities',
   getParentRoute: () => ProcessingRoute,
 } as any)
 const ProcessingIncidentsRoute = ProcessingIncidentsRouteImport.update({
@@ -641,6 +673,12 @@ const ProcessingIncidentsRoute = ProcessingIncidentsRouteImport.update({
   path: '/incidents',
   getParentRoute: () => ProcessingRoute,
 } as any)
+const ProcessingInformationRequestsRoute =
+  ProcessingInformationRequestsRouteImport.update({
+    id: '/information-requests',
+    path: '/information-requests',
+    getParentRoute: () => ProcessingRoute,
+  } as any)
 const ProcessingInspectionsRoute = ProcessingInspectionsRouteImport.update({
   id: '/inspections',
   path: '/inspections',
@@ -657,9 +695,9 @@ const ProcessingNonconformitiesRoute =
     path: '/nonconformities',
     getParentRoute: () => ProcessingRoute,
   } as any)
-const ProcessingOnboardingRoute = ProcessingOnboardingRouteImport.update({
-  id: '/onboarding',
-  path: '/onboarding',
+const ProcessingOperatorsRoute = ProcessingOperatorsRouteImport.update({
+  id: '/operators',
+  path: '/operators',
   getParentRoute: () => ProcessingRoute,
 } as any)
 const ProcessingProcessorsRoute = ProcessingProcessorsRouteImport.update({
@@ -685,6 +723,11 @@ const ProcessingTeamRoute = ProcessingTeamRouteImport.update({
 const ProcessingTraceabilityRoute = ProcessingTraceabilityRouteImport.update({
   id: '/traceability',
   path: '/traceability',
+  getParentRoute: () => ProcessingRoute,
+} as any)
+const ProcessingVerificationRoute = ProcessingVerificationRouteImport.update({
+  id: '/verification',
+  path: '/verification',
   getParentRoute: () => ProcessingRoute,
 } as any)
 const QualityIndexRoute = QualityIndexRouteImport.update({
@@ -999,6 +1042,113 @@ const ProcessingApplicationsIdRoute =
     path: '/$id',
     getParentRoute: () => ProcessingApplicationsRoute,
   } as any)
+const ProcessingProcessorIndexRoute =
+  ProcessingProcessorIndexRouteImport.update({
+    id: '/processor/',
+    path: '/processor/',
+    getParentRoute: () => ProcessingRoute,
+  } as any)
+const ProcessingProcessorApplicationRoute =
+  ProcessingProcessorApplicationRouteImport.update({
+    id: '/processor/application',
+    path: '/processor/application',
+    getParentRoute: () => ProcessingRoute,
+  } as any)
+const ProcessingProcessorAssignmentsRoute =
+  ProcessingProcessorAssignmentsRouteImport.update({
+    id: '/processor/assignments',
+    path: '/processor/assignments',
+    getParentRoute: () => ProcessingRoute,
+  } as any)
+const ProcessingProcessorCapacityRoute =
+  ProcessingProcessorCapacityRouteImport.update({
+    id: '/processor/capacity',
+    path: '/processor/capacity',
+    getParentRoute: () => ProcessingRoute,
+  } as any)
+const ProcessingProcessorEquipmentRoute =
+  ProcessingProcessorEquipmentRouteImport.update({
+    id: '/processor/equipment',
+    path: '/processor/equipment',
+    getParentRoute: () => ProcessingRoute,
+  } as any)
+const ProcessingProcessorFacilitiesRoute =
+  ProcessingProcessorFacilitiesRouteImport.update({
+    id: '/processor/facilities',
+    path: '/processor/facilities',
+    getParentRoute: () => ProcessingRoute,
+  } as any)
+const ProcessingProcessorFindingsRoute =
+  ProcessingProcessorFindingsRouteImport.update({
+    id: '/processor/findings',
+    path: '/processor/findings',
+    getParentRoute: () => ProcessingRoute,
+  } as any)
+const ProcessingProcessorIncidentsRoute =
+  ProcessingProcessorIncidentsRouteImport.update({
+    id: '/processor/incidents',
+    path: '/processor/incidents',
+    getParentRoute: () => ProcessingRoute,
+  } as any)
+const ProcessingProcessorInspectionsRoute =
+  ProcessingProcessorInspectionsRouteImport.update({
+    id: '/processor/inspections',
+    path: '/processor/inspections',
+    getParentRoute: () => ProcessingRoute,
+  } as any)
+const ProcessingProcessorIntakeRoute =
+  ProcessingProcessorIntakeRouteImport.update({
+    id: '/processor/intake',
+    path: '/processor/intake',
+    getParentRoute: () => ProcessingRoute,
+  } as any)
+const ProcessingProcessorOnboardingRoute =
+  ProcessingProcessorOnboardingRouteImport.update({
+    id: '/processor/onboarding',
+    path: '/processor/onboarding',
+    getParentRoute: () => ProcessingRoute,
+  } as any)
+const ProcessingProcessorOutputRoute =
+  ProcessingProcessorOutputRouteImport.update({
+    id: '/processor/output',
+    path: '/processor/output',
+    getParentRoute: () => ProcessingRoute,
+  } as any)
+const ProcessingProcessorPersonnelRoute =
+  ProcessingProcessorPersonnelRouteImport.update({
+    id: '/processor/personnel',
+    path: '/processor/personnel',
+    getParentRoute: () => ProcessingRoute,
+  } as any)
+const ProcessingProcessorProductionRoute =
+  ProcessingProcessorProductionRouteImport.update({
+    id: '/processor/production',
+    path: '/processor/production',
+    getParentRoute: () => ProcessingRoute,
+  } as any)
+const ProcessingProcessorRegistrationRoute =
+  ProcessingProcessorRegistrationRouteImport.update({
+    id: '/processor/registration',
+    path: '/processor/registration',
+    getParentRoute: () => ProcessingRoute,
+  } as any)
+const ProcessingProcessorSecurityRoute =
+  ProcessingProcessorSecurityRouteImport.update({
+    id: '/processor/security',
+    path: '/processor/security',
+    getParentRoute: () => ProcessingRoute,
+  } as any)
+const ProcessingProcessorTeamRoute = ProcessingProcessorTeamRouteImport.update({
+  id: '/processor/team',
+  path: '/processor/team',
+  getParentRoute: () => ProcessingRoute,
+} as any)
+const ProcessingProcessorTraceabilityRoute =
+  ProcessingProcessorTraceabilityRouteImport.update({
+    id: '/processor/traceability',
+    path: '/processor/traceability',
+    getParentRoute: () => ProcessingRoute,
+  } as any)
 const ProcessingProcessorsIdRoute = ProcessingProcessorsIdRouteImport.update({
   id: '/$id',
   path: '/$id',
@@ -1279,21 +1429,25 @@ export interface FileRoutesByFullPath {
   '/onboarding/submitted': typeof OnboardingSubmittedRoute
   '/onboarding/verify': typeof OnboardingVerifyRoute
   '/onboarding/welcome': typeof OnboardingWelcomeRoute
-  '/processing/application': typeof ProcessingApplicationRoute
+  '/processing/activate': typeof ProcessingActivateRoute
   '/processing/applications': typeof ProcessingApplicationsRouteWithChildren
   '/processing/audit': typeof ProcessingAuditRoute
   '/processing/dashboard': typeof ProcessingDashboardRoute
+  '/processing/documents': typeof ProcessingDocumentsRoute
   '/processing/environmental': typeof ProcessingEnvironmentalRoute
+  '/processing/facilities': typeof ProcessingFacilitiesRoute
   '/processing/incidents': typeof ProcessingIncidentsRoute
+  '/processing/information-requests': typeof ProcessingInformationRequestsRoute
   '/processing/inspections': typeof ProcessingInspectionsRoute
   '/processing/monitoring': typeof ProcessingMonitoringRoute
   '/processing/nonconformities': typeof ProcessingNonconformitiesRoute
-  '/processing/onboarding': typeof ProcessingOnboardingRoute
+  '/processing/operators': typeof ProcessingOperatorsRoute
   '/processing/processors': typeof ProcessingProcessorsRouteWithChildren
   '/processing/reports': typeof ProcessingReportsRoute
   '/processing/security': typeof ProcessingSecurityRoute
   '/processing/team': typeof ProcessingTeamRoute
   '/processing/traceability': typeof ProcessingTraceabilityRoute
+  '/processing/verification': typeof ProcessingVerificationRoute
   '/quality/audit': typeof QualityAuditRoute
   '/quality/dashboard': typeof QualityDashboardRoute
   '/quality/nonconformities': typeof QualityNonconformitiesRoute
@@ -1349,6 +1503,23 @@ export interface FileRoutesByFullPath {
   '/mining/applications/$applicationId': typeof MiningApplicationsApplicationIdRoute
   '/mining/sites/$siteId': typeof MiningSitesSiteIdRoute
   '/processing/applications/$id': typeof ProcessingApplicationsIdRoute
+  '/processing/processor/application': typeof ProcessingProcessorApplicationRoute
+  '/processing/processor/assignments': typeof ProcessingProcessorAssignmentsRoute
+  '/processing/processor/capacity': typeof ProcessingProcessorCapacityRoute
+  '/processing/processor/equipment': typeof ProcessingProcessorEquipmentRoute
+  '/processing/processor/facilities': typeof ProcessingProcessorFacilitiesRoute
+  '/processing/processor/findings': typeof ProcessingProcessorFindingsRoute
+  '/processing/processor/incidents': typeof ProcessingProcessorIncidentsRoute
+  '/processing/processor/inspections': typeof ProcessingProcessorInspectionsRoute
+  '/processing/processor/intake': typeof ProcessingProcessorIntakeRoute
+  '/processing/processor/onboarding': typeof ProcessingProcessorOnboardingRoute
+  '/processing/processor/output': typeof ProcessingProcessorOutputRoute
+  '/processing/processor/personnel': typeof ProcessingProcessorPersonnelRoute
+  '/processing/processor/production': typeof ProcessingProcessorProductionRoute
+  '/processing/processor/registration': typeof ProcessingProcessorRegistrationRoute
+  '/processing/processor/security': typeof ProcessingProcessorSecurityRoute
+  '/processing/processor/team': typeof ProcessingProcessorTeamRoute
+  '/processing/processor/traceability': typeof ProcessingProcessorTraceabilityRoute
   '/processing/processors/$id': typeof ProcessingProcessorsIdRoute
   '/quality/applications/$id': typeof QualityApplicationsIdRoute
   '/quality/certificates/$id': typeof QualityCertificatesIdRoute
@@ -1381,6 +1552,7 @@ export interface FileRoutesByFullPath {
   '/marketplace/rfqs/': typeof MarketplaceRfqsIndexRoute
   '/mining/applications/': typeof MiningApplicationsIndexRoute
   '/mining/sites/': typeof MiningSitesIndexRoute
+  '/processing/processor/': typeof ProcessingProcessorIndexRoute
   '/quality/applications/': typeof QualityApplicationsIndexRoute
   '/quality/certificates/': typeof QualityCertificatesIndexRoute
   '/quality/samples/': typeof QualitySamplesIndexRoute
@@ -1462,21 +1634,25 @@ export interface FileRoutesByTo {
   '/onboarding/submitted': typeof OnboardingSubmittedRoute
   '/onboarding/verify': typeof OnboardingVerifyRoute
   '/onboarding/welcome': typeof OnboardingWelcomeRoute
-  '/processing/application': typeof ProcessingApplicationRoute
+  '/processing/activate': typeof ProcessingActivateRoute
   '/processing/applications': typeof ProcessingApplicationsRouteWithChildren
   '/processing/audit': typeof ProcessingAuditRoute
   '/processing/dashboard': typeof ProcessingDashboardRoute
+  '/processing/documents': typeof ProcessingDocumentsRoute
   '/processing/environmental': typeof ProcessingEnvironmentalRoute
+  '/processing/facilities': typeof ProcessingFacilitiesRoute
   '/processing/incidents': typeof ProcessingIncidentsRoute
+  '/processing/information-requests': typeof ProcessingInformationRequestsRoute
   '/processing/inspections': typeof ProcessingInspectionsRoute
   '/processing/monitoring': typeof ProcessingMonitoringRoute
   '/processing/nonconformities': typeof ProcessingNonconformitiesRoute
-  '/processing/onboarding': typeof ProcessingOnboardingRoute
+  '/processing/operators': typeof ProcessingOperatorsRoute
   '/processing/processors': typeof ProcessingProcessorsRouteWithChildren
   '/processing/reports': typeof ProcessingReportsRoute
   '/processing/security': typeof ProcessingSecurityRoute
   '/processing/team': typeof ProcessingTeamRoute
   '/processing/traceability': typeof ProcessingTraceabilityRoute
+  '/processing/verification': typeof ProcessingVerificationRoute
   '/quality/audit': typeof QualityAuditRoute
   '/quality/dashboard': typeof QualityDashboardRoute
   '/quality/nonconformities': typeof QualityNonconformitiesRoute
@@ -1532,6 +1708,23 @@ export interface FileRoutesByTo {
   '/mining/applications/$applicationId': typeof MiningApplicationsApplicationIdRoute
   '/mining/sites/$siteId': typeof MiningSitesSiteIdRoute
   '/processing/applications/$id': typeof ProcessingApplicationsIdRoute
+  '/processing/processor/application': typeof ProcessingProcessorApplicationRoute
+  '/processing/processor/assignments': typeof ProcessingProcessorAssignmentsRoute
+  '/processing/processor/capacity': typeof ProcessingProcessorCapacityRoute
+  '/processing/processor/equipment': typeof ProcessingProcessorEquipmentRoute
+  '/processing/processor/facilities': typeof ProcessingProcessorFacilitiesRoute
+  '/processing/processor/findings': typeof ProcessingProcessorFindingsRoute
+  '/processing/processor/incidents': typeof ProcessingProcessorIncidentsRoute
+  '/processing/processor/inspections': typeof ProcessingProcessorInspectionsRoute
+  '/processing/processor/intake': typeof ProcessingProcessorIntakeRoute
+  '/processing/processor/onboarding': typeof ProcessingProcessorOnboardingRoute
+  '/processing/processor/output': typeof ProcessingProcessorOutputRoute
+  '/processing/processor/personnel': typeof ProcessingProcessorPersonnelRoute
+  '/processing/processor/production': typeof ProcessingProcessorProductionRoute
+  '/processing/processor/registration': typeof ProcessingProcessorRegistrationRoute
+  '/processing/processor/security': typeof ProcessingProcessorSecurityRoute
+  '/processing/processor/team': typeof ProcessingProcessorTeamRoute
+  '/processing/processor/traceability': typeof ProcessingProcessorTraceabilityRoute
   '/processing/processors/$id': typeof ProcessingProcessorsIdRoute
   '/quality/applications/$id': typeof QualityApplicationsIdRoute
   '/quality/certificates/$id': typeof QualityCertificatesIdRoute
@@ -1564,6 +1757,7 @@ export interface FileRoutesByTo {
   '/marketplace/rfqs': typeof MarketplaceRfqsIndexRoute
   '/mining/applications': typeof MiningApplicationsIndexRoute
   '/mining/sites': typeof MiningSitesIndexRoute
+  '/processing/processor': typeof ProcessingProcessorIndexRoute
   '/quality/applications': typeof QualityApplicationsIndexRoute
   '/quality/certificates': typeof QualityCertificatesIndexRoute
   '/quality/samples': typeof QualitySamplesIndexRoute
@@ -1655,21 +1849,25 @@ export interface FileRoutesById {
   '/onboarding/submitted': typeof OnboardingSubmittedRoute
   '/onboarding/verify': typeof OnboardingVerifyRoute
   '/onboarding/welcome': typeof OnboardingWelcomeRoute
-  '/processing/application': typeof ProcessingApplicationRoute
+  '/processing/activate': typeof ProcessingActivateRoute
   '/processing/applications': typeof ProcessingApplicationsRouteWithChildren
   '/processing/audit': typeof ProcessingAuditRoute
   '/processing/dashboard': typeof ProcessingDashboardRoute
+  '/processing/documents': typeof ProcessingDocumentsRoute
   '/processing/environmental': typeof ProcessingEnvironmentalRoute
+  '/processing/facilities': typeof ProcessingFacilitiesRoute
   '/processing/incidents': typeof ProcessingIncidentsRoute
+  '/processing/information-requests': typeof ProcessingInformationRequestsRoute
   '/processing/inspections': typeof ProcessingInspectionsRoute
   '/processing/monitoring': typeof ProcessingMonitoringRoute
   '/processing/nonconformities': typeof ProcessingNonconformitiesRoute
-  '/processing/onboarding': typeof ProcessingOnboardingRoute
+  '/processing/operators': typeof ProcessingOperatorsRoute
   '/processing/processors': typeof ProcessingProcessorsRouteWithChildren
   '/processing/reports': typeof ProcessingReportsRoute
   '/processing/security': typeof ProcessingSecurityRoute
   '/processing/team': typeof ProcessingTeamRoute
   '/processing/traceability': typeof ProcessingTraceabilityRoute
+  '/processing/verification': typeof ProcessingVerificationRoute
   '/quality/audit': typeof QualityAuditRoute
   '/quality/dashboard': typeof QualityDashboardRoute
   '/quality/nonconformities': typeof QualityNonconformitiesRoute
@@ -1725,6 +1923,23 @@ export interface FileRoutesById {
   '/mining/applications/$applicationId': typeof MiningApplicationsApplicationIdRoute
   '/mining/sites/$siteId': typeof MiningSitesSiteIdRoute
   '/processing/applications/$id': typeof ProcessingApplicationsIdRoute
+  '/processing/processor/application': typeof ProcessingProcessorApplicationRoute
+  '/processing/processor/assignments': typeof ProcessingProcessorAssignmentsRoute
+  '/processing/processor/capacity': typeof ProcessingProcessorCapacityRoute
+  '/processing/processor/equipment': typeof ProcessingProcessorEquipmentRoute
+  '/processing/processor/facilities': typeof ProcessingProcessorFacilitiesRoute
+  '/processing/processor/findings': typeof ProcessingProcessorFindingsRoute
+  '/processing/processor/incidents': typeof ProcessingProcessorIncidentsRoute
+  '/processing/processor/inspections': typeof ProcessingProcessorInspectionsRoute
+  '/processing/processor/intake': typeof ProcessingProcessorIntakeRoute
+  '/processing/processor/onboarding': typeof ProcessingProcessorOnboardingRoute
+  '/processing/processor/output': typeof ProcessingProcessorOutputRoute
+  '/processing/processor/personnel': typeof ProcessingProcessorPersonnelRoute
+  '/processing/processor/production': typeof ProcessingProcessorProductionRoute
+  '/processing/processor/registration': typeof ProcessingProcessorRegistrationRoute
+  '/processing/processor/security': typeof ProcessingProcessorSecurityRoute
+  '/processing/processor/team': typeof ProcessingProcessorTeamRoute
+  '/processing/processor/traceability': typeof ProcessingProcessorTraceabilityRoute
   '/processing/processors/$id': typeof ProcessingProcessorsIdRoute
   '/quality/applications/$id': typeof QualityApplicationsIdRoute
   '/quality/certificates/$id': typeof QualityCertificatesIdRoute
@@ -1757,6 +1972,7 @@ export interface FileRoutesById {
   '/marketplace/rfqs/': typeof MarketplaceRfqsIndexRoute
   '/mining/applications/': typeof MiningApplicationsIndexRoute
   '/mining/sites/': typeof MiningSitesIndexRoute
+  '/processing/processor/': typeof ProcessingProcessorIndexRoute
   '/quality/applications/': typeof QualityApplicationsIndexRoute
   '/quality/certificates/': typeof QualityCertificatesIndexRoute
   '/quality/samples/': typeof QualitySamplesIndexRoute
@@ -1849,21 +2065,25 @@ export interface FileRouteTypes {
     | '/onboarding/submitted'
     | '/onboarding/verify'
     | '/onboarding/welcome'
-    | '/processing/application'
+    | '/processing/activate'
     | '/processing/applications'
     | '/processing/audit'
     | '/processing/dashboard'
+    | '/processing/documents'
     | '/processing/environmental'
+    | '/processing/facilities'
     | '/processing/incidents'
+    | '/processing/information-requests'
     | '/processing/inspections'
     | '/processing/monitoring'
     | '/processing/nonconformities'
-    | '/processing/onboarding'
+    | '/processing/operators'
     | '/processing/processors'
     | '/processing/reports'
     | '/processing/security'
     | '/processing/team'
     | '/processing/traceability'
+    | '/processing/verification'
     | '/quality/audit'
     | '/quality/dashboard'
     | '/quality/nonconformities'
@@ -1919,6 +2139,23 @@ export interface FileRouteTypes {
     | '/mining/applications/$applicationId'
     | '/mining/sites/$siteId'
     | '/processing/applications/$id'
+    | '/processing/processor/application'
+    | '/processing/processor/assignments'
+    | '/processing/processor/capacity'
+    | '/processing/processor/equipment'
+    | '/processing/processor/facilities'
+    | '/processing/processor/findings'
+    | '/processing/processor/incidents'
+    | '/processing/processor/inspections'
+    | '/processing/processor/intake'
+    | '/processing/processor/onboarding'
+    | '/processing/processor/output'
+    | '/processing/processor/personnel'
+    | '/processing/processor/production'
+    | '/processing/processor/registration'
+    | '/processing/processor/security'
+    | '/processing/processor/team'
+    | '/processing/processor/traceability'
     | '/processing/processors/$id'
     | '/quality/applications/$id'
     | '/quality/certificates/$id'
@@ -1951,6 +2188,7 @@ export interface FileRouteTypes {
     | '/marketplace/rfqs/'
     | '/mining/applications/'
     | '/mining/sites/'
+    | '/processing/processor/'
     | '/quality/applications/'
     | '/quality/certificates/'
     | '/quality/samples/'
@@ -2032,21 +2270,25 @@ export interface FileRouteTypes {
     | '/onboarding/submitted'
     | '/onboarding/verify'
     | '/onboarding/welcome'
-    | '/processing/application'
+    | '/processing/activate'
     | '/processing/applications'
     | '/processing/audit'
     | '/processing/dashboard'
+    | '/processing/documents'
     | '/processing/environmental'
+    | '/processing/facilities'
     | '/processing/incidents'
+    | '/processing/information-requests'
     | '/processing/inspections'
     | '/processing/monitoring'
     | '/processing/nonconformities'
-    | '/processing/onboarding'
+    | '/processing/operators'
     | '/processing/processors'
     | '/processing/reports'
     | '/processing/security'
     | '/processing/team'
     | '/processing/traceability'
+    | '/processing/verification'
     | '/quality/audit'
     | '/quality/dashboard'
     | '/quality/nonconformities'
@@ -2102,6 +2344,23 @@ export interface FileRouteTypes {
     | '/mining/applications/$applicationId'
     | '/mining/sites/$siteId'
     | '/processing/applications/$id'
+    | '/processing/processor/application'
+    | '/processing/processor/assignments'
+    | '/processing/processor/capacity'
+    | '/processing/processor/equipment'
+    | '/processing/processor/facilities'
+    | '/processing/processor/findings'
+    | '/processing/processor/incidents'
+    | '/processing/processor/inspections'
+    | '/processing/processor/intake'
+    | '/processing/processor/onboarding'
+    | '/processing/processor/output'
+    | '/processing/processor/personnel'
+    | '/processing/processor/production'
+    | '/processing/processor/registration'
+    | '/processing/processor/security'
+    | '/processing/processor/team'
+    | '/processing/processor/traceability'
     | '/processing/processors/$id'
     | '/quality/applications/$id'
     | '/quality/certificates/$id'
@@ -2134,6 +2393,7 @@ export interface FileRouteTypes {
     | '/marketplace/rfqs'
     | '/mining/applications'
     | '/mining/sites'
+    | '/processing/processor'
     | '/quality/applications'
     | '/quality/certificates'
     | '/quality/samples'
@@ -2224,21 +2484,25 @@ export interface FileRouteTypes {
     | '/onboarding/submitted'
     | '/onboarding/verify'
     | '/onboarding/welcome'
-    | '/processing/application'
+    | '/processing/activate'
     | '/processing/applications'
     | '/processing/audit'
     | '/processing/dashboard'
+    | '/processing/documents'
     | '/processing/environmental'
+    | '/processing/facilities'
     | '/processing/incidents'
+    | '/processing/information-requests'
     | '/processing/inspections'
     | '/processing/monitoring'
     | '/processing/nonconformities'
-    | '/processing/onboarding'
+    | '/processing/operators'
     | '/processing/processors'
     | '/processing/reports'
     | '/processing/security'
     | '/processing/team'
     | '/processing/traceability'
+    | '/processing/verification'
     | '/quality/audit'
     | '/quality/dashboard'
     | '/quality/nonconformities'
@@ -2294,6 +2558,23 @@ export interface FileRouteTypes {
     | '/mining/applications/$applicationId'
     | '/mining/sites/$siteId'
     | '/processing/applications/$id'
+    | '/processing/processor/application'
+    | '/processing/processor/assignments'
+    | '/processing/processor/capacity'
+    | '/processing/processor/equipment'
+    | '/processing/processor/facilities'
+    | '/processing/processor/findings'
+    | '/processing/processor/incidents'
+    | '/processing/processor/inspections'
+    | '/processing/processor/intake'
+    | '/processing/processor/onboarding'
+    | '/processing/processor/output'
+    | '/processing/processor/personnel'
+    | '/processing/processor/production'
+    | '/processing/processor/registration'
+    | '/processing/processor/security'
+    | '/processing/processor/team'
+    | '/processing/processor/traceability'
     | '/processing/processors/$id'
     | '/quality/applications/$id'
     | '/quality/certificates/$id'
@@ -2326,6 +2607,7 @@ export interface FileRouteTypes {
     | '/marketplace/rfqs/'
     | '/mining/applications/'
     | '/mining/sites/'
+    | '/processing/processor/'
     | '/quality/applications/'
     | '/quality/certificates/'
     | '/quality/samples/'
@@ -2936,11 +3218,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProcessingIndexRouteImport
       parentRoute: typeof ProcessingRoute
     }
-    '/processing/application': {
-      id: '/processing/application'
-      path: '/application'
-      fullPath: '/processing/application'
-      preLoaderRoute: typeof ProcessingApplicationRouteImport
+    '/processing/activate': {
+      id: '/processing/activate'
+      path: '/activate'
+      fullPath: '/processing/activate'
+      preLoaderRoute: typeof ProcessingActivateRouteImport
       parentRoute: typeof ProcessingRoute
     }
     '/processing/applications': {
@@ -2964,6 +3246,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProcessingDashboardRouteImport
       parentRoute: typeof ProcessingRoute
     }
+    '/processing/documents': {
+      id: '/processing/documents'
+      path: '/documents'
+      fullPath: '/processing/documents'
+      preLoaderRoute: typeof ProcessingDocumentsRouteImport
+      parentRoute: typeof ProcessingRoute
+    }
     '/processing/environmental': {
       id: '/processing/environmental'
       path: '/environmental'
@@ -2971,11 +3260,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProcessingEnvironmentalRouteImport
       parentRoute: typeof ProcessingRoute
     }
+    '/processing/facilities': {
+      id: '/processing/facilities'
+      path: '/facilities'
+      fullPath: '/processing/facilities'
+      preLoaderRoute: typeof ProcessingFacilitiesRouteImport
+      parentRoute: typeof ProcessingRoute
+    }
     '/processing/incidents': {
       id: '/processing/incidents'
       path: '/incidents'
       fullPath: '/processing/incidents'
       preLoaderRoute: typeof ProcessingIncidentsRouteImport
+      parentRoute: typeof ProcessingRoute
+    }
+    '/processing/information-requests': {
+      id: '/processing/information-requests'
+      path: '/information-requests'
+      fullPath: '/processing/information-requests'
+      preLoaderRoute: typeof ProcessingInformationRequestsRouteImport
       parentRoute: typeof ProcessingRoute
     }
     '/processing/inspections': {
@@ -2999,11 +3302,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProcessingNonconformitiesRouteImport
       parentRoute: typeof ProcessingRoute
     }
-    '/processing/onboarding': {
-      id: '/processing/onboarding'
-      path: '/onboarding'
-      fullPath: '/processing/onboarding'
-      preLoaderRoute: typeof ProcessingOnboardingRouteImport
+    '/processing/operators': {
+      id: '/processing/operators'
+      path: '/operators'
+      fullPath: '/processing/operators'
+      preLoaderRoute: typeof ProcessingOperatorsRouteImport
       parentRoute: typeof ProcessingRoute
     }
     '/processing/processors': {
@@ -3039,6 +3342,13 @@ declare module '@tanstack/react-router' {
       path: '/traceability'
       fullPath: '/processing/traceability'
       preLoaderRoute: typeof ProcessingTraceabilityRouteImport
+      parentRoute: typeof ProcessingRoute
+    }
+    '/processing/verification': {
+      id: '/processing/verification'
+      path: '/verification'
+      fullPath: '/processing/verification'
+      preLoaderRoute: typeof ProcessingVerificationRouteImport
       parentRoute: typeof ProcessingRoute
     }
     '/quality/': {
@@ -3446,6 +3756,132 @@ declare module '@tanstack/react-router' {
       fullPath: '/processing/applications/$id'
       preLoaderRoute: typeof ProcessingApplicationsIdRouteImport
       parentRoute: typeof ProcessingApplicationsRoute
+    }
+    '/processing/processor/': {
+      id: '/processing/processor/'
+      path: '/processor'
+      fullPath: '/processing/processor/'
+      preLoaderRoute: typeof ProcessingProcessorIndexRouteImport
+      parentRoute: typeof ProcessingRoute
+    }
+    '/processing/processor/application': {
+      id: '/processing/processor/application'
+      path: '/processor/application'
+      fullPath: '/processing/processor/application'
+      preLoaderRoute: typeof ProcessingProcessorApplicationRouteImport
+      parentRoute: typeof ProcessingRoute
+    }
+    '/processing/processor/assignments': {
+      id: '/processing/processor/assignments'
+      path: '/processor/assignments'
+      fullPath: '/processing/processor/assignments'
+      preLoaderRoute: typeof ProcessingProcessorAssignmentsRouteImport
+      parentRoute: typeof ProcessingRoute
+    }
+    '/processing/processor/capacity': {
+      id: '/processing/processor/capacity'
+      path: '/processor/capacity'
+      fullPath: '/processing/processor/capacity'
+      preLoaderRoute: typeof ProcessingProcessorCapacityRouteImport
+      parentRoute: typeof ProcessingRoute
+    }
+    '/processing/processor/equipment': {
+      id: '/processing/processor/equipment'
+      path: '/processor/equipment'
+      fullPath: '/processing/processor/equipment'
+      preLoaderRoute: typeof ProcessingProcessorEquipmentRouteImport
+      parentRoute: typeof ProcessingRoute
+    }
+    '/processing/processor/facilities': {
+      id: '/processing/processor/facilities'
+      path: '/processor/facilities'
+      fullPath: '/processing/processor/facilities'
+      preLoaderRoute: typeof ProcessingProcessorFacilitiesRouteImport
+      parentRoute: typeof ProcessingRoute
+    }
+    '/processing/processor/findings': {
+      id: '/processing/processor/findings'
+      path: '/processor/findings'
+      fullPath: '/processing/processor/findings'
+      preLoaderRoute: typeof ProcessingProcessorFindingsRouteImport
+      parentRoute: typeof ProcessingRoute
+    }
+    '/processing/processor/incidents': {
+      id: '/processing/processor/incidents'
+      path: '/processor/incidents'
+      fullPath: '/processing/processor/incidents'
+      preLoaderRoute: typeof ProcessingProcessorIncidentsRouteImport
+      parentRoute: typeof ProcessingRoute
+    }
+    '/processing/processor/inspections': {
+      id: '/processing/processor/inspections'
+      path: '/processor/inspections'
+      fullPath: '/processing/processor/inspections'
+      preLoaderRoute: typeof ProcessingProcessorInspectionsRouteImport
+      parentRoute: typeof ProcessingRoute
+    }
+    '/processing/processor/intake': {
+      id: '/processing/processor/intake'
+      path: '/processor/intake'
+      fullPath: '/processing/processor/intake'
+      preLoaderRoute: typeof ProcessingProcessorIntakeRouteImport
+      parentRoute: typeof ProcessingRoute
+    }
+    '/processing/processor/onboarding': {
+      id: '/processing/processor/onboarding'
+      path: '/processor/onboarding'
+      fullPath: '/processing/processor/onboarding'
+      preLoaderRoute: typeof ProcessingProcessorOnboardingRouteImport
+      parentRoute: typeof ProcessingRoute
+    }
+    '/processing/processor/output': {
+      id: '/processing/processor/output'
+      path: '/processor/output'
+      fullPath: '/processing/processor/output'
+      preLoaderRoute: typeof ProcessingProcessorOutputRouteImport
+      parentRoute: typeof ProcessingRoute
+    }
+    '/processing/processor/personnel': {
+      id: '/processing/processor/personnel'
+      path: '/processor/personnel'
+      fullPath: '/processing/processor/personnel'
+      preLoaderRoute: typeof ProcessingProcessorPersonnelRouteImport
+      parentRoute: typeof ProcessingRoute
+    }
+    '/processing/processor/production': {
+      id: '/processing/processor/production'
+      path: '/processor/production'
+      fullPath: '/processing/processor/production'
+      preLoaderRoute: typeof ProcessingProcessorProductionRouteImport
+      parentRoute: typeof ProcessingRoute
+    }
+    '/processing/processor/registration': {
+      id: '/processing/processor/registration'
+      path: '/processor/registration'
+      fullPath: '/processing/processor/registration'
+      preLoaderRoute: typeof ProcessingProcessorRegistrationRouteImport
+      parentRoute: typeof ProcessingRoute
+    }
+    '/processing/processor/security': {
+      id: '/processing/processor/security'
+      path: '/processor/security'
+      fullPath: '/processing/processor/security'
+      preLoaderRoute: typeof ProcessingProcessorSecurityRouteImport
+      parentRoute: typeof ProcessingRoute
+    }
+    '/processing/processor/team': {
+      id: '/processing/processor/team'
+      path: '/processor/team'
+      fullPath: '/processing/processor/team'
+      preLoaderRoute: typeof ProcessingProcessorTeamRouteImport
+      parentRoute: typeof ProcessingRoute
+    }
+    '/processing/processor/traceability': {
+      id: '/processing/processor/traceability'
+      path: '/processor/traceability'
+      fullPath: '/processing/processor/traceability'
+      preLoaderRoute: typeof ProcessingProcessorTraceabilityRouteImport
+      parentRoute: typeof ProcessingRoute
     }
     '/processing/processors/$id': {
       id: '/processing/processors/$id'
@@ -4023,41 +4459,85 @@ const ProcessingProcessorsRouteWithChildren =
   ProcessingProcessorsRoute._addFileChildren(ProcessingProcessorsRouteChildren)
 
 interface ProcessingRouteChildren {
-  ProcessingApplicationRoute: typeof ProcessingApplicationRoute
+  ProcessingActivateRoute: typeof ProcessingActivateRoute
   ProcessingApplicationsRoute: typeof ProcessingApplicationsRouteWithChildren
   ProcessingAuditRoute: typeof ProcessingAuditRoute
   ProcessingDashboardRoute: typeof ProcessingDashboardRoute
+  ProcessingDocumentsRoute: typeof ProcessingDocumentsRoute
   ProcessingEnvironmentalRoute: typeof ProcessingEnvironmentalRoute
+  ProcessingFacilitiesRoute: typeof ProcessingFacilitiesRoute
   ProcessingIncidentsRoute: typeof ProcessingIncidentsRoute
+  ProcessingInformationRequestsRoute: typeof ProcessingInformationRequestsRoute
   ProcessingInspectionsRoute: typeof ProcessingInspectionsRoute
   ProcessingMonitoringRoute: typeof ProcessingMonitoringRoute
   ProcessingNonconformitiesRoute: typeof ProcessingNonconformitiesRoute
-  ProcessingOnboardingRoute: typeof ProcessingOnboardingRoute
+  ProcessingOperatorsRoute: typeof ProcessingOperatorsRoute
   ProcessingProcessorsRoute: typeof ProcessingProcessorsRouteWithChildren
   ProcessingReportsRoute: typeof ProcessingReportsRoute
   ProcessingSecurityRoute: typeof ProcessingSecurityRoute
   ProcessingTeamRoute: typeof ProcessingTeamRoute
   ProcessingTraceabilityRoute: typeof ProcessingTraceabilityRoute
+  ProcessingVerificationRoute: typeof ProcessingVerificationRoute
   ProcessingIndexRoute: typeof ProcessingIndexRoute
+  ProcessingProcessorApplicationRoute: typeof ProcessingProcessorApplicationRoute
+  ProcessingProcessorAssignmentsRoute: typeof ProcessingProcessorAssignmentsRoute
+  ProcessingProcessorCapacityRoute: typeof ProcessingProcessorCapacityRoute
+  ProcessingProcessorEquipmentRoute: typeof ProcessingProcessorEquipmentRoute
+  ProcessingProcessorFacilitiesRoute: typeof ProcessingProcessorFacilitiesRoute
+  ProcessingProcessorFindingsRoute: typeof ProcessingProcessorFindingsRoute
+  ProcessingProcessorIncidentsRoute: typeof ProcessingProcessorIncidentsRoute
+  ProcessingProcessorInspectionsRoute: typeof ProcessingProcessorInspectionsRoute
+  ProcessingProcessorIntakeRoute: typeof ProcessingProcessorIntakeRoute
+  ProcessingProcessorOnboardingRoute: typeof ProcessingProcessorOnboardingRoute
+  ProcessingProcessorOutputRoute: typeof ProcessingProcessorOutputRoute
+  ProcessingProcessorPersonnelRoute: typeof ProcessingProcessorPersonnelRoute
+  ProcessingProcessorProductionRoute: typeof ProcessingProcessorProductionRoute
+  ProcessingProcessorRegistrationRoute: typeof ProcessingProcessorRegistrationRoute
+  ProcessingProcessorSecurityRoute: typeof ProcessingProcessorSecurityRoute
+  ProcessingProcessorTeamRoute: typeof ProcessingProcessorTeamRoute
+  ProcessingProcessorTraceabilityRoute: typeof ProcessingProcessorTraceabilityRoute
+  ProcessingProcessorIndexRoute: typeof ProcessingProcessorIndexRoute
 }
 
 const ProcessingRouteChildren: ProcessingRouteChildren = {
-  ProcessingApplicationRoute: ProcessingApplicationRoute,
+  ProcessingActivateRoute: ProcessingActivateRoute,
   ProcessingApplicationsRoute: ProcessingApplicationsRouteWithChildren,
   ProcessingAuditRoute: ProcessingAuditRoute,
   ProcessingDashboardRoute: ProcessingDashboardRoute,
+  ProcessingDocumentsRoute: ProcessingDocumentsRoute,
   ProcessingEnvironmentalRoute: ProcessingEnvironmentalRoute,
+  ProcessingFacilitiesRoute: ProcessingFacilitiesRoute,
   ProcessingIncidentsRoute: ProcessingIncidentsRoute,
+  ProcessingInformationRequestsRoute: ProcessingInformationRequestsRoute,
   ProcessingInspectionsRoute: ProcessingInspectionsRoute,
   ProcessingMonitoringRoute: ProcessingMonitoringRoute,
   ProcessingNonconformitiesRoute: ProcessingNonconformitiesRoute,
-  ProcessingOnboardingRoute: ProcessingOnboardingRoute,
+  ProcessingOperatorsRoute: ProcessingOperatorsRoute,
   ProcessingProcessorsRoute: ProcessingProcessorsRouteWithChildren,
   ProcessingReportsRoute: ProcessingReportsRoute,
   ProcessingSecurityRoute: ProcessingSecurityRoute,
   ProcessingTeamRoute: ProcessingTeamRoute,
   ProcessingTraceabilityRoute: ProcessingTraceabilityRoute,
+  ProcessingVerificationRoute: ProcessingVerificationRoute,
   ProcessingIndexRoute: ProcessingIndexRoute,
+  ProcessingProcessorApplicationRoute: ProcessingProcessorApplicationRoute,
+  ProcessingProcessorAssignmentsRoute: ProcessingProcessorAssignmentsRoute,
+  ProcessingProcessorCapacityRoute: ProcessingProcessorCapacityRoute,
+  ProcessingProcessorEquipmentRoute: ProcessingProcessorEquipmentRoute,
+  ProcessingProcessorFacilitiesRoute: ProcessingProcessorFacilitiesRoute,
+  ProcessingProcessorFindingsRoute: ProcessingProcessorFindingsRoute,
+  ProcessingProcessorIncidentsRoute: ProcessingProcessorIncidentsRoute,
+  ProcessingProcessorInspectionsRoute: ProcessingProcessorInspectionsRoute,
+  ProcessingProcessorIntakeRoute: ProcessingProcessorIntakeRoute,
+  ProcessingProcessorOnboardingRoute: ProcessingProcessorOnboardingRoute,
+  ProcessingProcessorOutputRoute: ProcessingProcessorOutputRoute,
+  ProcessingProcessorPersonnelRoute: ProcessingProcessorPersonnelRoute,
+  ProcessingProcessorProductionRoute: ProcessingProcessorProductionRoute,
+  ProcessingProcessorRegistrationRoute: ProcessingProcessorRegistrationRoute,
+  ProcessingProcessorSecurityRoute: ProcessingProcessorSecurityRoute,
+  ProcessingProcessorTeamRoute: ProcessingProcessorTeamRoute,
+  ProcessingProcessorTraceabilityRoute: ProcessingProcessorTraceabilityRoute,
+  ProcessingProcessorIndexRoute: ProcessingProcessorIndexRoute,
 }
 
 const ProcessingRouteWithChildren = ProcessingRoute._addFileChildren(

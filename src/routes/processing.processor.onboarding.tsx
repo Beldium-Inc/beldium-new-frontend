@@ -14,7 +14,7 @@ import { useAppState } from "@/verticals/processing/store";
 import { PROCESSING_TYPES, SECTIONS, type ProcessingType } from "@/verticals/processing/domain";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/processing/onboarding")({
+export const Route = createFileRoute("/processing/processor/onboarding")({
   head: () => ({
     meta: [
       { title: "New application · Beldium Processing Compliance" },
@@ -320,7 +320,7 @@ function OnboardingPage() {
             </Pill>
           </div>
           <Link
-            to="/processing/application"
+            to="/processing/processor/application"
             className="mt-6 inline-block rounded-xl bg-primary px-4 py-2 text-xs font-medium text-primary-foreground"
           >
             Start filling it in

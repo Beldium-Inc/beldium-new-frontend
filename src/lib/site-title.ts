@@ -23,6 +23,7 @@ export function siteTitle(title: string): string {
   const host = currentHostname();
   if (isQcHostname(host)) return title.replace(/Beldium Compliance( Platform)?/, Q_AND_C);
   if (isWarehouseHostname(host)) return title.replace(/Beldium Compliance( Platform)?/, WAREHOUSE);
-  if (isProcessingHostname(host)) return title.replace(/Beldium Compliance( Platform)?/, PROCESSING);
+  if (isProcessingHostname(host))
+    return title.replace(/Beldium Compliance( Platform)?/, PROCESSING);
   return title;
 }

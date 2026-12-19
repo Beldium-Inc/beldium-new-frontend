@@ -30,7 +30,7 @@ import { useProcessingChecklist } from "@/lib/api/processing-queries";
 import type { ChecklistSection } from "@/lib/api/processing";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/processing/application")({
+export const Route = createFileRoute("/processing/processor/application")({
   head: () => ({
     meta: [
       { title: "My application · Beldium Processing Compliance" },
@@ -78,7 +78,7 @@ function ApplicationWorkspace() {
           />
           <div className="border-t border-border px-5 py-4 text-center">
             <Link
-              to="/processing/onboarding"
+              to="/processing/processor/onboarding"
               className="rounded-xl bg-primary px-4 py-2 text-xs font-medium text-primary-foreground"
             >
               Start an application
