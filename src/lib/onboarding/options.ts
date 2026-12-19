@@ -12,7 +12,7 @@ import { apiFetch } from "../api/client";
 import { useHasTokens } from "../api/queries";
 import type { VerticalSlug } from "../verticals";
 import type { OnboardingRole, OrgPath } from "./types";
-import { isQcHost, isWarehouseHost } from "../hosts";
+import { isProcessingHost, isQcHost, isWarehouseHost } from "../hosts";
 
 export type OptionKind = "register" | "join" | "regulatory" | "specific";
 export type DashboardKey = "applicant" | "partner";
@@ -243,6 +243,42 @@ export const WAREHOUSE_OPERATOR_SIDE: OnboardingDashboard = {
 };
 
 /**
+ * What processing.beldium.com offers: the processing companies themselves
+ * (crushing, screening, washing, beneficiation and toll processors). They
+ * register their company (the participant application, BE-O3) or join a
+ * company already on Beldium. The compliance operators and regulators who
+ * verify processors sign up on the compliance site.
+ */
+export const PROCESSING_OPERATOR_SIDE: OnboardingDashboard = {
+  key: "applicant",
+  label: "Processing operator",
+  description:
+    "Mineral crushing, screening, washing, beneficiation, concentration and toll processing companies.",
+  options: [
+    {
+      key: "register",
+      kind: "register",
+      label: "Register a processing company",
+      description:
+        "Your company is not on Beldium yet. Register it, then complete its processing compliance application. You become its administrator.",
+      role: "participant",
+      org_path: "new",
+      note: "Company · you become the admin",
+    },
+    {
+      key: "join",
+      kind: "join",
+      label: "Join your company's processing team",
+      description:
+        "Your company is already on Beldium. Use the join code from your administrator, or the link in your invitation email.",
+      role: "participant-member",
+      org_path: "existing",
+      note: "Staff until your admin changes your role",
+    },
+  ],
+};
+
+/**
  * Regulators sit above Quality & Control. Labs and Q&C staff sign up on
  * qualitycontrol.beldium.com, which offers no regulator options; regulators
  * sign up on the compliance site, where the Quality & Control oversight entry
@@ -253,6 +289,7 @@ function forThisSite(
   sector: VerticalSlug | null,
 ): OnboardingDashboard[] {
   if (isWarehouseHost()) return sector === "warehousing" ? [WAREHOUSE_OPERATOR_SIDE] : [];
+  if (isProcessingHost()) return sector === "processing" ? [PROCESSING_OPERATOR_SIDE] : [];
   if (isQcHost()) {
     return dashboards.map((d) => ({
       ...d,

@@ -13,9 +13,14 @@ export const COMPLIANCE_HOST = "compliance.beldium.com";
 // Warehouse operators run their facilities on their own front-facing site.
 // The compliance partners and regulators who review them stay on compliance.
 export const WAREHOUSE_HOST = "warehouse.beldium.com";
+// Processing companies (processors and toll processors) run their workspace on
+// their own front-facing site. The compliance operators and regulators who
+// verify them stay on compliance.
+export const PROCESSING_HOST = "processing.beldium.com";
 
 const QC_PREFIXES = ["qualitycontrol.", "qac."];
 const WAREHOUSE_PREFIXES = ["warehouse.", "warehousing."];
+const PROCESSING_PREFIXES = ["processing."];
 
 function hostname(): string | null {
   return typeof window === "undefined" ? null : window.location.hostname;
@@ -43,14 +48,25 @@ export function isWarehouseHost(): boolean {
   return host !== null && isWarehouseHostname(host);
 }
 
+/** True when the given hostname is the processing companies' site. */
+export function isProcessingHostname(host: string): boolean {
+  return PROCESSING_PREFIXES.some((p) => host.startsWith(p));
+}
+
+/** True on processing.beldium.com, processing.localhost and their staging hosts. */
+export function isProcessingHost(): boolean {
+  const host = hostname();
+  return host !== null && isProcessingHostname(host);
+}
+
 /**
- * True on a deployed Beldium host other than the Quality & Control and
- * warehouse operator ones. False on
+ * True on a deployed Beldium host other than the Quality & Control, warehouse
+ * operator and processing company ones. False on
  * localhost and preview URLs, so local work and previews never bounce away.
  */
 export function isOtherBeldiumHost(): boolean {
   const host = hostname();
-  if (!host || isQcHost() || isWarehouseHost()) return false;
+  if (!host || isQcHost() || isWarehouseHost() || isProcessingHost()) return false;
   return host === "beldium.com" || host.endsWith(".beldium.com");
 }
 
@@ -110,6 +126,27 @@ export function warehouseUrl(path: string): string {
     }
   }
   return `https://${WAREHOUSE_HOST}${path}`;
+}
+
+/**
+ * Full URL of a path on the processing companies' site. Locally that is
+ * processing.localhost on the same port.
+ */
+export function processingUrl(path: string): string {
+  const configured = import.meta.env["VITE_PROCESSING_SITE_URL"] as string | undefined;
+  if (configured) return `${configured.replace(/\/$/, "")}${path}`;
+  if (typeof window !== "undefined") {
+    const { protocol, hostname, port } = window.location;
+    if (hostname === "localhost" || hostname === "127.0.0.1" || hostname.endsWith(".localhost")) {
+      return `${protocol}//processing.localhost${port ? `:${port}` : ""}${path}`;
+    }
+  }
+  return `https://${PROCESSING_HOST}${path}`;
+}
+
+/** Sends the browser to the processing companies' site, keeping the given path. */
+export function goToProcessingHost(path: string): void {
+  window.location.replace(processingUrl(path));
 }
 
 /** Sends the browser to the warehouse operators' site, keeping the given path. */

@@ -84,7 +84,9 @@ export const VERTICALS: Vertical[] = [
         label: "Processor / Applicant",
         blurb:
           "Complete your application section by section, upload evidence, answer information requests and close findings.",
-        home: "/dashboard",
+        home: "/processor",
+        // Processing companies sign in on their own site (processing.beldium.com).
+        hiddenOnSignIn: true,
       },
       {
         id: "regulator",

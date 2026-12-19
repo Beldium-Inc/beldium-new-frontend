@@ -4,8 +4,16 @@ import { FileCheck2, MapPin, ShieldCheck } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { BeldiumLogo } from "@/components/beldium-logo";
-import { isQcHost, isWarehouseHost, qcUrl, warehouseUrl } from "@/lib/hosts";
+import {
+  isProcessingHost,
+  isQcHost,
+  isWarehouseHost,
+  processingUrl,
+  qcUrl,
+  warehouseUrl,
+} from "@/lib/hosts";
 import { MINER_PORTAL_URL } from "@/lib/onboarding/options";
+import { ProcessingLanding } from "@/verticals/processing/landing";
 import { WarehouseLanding } from "@/verticals/warehousing/landing";
 import { readStoredSession, useSession } from "@/lib/session";
 import { COMPLIANCE_SITE_VERTICALS, homeFor } from "@/lib/verticals";
@@ -65,6 +73,8 @@ const highlights = [
 function EntryPage() {
   // warehouse.beldium.com is the warehouse operators' own front door.
   if (isWarehouseHost()) return <WarehouseLanding />;
+  // processing.beldium.com is the processing companies' own front door.
+  if (isProcessingHost()) return <ProcessingLanding />;
   return <ComplianceEntryPage />;
 }
 
@@ -132,6 +142,14 @@ function ComplianceEntryPage() {
               Go to the warehouse operator site
             </a>{" "}
             Receiving, inventory and releases have their own site.
+          </p>
+
+          <p className="mt-2 text-sm text-muted-foreground">
+            A mineral processing company or plant?{" "}
+            <a href={processingUrl("/")} className="font-semibold text-brand underline">
+              Go to the processing site
+            </a>{" "}
+            Facilities, intake, production batches and dispatch have their own site.
           </p>
 
           <div className="mt-12 grid gap-4 sm:grid-cols-3">
