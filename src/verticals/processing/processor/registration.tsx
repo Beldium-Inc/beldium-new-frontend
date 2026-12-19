@@ -308,7 +308,9 @@ function Registration({ ctx }: { ctx: PracticeOperator }) {
       <fieldset disabled={locked} className="space-y-5">
         {currentStep === 0 && (
           <Panel className="p-5">
-            <h2 className="text-lg font-semibold">Register Your Processing Organization</h2>
+            <h2 className="font-display text-lg font-semibold">
+              Register Your Processing Organization
+            </h2>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <TextField
                 label="Registered company name"
@@ -392,7 +394,7 @@ function Registration({ ctx }: { ctx: PracticeOperator }) {
 
         {currentStep === 1 && (
           <Panel className="p-5">
-            <h2 className="text-lg font-semibold">
+            <h2 className="font-display text-lg font-semibold">
               Authorized Representative and Responsible Officers
             </h2>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -493,7 +495,9 @@ function Registration({ ctx }: { ctx: PracticeOperator }) {
 
         {currentStep === 2 && (
           <Panel className="p-5">
-            <h2 className="text-lg font-semibold">Processing Services and Mineral Capabilities</h2>
+            <h2 className="font-display text-lg font-semibold">
+              Processing Services and Mineral Capabilities
+            </h2>
             <div className="mt-4 grid gap-4 sm:grid-cols-2">
               <SelectField
                 label="Primary processing activity"
@@ -582,7 +586,9 @@ function Registration({ ctx }: { ctx: PracticeOperator }) {
 
         {currentStep === 5 && (
           <Panel className="p-5">
-            <h2 className="text-lg font-semibold">Processing Compliance Requirements</h2>
+            <h2 className="font-display text-lg font-semibold">
+              Processing Compliance Requirements
+            </h2>
             <p className="mt-1 text-sm text-muted-foreground">
               Requirements below reflect your declared methods:{" "}
               <strong>{methods.join(", ") || "none declared"}</strong>. Not every category is a
@@ -972,7 +978,9 @@ function EvidenceStep({
       <Panel className="p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h2 className="text-lg font-semibold">Prepare Your Processing Compliance Evidence</h2>
+            <h2 className="font-display text-lg font-semibold">
+              Prepare Your Processing Compliance Evidence
+            </h2>
             <p className="text-sm text-muted-foreground">
               Applicant Evidence Readiness, not Verified Compliance.
             </p>

@@ -80,7 +80,7 @@ function OnboardingPage() {
             key={s}
             onClick={() => setStep(i)}
             className={cn(
-              "flex items-center gap-2 rounded-2xl border px-4 py-2.5 text-xs font-medium",
+              "flex items-center gap-2 rounded-xl border px-4 py-2.5 text-xs font-medium",
               i === step
                 ? "border-primary bg-primary text-primary-foreground"
                 : i < step
@@ -109,7 +109,7 @@ function OnboardingPage() {
                 key={p.key}
                 onClick={() => setType(p.key)}
                 className={cn(
-                  "rounded-2xl border p-4 text-left transition-all",
+                  "rounded-xl border p-4 text-left transition-all",
                   type === p.key ? "border-primary bg-accent" : "border-border hover:border-ring",
                 )}
               >
@@ -304,10 +304,10 @@ function OnboardingPage() {
 
       {step === 3 && created ? (
         <Panel className="p-8 text-center">
-          <span className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-success/50 text-success-foreground">
+          <span className="mx-auto flex size-14 items-center justify-center rounded-xl bg-success/50 text-success-foreground">
             <ShieldCheck className="size-7" />
           </span>
-          <h2 className="mt-4 text-lg font-semibold">Application created</h2>
+          <h2 className="mt-4 font-display text-lg font-semibold">Application created</h2>
           <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
             {form.company} · {meta?.label ?? "processing"} · {form.lga || "LGA"},{" "}
             {form.state || "State"}. The ten evidence sections are laid down and waiting for your

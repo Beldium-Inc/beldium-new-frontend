@@ -1,13 +1,11 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
+import { buttonVariants } from "@/components/ui/button";
 
 export function Panel({ className, children, ...props }: React.HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn(
-        "rounded-2xl border border-border bg-card shadow-[0_1px_2px_rgba(16,30,61,0.05),0_10px_30px_-18px_rgba(16,30,61,0.35)]",
-        className,
-      )}
+      className={cn("rounded-xl border border-border bg-card shadow-card", className)}
       {...props}
     >
       {children}
@@ -30,7 +28,7 @@ export function PanelHeader({
     <div className="flex items-start justify-between gap-4 border-b border-border px-5 py-4">
       <div className="flex items-start gap-3">
         {icon ? (
-          <span className="mt-0.5 flex size-9 items-center justify-center rounded-xl bg-accent text-primary">
+          <span className="mt-0.5 flex size-9 items-center justify-center rounded-lg bg-accent text-primary">
             {icon}
           </span>
         ) : null}
@@ -67,7 +65,7 @@ export function Pill({
   return (
     <span
       className={cn(
-        "inline-flex max-w-full items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-medium whitespace-nowrap",
+        "inline-flex max-w-full items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-medium whitespace-nowrap",
         toneClasses[tone],
         className,
       )}
@@ -103,20 +101,17 @@ export function StatCard({
   return (
     <Panel
       onClick={onClick}
-      className={cn(
-        "p-4 transition-shadow sm:p-5",
-        onClick && "cursor-pointer hover:shadow-[0_14px_40px_-18px_rgba(16,30,61,0.45)]",
-      )}
+      className={cn("px-5 py-4 transition-shadow", onClick && "cursor-pointer hover:shadow-raised")}
     >
       <div className="flex items-start justify-between gap-2">
-        <p className="text-[11px] font-medium tracking-wide text-muted-foreground uppercase sm:text-xs">
+        <p className="text-xs font-medium tracking-wider text-muted-foreground uppercase">
           {label}
         </p>
         {/* Two tiles fit across a phone only if the badge stands down. */}
         {icon ? (
           <span
             className={cn(
-              "hidden size-9 items-center justify-center rounded-xl sm:flex",
+              "hidden size-9 items-center justify-center rounded-lg sm:flex",
               accent[tone],
             )}
           >
@@ -124,8 +119,8 @@ export function StatCard({
           </span>
         ) : null}
       </div>
-      <p className="mt-2 text-2xl font-semibold text-foreground sm:mt-3 sm:text-3xl">{value}</p>
-      {hint ? <p className="mt-1 text-[11px] text-muted-foreground sm:text-xs">{hint}</p> : null}
+      <p className="mt-2 font-display text-2xl font-semibold text-foreground">{value}</p>
+      {hint ? <p className="mt-1 text-xs text-muted-foreground">{hint}</p> : null}
     </Panel>
   );
 }
@@ -202,11 +197,11 @@ export function ActionDialog({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-primary/45 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative w-full max-w-md rounded-3xl border border-border bg-card p-6 shadow-[0_30px_80px_-30px_rgba(16,30,61,0.7)]">
+      <div className="relative w-full max-w-md rounded-xl border border-border bg-card p-6 shadow-raised">
         <h3 className="text-base font-semibold">{title}</h3>
         {description ? <p className="mt-1 text-xs text-muted-foreground">{description}</p> : null}
         <label className="mt-4 block">
-          <span className="text-[11px] font-medium text-muted-foreground">{label}</span>
+          <span className="text-sm font-medium">{label}</span>
           <input
             autoFocus
             type={type}
@@ -216,22 +211,15 @@ export function ActionDialog({
             onKeyDown={(event) => {
               if (event.key === "Enter" && !busy) confirm();
             }}
-            className="mt-1 w-full rounded-xl border border-border bg-background px-3 py-2 text-sm outline-none focus:border-ring"
+            className="mt-1.5 flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
           />
         </label>
-        {error ? <p className="mt-2 text-[11px] text-destructive-foreground">{error}</p> : null}
+        {error ? <p className="mt-2 text-xs text-destructive-foreground">{error}</p> : null}
         <div className="mt-5 flex justify-end gap-2">
-          <button
-            onClick={onClose}
-            className="rounded-xl border border-border px-4 py-2 text-xs font-medium hover:bg-accent"
-          >
+          <button onClick={onClose} className={buttonVariants({ variant: "outline", size: "sm" })}>
             Cancel
           </button>
-          <button
-            onClick={confirm}
-            disabled={busy}
-            className="rounded-xl bg-primary px-4 py-2 text-xs font-medium text-primary-foreground disabled:opacity-40"
-          >
+          <button onClick={confirm} disabled={busy} className={buttonVariants({ size: "sm" })}>
             {busy ? "Saving…" : confirmLabel}
           </button>
         </div>

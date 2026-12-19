@@ -294,7 +294,7 @@ function Engine({ ctx, accountId }: { ctx: ReviewerContext; accountId: string })
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <p className="text-[11px] text-muted-foreground uppercase">{req.group}</p>
-                  <h2 className="text-lg font-semibold">{req.label}</h2>
+                  <h2 className="font-display text-lg font-semibold">{req.label}</h2>
                 </div>
                 <StatusPill
                   status={
@@ -536,7 +536,7 @@ function DecisionPanel({
 
   return (
     <Panel className="p-5">
-      <h2 className="text-lg font-semibold">
+      <h2 className="font-display text-lg font-semibold">
         Decision: organization, facility and activity scopes
       </h2>
       <p className="mt-1 text-sm text-muted-foreground">

@@ -92,7 +92,7 @@ export function IncidentsScreen() {
             className="absolute inset-0 bg-primary/45 backdrop-blur-sm"
             onClick={() => setOpen(null)}
           />
-          <div className="relative w-full max-w-xl rounded-3xl border border-border bg-card p-6 shadow-[0_30px_80px_-30px_rgba(16,30,61,0.7)]">
+          <div className="relative w-full max-w-xl rounded-xl border border-border bg-card p-6 shadow-raised">
             <div className="mb-4 flex items-start justify-between gap-3">
               <div>
                 <h3 className="text-base font-semibold">{open.type}</h3>

@@ -67,7 +67,7 @@ export function TraceabilityScreen() {
         description="Production traceability is shown here as operational context. It is not part of the compliance assessment itself, the compliance layer draws on it only to confirm that batch records and reconciliation controls are being maintained."
       />
 
-      <div className="flex items-start gap-3 rounded-2xl border border-secondary bg-secondary/40 px-4 py-3">
+      <div className="flex items-start gap-3 rounded-xl border border-secondary bg-secondary/40 px-4 py-3">
         <Info className="mt-0.5 size-4 shrink-0 text-primary" />
         <p className="text-xs text-secondary-foreground">
           <span className="font-semibold">Context, not control.</span> Compliance decisions are made
@@ -82,7 +82,7 @@ export function TraceabilityScreen() {
             key={r.runId}
             onClick={() => setSelected(r.runId)}
             className={cn(
-              "rounded-2xl border px-4 py-2.5 text-left text-xs",
+              "rounded-xl border px-4 py-2.5 text-left text-xs",
               selected === r.runId
                 ? "border-primary bg-primary text-primary-foreground"
                 : "border-border bg-card hover:bg-accent",
@@ -112,7 +112,7 @@ export function TraceabilityScreen() {
           {stages.map((s, i) => {
             const Icon = s.icon;
             return (
-              <div key={s.label} className="relative rounded-2xl border border-border p-4">
+              <div key={s.label} className="relative rounded-xl border border-border p-4">
                 <span className="flex size-9 items-center justify-center rounded-xl bg-accent text-primary">
                   <Icon className="size-4" />
                 </span>

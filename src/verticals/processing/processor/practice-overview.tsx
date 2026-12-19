@@ -61,7 +61,9 @@ function NotSubmitted({ ctx }: { ctx: PracticeOperator }) {
   return (
     <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
       <Panel className="p-5">
-        <h2 className="text-lg font-semibold">Complete your processing organization onboarding</h2>
+        <h2 className="font-display text-lg font-semibold">
+          Complete your processing organization onboarding
+        </h2>
         <p className="mt-2 text-sm text-muted-foreground">
           You are signed in, but your organization has not been submitted for independent review.{" "}
           {ctx.app ? `You are on step ${ctx.app.step + 1} of 8.` : ""}

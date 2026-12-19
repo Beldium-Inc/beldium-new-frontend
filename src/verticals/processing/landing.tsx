@@ -111,59 +111,63 @@ export function ProcessingLanding() {
             professionals supporting transparent, accountable and verifiable mineral beneficiation
             across the supply chain.
           </p>
-        </section>
 
-        <section className="mt-8 grid gap-5 md:grid-cols-2">
-          <div className="rounded-[24px] border border-border bg-card p-7 shadow-panel">
-            <span className="flex size-11 items-center justify-center rounded-2xl bg-brand-soft text-brand">
-              <Factory className="size-5" />
-            </span>
-            <h2 className="mt-5 font-display text-xl font-semibold">Processing Operator Access</h2>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              Register your processing company, establish facility readiness, submit compliance
-              evidence and manage your authorised mineral processing activities.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Button asChild>
-                <Link to="/onboarding/sector">Create operator account</Link>
-              </Button>
-              <Button asChild variant="outline">
-                <Link to="/signin">Operator sign in</Link>
-              </Button>
+          <div className="mt-8 grid gap-4 lg:grid-cols-2">
+            <div className="rounded-[18px] border border-border bg-card p-6">
+              <Factory className="size-6 text-brand" />
+              <h2 className="mt-3 font-display text-lg font-semibold">
+                Processing Operator Access
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                Register your processing company, establish facility readiness, submit compliance
+                evidence and manage your authorised mineral processing activities.
+              </p>
+              <div className="mt-5 flex flex-wrap gap-3">
+                <Button asChild>
+                  <Link to="/onboarding/sector">
+                    Create operator account
+                    <ArrowRight />
+                  </Link>
+                </Button>
+                <Button asChild variant="outline">
+                  <Link to="/signin">Operator sign in</Link>
+                </Button>
+              </div>
+              <p className="mt-4 text-xs text-muted-foreground">
+                Joining your company&apos;s team? Choose{" "}
+                <span className="font-medium text-foreground">Create operator account</span>, then{" "}
+                <span className="font-medium text-foreground">
+                  Join your company&apos;s processing team
+                </span>{" "}
+                and enter the code your administrator gave you.
+              </p>
             </div>
-            <p className="mt-4 text-xs text-muted-foreground">
-              Joining your company&apos;s team? Choose{" "}
-              <span className="font-medium text-foreground">Create operator account</span>, then{" "}
-              <span className="font-medium text-foreground">
-                Join your company&apos;s processing team
-              </span>{" "}
-              and enter the code your administrator gave you.
-            </p>
-          </div>
 
-          <div className="rounded-[24px] border border-primary/30 bg-card p-7 shadow-panel">
-            <span className="flex size-11 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
-              <Lock className="size-5" />
-            </span>
-            <h2 className="mt-5 font-display text-xl font-semibold">
-              Processing Compliance Verification
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              Restricted access for authorised professionals responsible for verifying processing
-              companies, facilities, registrations, documentary evidence and applicable compliance
-              requirements. They work on the compliance site.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Button asChild>
-                <a href={complianceUrl("/signin")}>Compliance sign in</a>
-              </Button>
-              <Button asChild variant="outline">
-                <a href={complianceUrl("/onboarding/sector")}>Join with an invitation</a>
-              </Button>
+            <div className="rounded-[18px] border border-border bg-card p-6">
+              <Lock className="size-6 text-brand" />
+              <h2 className="mt-3 font-display text-lg font-semibold">
+                Processing Compliance Verification
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                Restricted access for authorised professionals responsible for verifying processing
+                companies, facilities, registrations, documentary evidence and applicable compliance
+                requirements. They work on the compliance site.
+              </p>
+              <div className="mt-5 flex flex-wrap gap-3">
+                <Button asChild variant="outline">
+                  <a href={complianceUrl("/signin")}>
+                    Compliance sign in
+                    <ArrowRight />
+                  </a>
+                </Button>
+                <Button asChild variant="ghost">
+                  <a href={complianceUrl("/onboarding/sector")}>Join with an invitation</a>
+                </Button>
+              </div>
+              <p className="mt-4 text-xs text-muted-foreground">
+                Compliance verification access is restricted to authorised personnel.
+              </p>
             </div>
-            <p className="mt-4 text-xs text-muted-foreground italic">
-              Compliance verification access is restricted to authorised personnel.
-            </p>
           </div>
         </section>
 

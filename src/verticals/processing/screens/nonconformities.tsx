@@ -137,7 +137,7 @@ export function FindingsScreen() {
             className="absolute inset-0 bg-primary/45 backdrop-blur-sm"
             onClick={() => setOpen(null)}
           />
-          <div className="relative w-full max-w-xl rounded-3xl border border-border bg-card p-6 shadow-[0_30px_80px_-30px_rgba(16,30,61,0.7)]">
+          <div className="relative w-full max-w-xl rounded-xl border border-border bg-card p-6 shadow-raised">
             <div className="mb-4 flex items-start justify-between gap-3">
               <div>
                 <h3 className="text-base font-semibold">Corrective-action evidence</h3>
@@ -150,7 +150,7 @@ export function FindingsScreen() {
               </button>
             </div>
             {active.evidence ? (
-              <div className="rounded-2xl border border-border p-4">
+              <div className="rounded-xl border border-border p-4">
                 <div className="flex items-center gap-3">
                   <span className="flex size-9 items-center justify-center rounded-xl bg-muted">
                     <FileText className="size-4 text-primary" />
@@ -165,7 +165,7 @@ export function FindingsScreen() {
                 <p className="mt-3 text-[11px] text-muted-foreground">{active.evidence.note}</p>
               </div>
             ) : (
-              <div className="rounded-2xl border border-dashed border-border p-4 text-center">
+              <div className="rounded-xl border border-dashed border-border p-4 text-center">
                 <p className="text-xs font-medium">{active.title}</p>
                 <p className="mt-1 text-[11px] text-muted-foreground">
                   No corrective-action evidence has been submitted yet. Due {active.due}.

@@ -119,7 +119,7 @@ export function ActivateReviewer() {
           </form>
         ) : (
           <form onSubmit={activate} className="space-y-4">
-            <div className="grid gap-3 rounded-2xl border border-border bg-muted p-4 text-sm sm:grid-cols-2">
+            <div className="grid gap-3 rounded-xl border border-border bg-muted p-4 text-sm sm:grid-cols-2">
               {(
                 [
                   ["Full name", invitation.name],
