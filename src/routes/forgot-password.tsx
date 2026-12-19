@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import { AuthShell } from "@/components/onboarding/ui";
@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { PasswordInput } from "@/components/ui/password-input";
 import { ApiError, confirmPasswordReset, requestPasswordReset } from "@/lib/api";
 import { siteTitle } from "@/lib/site-title";
+import { takeHandedOffEmail } from "@/lib/email-handoff";
 import { useSignOut } from "@/lib/sign-out";
 
 export const Route = createFileRoute("/forgot-password")({
@@ -40,6 +41,12 @@ function ForgotPasswordPage() {
   const signOut = useSignOut();
   const [step, setStep] = useState<"email" | "reset">("email");
   const [email, setEmail] = useState(search.email ?? "");
+  // The sign-in page hands the typed address over in session storage, not in
+  // the page address. This route renders in the browser only (ssr: false).
+  useEffect(() => {
+    const handedOff = takeHandedOffEmail();
+    if (handedOff && !search.email) setEmail(handedOff);
+  }, [search.email]);
   const [code, setCode] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");

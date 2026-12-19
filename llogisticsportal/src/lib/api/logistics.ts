@@ -400,6 +400,10 @@ export interface LogisticsAuditEvent {
   event_type: string;
   created_at: string;
   actor_id: UUID | null;
+  /** Plain words for the event, once the API sends them. */
+  label?: string;
+  /** The application section the event changed, when there is one. */
+  domain?: LogisticsDomainKey | null;
 }
 
 export function listLogisticsApplicationActivity(

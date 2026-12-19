@@ -15,6 +15,7 @@ import {
 } from "./api/auth";
 import { queryKeys, useCurrentUser, useHasTokens } from "./api/queries";
 import type { User } from "./api/types";
+import { clearOnboardingDraft } from "./onboarding/draft-storage";
 
 // The signed-in identity, as the API sees it. This is separate from
 // `lib/session.tsx`, which records which of the seven dashboards you are
@@ -100,6 +101,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         // Blacklists the refresh token server-side, then clears the local pair
         // whether or not that succeeded.
         await logout();
+        // The onboarding draft holds personal and company details; it must not
+        // outlive the session on a shared browser.
+        clearOnboardingDraft();
         // Nothing cached was fetched anonymously, so drop all of it.
         queryClient.clear();
       },

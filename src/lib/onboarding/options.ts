@@ -12,7 +12,7 @@ import { apiFetch } from "../api/client";
 import { useHasTokens } from "../api/queries";
 import type { VerticalSlug } from "../verticals";
 import type { OnboardingRole, OrgPath } from "./types";
-import { isQcHost, isWarehouseHost } from "../hosts";
+import { isFinanceHost, isQcHost, isWarehouseHost } from "../hosts";
 
 export type OptionKind = "register" | "join" | "regulatory" | "specific";
 export type DashboardKey = "applicant" | "partner";
@@ -125,6 +125,30 @@ export const FALLBACK: Record<VerticalSlug, OnboardingDashboard[]> = {
   export: [partnerSide("Export")],
   marketplace: [partnerSide("Marketplace")],
   logistics: [partnerSide("Logistics")],
+  // Finance compliance firms register through the finance sector's own
+  // application (the compliance API has no finance sector yet), so only a new
+  // firm is offered. Joining a firm and regulator access follow once the
+  // backend has the finance sector (docs/finance-backend-needs.md).
+  finance: [
+    {
+      key: "partner",
+      label: "Compliance partner",
+      description:
+        "Firms that verify financing institutions for Beldium: licensing, capacity, financial crime and collateral checks.",
+      options: [
+        {
+          key: "register",
+          kind: "register",
+          label: "Register a new finance compliance firm",
+          description:
+            "Your firm is not on Beldium yet. You become its administrator and complete the finance compliance application.",
+          role: "compliance-org",
+          org_path: "new",
+          note: "You become the admin",
+        },
+      ],
+    },
+  ],
   // Governance is joined by invitation or an access request on its own
   // pages, never through sector onboarding.
   governance: [],
@@ -243,6 +267,31 @@ export const WAREHOUSE_OPERATOR_SIDE: OnboardingDashboard = {
 };
 
 /**
+ * What finance.beldium.com offers: the financing institutions themselves
+ * (banks, DFIs, credit funds, commodity financiers). They register their
+ * institution and complete the 12-section institutional application. The
+ * compliance firms who verify them sign up on the compliance site.
+ */
+export const FINANCE_INSTITUTION_SIDE: OnboardingDashboard = {
+  key: "applicant",
+  label: "Financing institution",
+  description:
+    "Banks, development finance institutions, credit funds, commodity and trade financiers.",
+  options: [
+    {
+      key: "register",
+      kind: "register",
+      label: "Register a financing institution",
+      description:
+        "Your institution is not on Beldium yet. Register it, then complete the institutional onboarding application. You become its administrator.",
+      role: "participant",
+      org_path: "new",
+      note: "Institution · you become the admin",
+    },
+  ],
+};
+
+/**
  * Regulators sit above Quality & Control. Labs and Q&C staff sign up on
  * qualitycontrol.beldium.com, which offers no regulator options; regulators
  * sign up on the compliance site, where the Quality & Control oversight entry
@@ -253,6 +302,7 @@ function forThisSite(
   sector: VerticalSlug | null,
 ): OnboardingDashboard[] {
   if (isWarehouseHost()) return sector === "warehousing" ? [WAREHOUSE_OPERATOR_SIDE] : [];
+  if (isFinanceHost()) return sector === "finance" ? [FINANCE_INSTITUTION_SIDE] : [];
   if (isQcHost()) {
     return dashboards.map((d) => ({
       ...d,

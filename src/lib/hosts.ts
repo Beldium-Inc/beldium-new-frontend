@@ -15,9 +15,13 @@ export const COMPLIANCE_HOST = "compliance.beldium.com";
 // the same way so existing links keep working. The compliance partners and
 // regulators who review warehouses stay on compliance.
 export const WAREHOUSE_HOST = "warehousing.beldium.com";
+// Financing institutions (banks, DFIs, credit funds) work on the Finance Hub.
+// The compliance partners who verify them stay on compliance.
+export const FINANCE_HOST = "finance.beldium.com";
 
 const QC_PREFIXES = ["qualitycontrol.", "qac."];
 const WAREHOUSE_PREFIXES = ["warehouse.", "warehousing."];
+const FINANCE_PREFIXES = ["finance."];
 
 function hostname(): string | null {
   return typeof window === "undefined" ? null : window.location.hostname;
@@ -48,14 +52,25 @@ export function isWarehouseHost(): boolean {
   return host !== null && isWarehouseHostname(host);
 }
 
+/** True when the given hostname is the Finance Hub for financing institutions. */
+export function isFinanceHostname(host: string): boolean {
+  return FINANCE_PREFIXES.some((p) => host.startsWith(p));
+}
+
+/** True on finance.beldium.com, finance.localhost and their staging hosts. */
+export function isFinanceHost(): boolean {
+  const host = hostname();
+  return host !== null && isFinanceHostname(host);
+}
+
 /**
- * True on a deployed Beldium host other than the Quality & Control and
- * warehouse operator ones. False on
+ * True on a deployed Beldium host other than the Quality & Control,
+ * warehouse operator and Finance Hub ones. False on
  * localhost and preview URLs, so local work and previews never bounce away.
  */
 export function isOtherBeldiumHost(): boolean {
   const host = hostname();
-  if (!host || isQcHost() || isWarehouseHost()) return false;
+  if (!host || isQcHost() || isWarehouseHost() || isFinanceHost()) return false;
   return host === "beldium.com" || host.endsWith(".beldium.com");
 }
 
@@ -118,6 +133,27 @@ export function warehouseUrl(path: string): string {
   return `https://${WAREHOUSE_HOST}${path}`;
 }
 
+/**
+ * Full URL of a path on the Finance Hub. Locally that is finance.localhost on
+ * the same port.
+ */
+export function financeUrl(path: string): string {
+  const configured = import.meta.env["VITE_FINANCE_SITE_URL"] as string | undefined;
+  if (configured) return `${configured.replace(/\/$/, "")}${path}`;
+  if (typeof window !== "undefined") {
+    const { protocol, hostname, port } = window.location;
+    if (hostname === "localhost" || hostname === "127.0.0.1" || hostname.endsWith(".localhost")) {
+      return `${protocol}//finance.localhost${port ? `:${port}` : ""}${path}`;
+    }
+  }
+  return `https://${FINANCE_HOST}${path}`;
+}
+
+/** Sends the browser to the Finance Hub, keeping the given path. */
+export function goToFinanceHost(path: string): void {
+  window.location.replace(financeUrl(path));
+}
+
 /** Sends the browser to the warehouse operators' site, keeping the given path. */
 export function goToWarehouseHost(path: string): void {
   window.location.replace(warehouseUrl(path));
@@ -131,4 +167,32 @@ export function goToComplianceHost(path: string): void {
 /** Sends the browser to the Quality & Control host, keeping the given path. */
 export function goToQcHost(path: string): void {
   window.location.replace(qcUrl(path));
+}
+
+/**
+ * The address to send someone to when an onboarding option points at another
+ * Beldium site, or null when it must not be followed.
+ *
+ * The address comes from the API, so it is checked before the browser goes
+ * there: https on beldium.com or one of its subdomains, or a path inside this
+ * app. Plain http and localhost are allowed in development only, where the
+ * portals run on local ports.
+ */
+export function safeBeldiumRedirect(target: string): string | null {
+  if (typeof window === "undefined") return null;
+  let url: URL;
+  try {
+    url = new URL(target, window.location.origin);
+  } catch {
+    return null;
+  }
+  if (url.origin === window.location.origin) return url.href;
+  const host = url.hostname;
+  const beldium = host === "beldium.com" || host.endsWith(".beldium.com");
+  if (url.protocol === "https:" && beldium) return url.href;
+  const local = host === "localhost" || host.endsWith(".localhost");
+  if (import.meta.env.DEV && local && (url.protocol === "http:" || url.protocol === "https:")) {
+    return url.href;
+  }
+  return null;
 }
