@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { z } from "zod";
 
 import { BeldiumLockup } from "@/components/beldium-logo";
+import { DataPlatformFields } from "@/components/data-platform-fields";
 import { StatusBadge } from "@/components/beldium/status-badge";
 import { StatusChip } from "@/components/status-chip";
 import { Button } from "@/components/ui/button";
@@ -19,6 +20,7 @@ import {
   type SubmitProgress,
 } from "@/lib/api/onboarding";
 import { useAuth } from "@/lib/auth";
+import { dataPlatformMissing } from "@/lib/data-platform";
 import {
   complianceQuestions,
   declarations,
@@ -40,6 +42,7 @@ import {
   type DriverRecord,
   type Organisation,
   type VehicleRecord,
+  orgDataPlatform,
 } from "@/lib/onboarding-store";
 import { cn } from "@/lib/utils";
 import { isEditable, useWorkspace } from "@/lib/workspace";
@@ -281,10 +284,13 @@ function ApplicationPage() {
         return complianceQuestions.some((q) => !s.compliance[q])
           ? "Answer every compliance question."
           : "";
-      case 7:
+      case 7: {
+        const owedData = dataPlatformMissing(orgDataPlatform(s));
+        if (owedData.length) return `Data & Platform: ${owedData.join(", ")}.`;
         return s.declarations.length !== declarations.length
           ? "Confirm every declaration to submit."
           : "";
+      }
       default:
         return "";
     }
@@ -294,6 +300,10 @@ function ApplicationPage() {
     if (!user) return;
     // Steps are checked one at a time as the applicant moves on, so a draft
     // carried over from before the new checklist can reach this step without it.
+    const owedData = dataPlatformMissing(orgDataPlatform(getState()));
+    if (owedData.length) {
+      return setError(`Answer the Data & Platform questions: ${owedData.join(", ")}.`);
+    }
     const owed = outstandingDocuments(getState().documents);
     if (owed.length) {
       return setError(
@@ -939,6 +949,16 @@ function StepDeclaration() {
           </div>
         ))}
       </div>
+      <DataPlatformFields
+        value={orgDataPlatform(s)}
+        askTracking={false}
+        onChange={(next) => setState({ dataPlatform: next })}
+      />
+      {orgDataPlatform(s).activeTracking ? null : (
+        <p className="text-xs text-muted-foreground">
+          Answer the vehicle tracking question on the Compliance step first.
+        </p>
+      )}
       <div className="space-y-2">
         {declarations.map((d) => (
           <label

@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 import type { LogisticsDomainKey } from "./api/logistics";
+import { dataPlatformOf, type DataPlatformAnswers } from "./data-platform";
 
 /**
  * The operator application draft, kept in the browser until it is submitted
@@ -200,8 +201,11 @@ export function outstandingDocuments(docs: { documentType: string }[]) {
   );
 }
 
+/** The vehicle tracking question asked on the compliance step. */
+export const TRACKING_QUESTION = "Do vehicles have active tracking?";
+
 export const complianceQuestions = [
-  "Do vehicles have active tracking?",
+  TRACKING_QUESTION,
   "Do you maintain vehicle inspection records?",
   "Do you verify drivers before assignment?",
   "Do you maintain driver licence expiry records?",
@@ -213,6 +217,19 @@ export const complianceQuestions = [
   "Do you maintain quantity / cargo handover records?",
   "Do you have emergency response procedures?",
 ];
+
+/**
+ * Data & Platform answers for the organisation path. Tracking is asked once,
+ * on the compliance step: "Partially" still means some vehicles are tracked,
+ * so it counts as yes and drivers must be told.
+ */
+export function orgDataPlatform(d: DraftState): DataPlatformAnswers {
+  const tracking = d.compliance[TRACKING_QUESTION];
+  return {
+    ...dataPlatformOf(d.dataPlatform),
+    activeTracking: !tracking ? "" : tracking === "No" ? "no" : "yes",
+  };
+}
 
 export const declarations = [
   "Information provided is accurate",
@@ -324,6 +341,8 @@ export type DraftState = {
   documents: DocumentRecord[];
   compliance: Record<string, string>;
   declarations: string[];
+  /** Absent on drafts saved before the Data & Platform questions; read it through orgDataPlatform(). */
+  dataPlatform?: DataPlatformAnswers | undefined;
   wizard?: { current: number; completed: number[] } | undefined;
   server: ServerIds;
 };
