@@ -107,7 +107,7 @@ function DocumentsPage() {
       </Panel>
 
       <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="rounded-3xl sm:max-w-lg">
+        <DialogContent className="rounded-xl sm:max-w-lg">
           <DialogHeader>
             <DialogTitle className="font-heading text-primary">Upload document</DialogTitle>
             <DialogDescription>

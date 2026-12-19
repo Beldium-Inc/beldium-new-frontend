@@ -252,7 +252,7 @@ export function AppShell({
                     </span>
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-72 rounded-2xl">
+                <DropdownMenuContent align="end" className="w-72 rounded-xl">
                   <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
                     {profile.org}
                   </DropdownMenuLabel>
