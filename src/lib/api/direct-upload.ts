@@ -43,12 +43,20 @@ const TYPES_BY_EXTENSION: Record<string, string> = {
   png: "image/png",
 };
 
-/** Some phones report no type for a picked file; fall back to its extension. */
+const ACCEPTED_TYPES = new Set(Object.values(TYPES_BY_EXTENSION));
+
+/**
+ * The type to declare for a picked file. Some phones report no type, so the
+ * extension comes first. A type outside the accepted list is never passed on,
+ * even if the browser reported it: storage serves the file with the declared
+ * type, and a declared text/html or image/svg+xml would make it a web page.
+ * The API refuses application/octet-stream with a clear message.
+ */
 export function contentTypeOf(file: File): string {
   const extension = file.name.includes(".") ? (file.name.split(".").pop() ?? "").toLowerCase() : "";
   const byName = TYPES_BY_EXTENSION[extension];
   if (byName) return byName;
-  return file.type || "application/octet-stream";
+  return ACCEPTED_TYPES.has(file.type) ? file.type : "application/octet-stream";
 }
 
 function uploadFailure(message: string, code: string, status = 0): ApiError {

@@ -11,6 +11,7 @@ import {
   useRespondToRequest,
 } from "./api/logistics-queries";
 import { useMyJoinRequests } from "./api/queries";
+import { eventDomain, eventLabel } from "./record-format";
 
 // The operator's company and onboarding application, normalised for the shell
 // and review screens. Like Miner Hub, the workspace shows a reduced "under
@@ -114,7 +115,7 @@ const DOMAIN_LABELS: Record<LogisticsDomainKey, string> = {
   hs: "Health & safety",
   operational: "Operational",
   mineral: "Mineral transport",
-  data: "Data & tracking",
+  data: "Data & Platform",
 };
 
 const DOMAIN_STATUS_LABELS: Record<DomainReviewStatus, string> = {
@@ -173,7 +174,9 @@ export function useWorkspace(): WorkspaceState {
         timeline: (activity.data?.events ?? []).map((e) => ({
           at: when(e.created_at),
           by: e.actor_id ? "Beldium" : "System",
-          event: pretty(e.event_type),
+          event: [eventLabel(e.event_type, e.label), eventDomain(e.domain)]
+            .filter(Boolean)
+            .join(": "),
         })),
         rationale: app?.rationale ?? "",
         permittedScopes: company.permitted_scopes,

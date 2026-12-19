@@ -32,7 +32,7 @@ import {
   type OrganisationQuery,
 } from "./organisations";
 import { listMineSites } from "./mining";
-import { readTokens, subscribeTokens, bindCrossTabSync } from "./tokens";
+import { hasSession, subscribeTokens, bindCrossTabSync } from "./tokens";
 import type { MembershipRole, UUID } from "./types";
 
 /**
@@ -53,8 +53,9 @@ export const queryKeys = {
 };
 
 /**
- * Whether a token pair is present, tracked across tabs. Returns false during
- * SSR and the hydration pass, then settles once localStorage is readable.
+ * Whether this browser holds a session, tracked across tabs. True as soon as
+ * the signed in flag is read, even before a reloaded tab has swapped the
+ * refresh cookie for an access token. False during SSR and hydration.
  */
 export function useHasTokens(): boolean {
   return useSyncExternalStore(
@@ -62,7 +63,7 @@ export function useHasTokens(): boolean {
       bindCrossTabSync();
       return subscribeTokens(onChange);
     },
-    () => readTokens() !== null,
+    () => hasSession(),
     () => false,
   );
 }

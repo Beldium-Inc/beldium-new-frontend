@@ -15,6 +15,7 @@ export type VerticalSlug =
   | "processing"
   | "quality"
   | "warehousing"
+  | "finance"
   | "governance";
 
 export type VerticalRole = {
@@ -217,6 +218,38 @@ export const VERTICALS: Vertical[] = [
         label: "Administrator",
         blurb: "Platform administration and configuration.",
         home: "/admin",
+      },
+    ],
+  },
+  {
+    slug: "finance",
+    name: "Finance Compliance",
+    tagline: "Financing institution verification, conditions and mineral transaction finance.",
+    roles: [
+      {
+        // Not called "Compliance Partner": that label opens the shared
+        // compliance application on sign-in (needsComplianceSetup), and the
+        // finance sector has its own application until the API exists.
+        id: "partner",
+        label: "Finance Compliance Partner",
+        blurb:
+          "Reviews financing institution applications, works approval conditions and records verification decisions.",
+        home: "/partner",
+      },
+      {
+        id: "operator",
+        label: "Financing Institution",
+        blurb:
+          "Banks, DFIs, credit funds and commodity financiers: onboarding, opportunities, offers, collateral and conditions.",
+        home: "/operator",
+        // Financing institutions sign in on their own site (finance.beldium.com).
+        hiddenOnSignIn: true,
+      },
+      {
+        id: "regulator",
+        label: "Regulatory Oversight",
+        blurb: "Read-only oversight of the institution register, conditions and audit history.",
+        home: "/regulator",
       },
     ],
   },

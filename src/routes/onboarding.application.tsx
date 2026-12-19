@@ -1,4 +1,5 @@
-import { createFileRoute, Navigate } from "@tanstack/react-router";
+import { createFileRoute, Navigate, useNavigate } from "@tanstack/react-router";
+import * as React from "react";
 import { Loader2 } from "lucide-react";
 import { AuthShell } from "@/components/onboarding/ui";
 import { useApplicationContext } from "@/lib/onboarding/application";
@@ -11,6 +12,7 @@ import { ProfessionalApplicationFlow } from "@/components/onboarding/Professiona
 import { QualityOrgApplicationFlow } from "@/components/onboarding/QualityOrgApplicationFlow";
 import { QualityProfessionalApplicationFlow } from "@/components/onboarding/QualityProfessionalApplicationFlow";
 import { useOnboarding } from "@/lib/onboarding/store";
+import { useSession } from "@/lib/session";
 import { siteTitle } from "@/lib/site-title";
 
 export const Route = createFileRoute("/onboarding/application")({
@@ -50,6 +52,7 @@ function ApplicationPage() {
         startAtDocuments={step === "documents"}
       />
     );
+  if (sector === "finance") return <FinanceApplicationHandoff role={role} />;
   if (role === "independent") return <ProfessionalApplicationFlow />;
   // Regulators ask for read-only access (BE-O5); an officer joins their agency by code.
   if (role === "regulator-org") return <RegulatorAccessRequest />;
@@ -96,4 +99,30 @@ function LogisticsCompanyGate({
     );
   }
   return <LogisticsCompanyApplicationFlow />;
+}
+
+/**
+ * The finance sector has no application API yet (see the finance back end
+ * needs list for Leke), so a verified account is opened on its finance seat
+ * and fills in its application inside the finance workspace, where the draft
+ * is held in the browser until that API exists.
+ */
+function FinanceApplicationHandoff({ role }: { role: string | null }) {
+  const { signIn } = useSession();
+  const navigate = useNavigate();
+  const seat = role === "participant" ? "operator" : "partner";
+  React.useEffect(() => {
+    signIn("finance", seat);
+    navigate({
+      to: seat === "operator" ? "/finance/operator/onboarding" : "/finance/partner/onboarding",
+      replace: true,
+    });
+  }, [seat, signIn, navigate]);
+  return (
+    <AuthShell eyebrow="Finance Application" title="Opening your application" width="lg">
+      <p className="flex items-center gap-2 text-sm text-muted-foreground">
+        <Loader2 className="size-4 animate-spin" /> Taking you to your finance workspace.
+      </p>
+    </AuthShell>
+  );
 }

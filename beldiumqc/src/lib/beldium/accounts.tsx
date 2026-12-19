@@ -394,7 +394,14 @@ export function AccountsProvider({ children }: { children: React.ReactNode }) {
   React.useEffect(() => {
     try {
       const raw = localStorage.getItem(KEY);
-      if (raw) setAccounts(JSON.parse(raw));
+      if (raw) {
+        // Passwords are never read back from storage. The seeded demo accounts
+        // get theirs from the code; an account made in this browser has to set
+        // one again with "Forgot password" after a reload.
+        const demoPasswords = new Map(seedAccounts().map((a) => [a.id, a.password]));
+        const saved = JSON.parse(raw) as Account[];
+        setAccounts(saved.map((a) => ({ ...a, password: demoPasswords.get(a.id) ?? "" })));
+      }
       const s = localStorage.getItem(SESSION) ?? sessionStorage.getItem(SESSION);
       if (s) setSessionId(s);
     } catch {
@@ -404,7 +411,12 @@ export function AccountsProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   React.useEffect(() => {
-    if (ready) localStorage.setItem(KEY, JSON.stringify(accounts));
+    // This prototype has no server, so accounts live in the browser. A password
+    // typed here may be a real one people reuse, so it stays in memory only.
+    if (ready) {
+      const withoutPasswords = accounts.map(({ password: _password, ...rest }) => rest);
+      localStorage.setItem(KEY, JSON.stringify(withoutPasswords));
+    }
   }, [accounts, ready]);
 
   // Keep session in sync with workspace logout.
@@ -439,6 +451,11 @@ export function AccountsProvider({ children }: { children: React.ReactNode }) {
     signIn: (email, password, remember) => {
       const a = accounts.find((x) => x.email.toLowerCase() === email.trim().toLowerCase());
       if (!a) return { ok: false, error: "No Beldium account uses this email address." };
+      if (!a.password)
+        return {
+          ok: false,
+          error: "This demo does not keep passwords after a reload. Use Forgot password to set a new one.",
+        };
       if (a.password !== password) return { ok: false, error: "Incorrect password. Try again or reset it." };
       setSession(a.id, remember);
       return { ok: true, account: a };

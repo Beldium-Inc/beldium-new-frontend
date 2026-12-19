@@ -3,6 +3,8 @@ import * as React from "react";
 import { AuthShell, OptionCard, ProgressHeader } from "@/components/onboarding/ui";
 import { Button } from "@/components/ui/button";
 import {
+  financeUrl,
+  isFinanceHost,
   isProcessingHost,
   isQcHost,
   isWarehouseHost,
@@ -21,15 +23,18 @@ function SectorPage() {
   const selected = sector ?? "mining";
 
   // qualitycontrol.beldium.com only onboards Quality & Control accounts, and
-  // warehouse.beldium.com only warehouse operators, and processing.beldium.com
-  // only processing companies: skip the chooser on all three.
+  // warehouse.beldium.com only warehouse operators, processing.beldium.com only
+  // processing companies, and finance.beldium.com only financing institutions:
+  // skip the chooser on all four.
   const siteSector = isQcHost()
     ? "quality"
     : isWarehouseHost()
       ? "warehousing"
       : isProcessingHost()
         ? "processing"
-        : null;
+        : isFinanceHost()
+          ? "finance"
+          : null;
   React.useEffect(() => {
     if (siteSector) {
       setSector(siteSector);
@@ -113,6 +118,12 @@ function SectorPage() {
           className="font-semibold text-brand underline"
         >
           Register on the processing site
+        </a>
+      </p>
+      <p className="mt-2 text-sm text-muted-foreground">
+        Registering a bank or financing institution?{" "}
+        <a href={financeUrl("/onboarding/sector")} className="font-semibold text-brand underline">
+          Apply on the Finance Hub
         </a>
       </p>
     </AuthShell>
