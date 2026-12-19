@@ -17,7 +17,7 @@ export const COMPLIANCE_HOST = "compliance.beldium.com";
 export const WAREHOUSE_HOST = "warehousing.beldium.com";
 
 const QC_PREFIXES = ["qualitycontrol.", "qac."];
-const WAREHOUSE_PREFIXES = ["warehousing.", "warehouse."];
+const WAREHOUSE_PREFIXES = ["warehouse.", "warehousing."];
 
 function hostname(): string | null {
   return typeof window === "undefined" ? null : window.location.hostname;
