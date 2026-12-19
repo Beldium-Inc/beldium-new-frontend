@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import * as React from "react";
 import {
+  ArrowRight,
   BadgeCheck,
   Boxes,
   ClipboardCheck,
@@ -9,6 +10,7 @@ import {
   ShieldCheck,
   Siren,
   Truck,
+  Warehouse,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -53,15 +55,16 @@ const DAILY_WORK = [
 const STEPS = [
   "Create your account and verify your email.",
   "Register your company and its warehouses.",
-  "Upload your operating licence, insurance and facility documents.",
-  "A Beldium compliance partner reviews and inspects the facility.",
-  "Once accredited, run receiving, inventory and releases here.",
+  "Complete the compliance application: services, facilities, infrastructure, declarations and evidence readiness.",
+  "A Beldium compliance reviewer verifies the organization and each facility independently, and may request more information.",
+  "Once verified, run receiving, inventory and releases here.",
 ];
 
 /**
- * The front door of warehouse.beldium.com: for operators of mineral
+ * The front door of warehousing.beldium.com: for operators of mineral
  * warehouses, depots and bonded stores. The compliance partners and
- * regulators who review them use the compliance site.
+ * regulators who review them use the compliance site, so their access card
+ * links there.
  */
 export function WarehouseLanding() {
   const { session, hydrated } = useSession();
@@ -99,32 +102,73 @@ export function WarehouseLanding() {
       <main className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
         <section className="rounded-[24px] border border-border bg-surface p-7 shadow-panel sm:p-12">
           <p className="text-xs font-semibold tracking-[0.18em] text-brand uppercase">
-            For mineral warehouses, depots and bonded stores
+            Verified warehousing. Trusted mineral custody.
           </p>
           <h1 className="mt-4 max-w-3xl font-display text-4xl leading-tight font-semibold tracking-tight sm:text-5xl">
-            Run your warehouse with a custody record buyers and regulators trust
+            Welcome to Beldium Warehousing
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground">
-            Record every lot you receive, where it sits and when it leaves. Keep your facility
-            accredited with Beldium&apos;s independent compliance partners, all in one workspace.
+            A connected environment for warehouse operators and authorized compliance professionals
+            supporting accountable mineral storage across the supply chain.
           </p>
 
-          <div className="mt-8 flex flex-wrap items-center gap-4">
-            <Button asChild size="lg">
-              <Link to="/onboarding/sector">Register your warehouse</Link>
-            </Button>
-            <Button asChild size="lg" variant="outline">
-              <Link to="/signin">Sign in</Link>
-            </Button>
+          <div className="mt-8 grid gap-4 lg:grid-cols-2">
+            <div className="rounded-[18px] border border-border bg-card p-6">
+              <Warehouse className="size-6 text-brand" />
+              <h2 className="mt-3 font-display text-lg font-semibold">Warehouse Operator Access</h2>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                Register your warehousing organization, submit facility and operational information,
+                complete compliance onboarding and manage your authorized warehouse activities.
+              </p>
+              <div className="mt-5 flex flex-wrap gap-3">
+                <Button asChild>
+                  <Link to="/onboarding/sector">
+                    Create operator account
+                    <ArrowRight />
+                  </Link>
+                </Button>
+                <Button asChild variant="outline">
+                  <Link to="/signin">Operator sign in</Link>
+                </Button>
+              </div>
+              <p className="mt-4 text-xs text-muted-foreground">
+                Joining your company&apos;s team? Choose{" "}
+                <span className="font-medium text-foreground">Create operator account</span>, then{" "}
+                <span className="font-medium text-foreground">
+                  Join your company&apos;s warehouse team
+                </span>{" "}
+                and enter the code your administrator gave you.
+              </p>
+            </div>
+            <div className="rounded-[18px] border border-border bg-card p-6">
+              <ShieldCheck className="size-6 text-brand" />
+              <h2 className="mt-3 font-display text-lg font-semibold">
+                Compliance Verification Access
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                Authorized access for compliance professionals responsible for reviewing warehouse
+                operators, facilities, registrations, documentary evidence and verification status.
+                Reviewers work on the compliance site.
+              </p>
+              <div className="mt-5 flex flex-wrap gap-3">
+                <Button asChild variant="outline">
+                  <a href={complianceUrl("/signin")}>
+                    Compliance sign in
+                    <ArrowRight />
+                  </a>
+                </Button>
+                <Button asChild variant="ghost">
+                  <a href={complianceUrl("/warehousing/partner/activate")}>
+                    Activate invited account
+                  </a>
+                </Button>
+              </div>
+              <p className="mt-4 text-xs text-muted-foreground">
+                Compliance access is restricted to authorized personnel. Regulatory oversight
+                accounts also sign in on the compliance site.
+              </p>
+            </div>
           </div>
-          <p className="mt-4 text-sm text-muted-foreground">
-            Joining your company&apos;s team? Choose{" "}
-            <span className="font-medium text-foreground">Register</span>, then{" "}
-            <span className="font-medium text-foreground">
-              Join your company&apos;s warehouse team
-            </span>{" "}
-            and enter the code your administrator gave you.
-          </p>
         </section>
 
         <section className="mt-10">
