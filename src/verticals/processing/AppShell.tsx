@@ -14,20 +14,41 @@ import {
   LayoutDashboard,
   Leaf,
   LogOut,
-  Menu,
   ScrollText,
   Search,
   Siren,
   Factory,
   Users,
-  X,
   KeyRound,
+  Building2,
+  ClipboardList,
+  Cog,
+  FileSearch,
+  ListChecks,
+  MessageSquareWarning,
+  PackageOpen,
+  ScanSearch,
+  Truck,
+  Workflow,
 } from "lucide-react";
 import { useAppState } from "@/verticals/processing/store";
 import { Pill } from "@/verticals/processing/bpc";
 import { cn } from "@/lib/utils";
 import { BeldiumLogo } from "@/components/beldium-logo";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { GetHelpLink } from "@/components/get-help-link";
+
+const PROCESSOR_HOME = "/processing/processor";
+/** Landing pages match only exactly, so they do not light up for every page below them. */
+const HOME_PATHS = ["/processing/dashboard", PROCESSOR_HOME];
 
 type NavItem = { to: string; label: string; icon: React.ElementType; badge?: string | undefined };
 
@@ -57,9 +78,9 @@ function buildOperatorNav(counts: NavBadgeCounts): { group: string; items: NavIt
           badge: counts.openNonConformities ? String(counts.openNonConformities) : undefined,
         },
         { to: "/processing/inspections", label: "Inspections", icon: ClipboardCheck },
-        { to: "/processing/onboarding", label: "New Application", icon: ScrollText },
       ],
     },
+    ...operatorVerificationNav(),
     {
       group: "Context",
       items: [
@@ -72,23 +93,61 @@ function buildOperatorNav(counts: NavBadgeCounts): { group: string; items: NavIt
   ];
 }
 
-const APPLICANT_NAV: { group: string; items: NavItem[] }[] = [
+/**
+ * The prototype's operator verification screens, held as practice data until
+ * the processing API stores operator applications (see processing-backend-needs).
+ */
+function operatorVerificationNav(): { group: string; items: NavItem[] }[] {
+  return [
+    {
+      group: "Operator verification · practice",
+      items: [
+        { to: "/processing/verification", label: "Verification", icon: ScanSearch },
+        {
+          to: "/processing/information-requests",
+          label: "Information requests",
+          icon: MessageSquareWarning,
+        },
+        { to: "/processing/operators", label: "Operators", icon: Building2 },
+        { to: "/processing/facilities", label: "Facilities", icon: Factory },
+        { to: "/processing/documents", label: "Documents", icon: FileSearch },
+      ],
+    },
+  ];
+}
+
+/** The processing company's own workspace, on processing.beldium.com. */
+const PROCESSOR_NAV: { group: string; items: NavItem[] }[] = [
   {
-    group: "My application",
+    group: "Compliance application",
     items: [
-      { to: "/processing/dashboard", label: "Dashboard", icon: LayoutDashboard },
-      { to: "/processing/application", label: "Application", icon: ScrollText },
-      { to: "/processing/nonconformities", label: "Findings", icon: AlertTriangle },
-      { to: "/processing/inspections", label: "Inspections", icon: ClipboardCheck },
+      { to: PROCESSOR_HOME, label: "Dashboard", icon: LayoutDashboard },
+      { to: "/processing/processor/application", label: "Application", icon: ScrollText },
+      { to: "/processing/processor/findings", label: "Findings", icon: AlertTriangle },
+      { to: "/processing/processor/inspections", label: "Inspections", icon: ClipboardCheck },
+    ],
+  },
+  {
+    group: "Operator workspace · practice",
+    items: [
+      { to: "/processing/processor/registration", label: "Operator application", icon: ListChecks },
+      { to: "/processing/processor/facilities", label: "Facilities", icon: Factory },
+      { to: "/processing/processor/equipment", label: "Equipment", icon: Cog },
+      { to: "/processing/processor/capacity", label: "Capacity", icon: Gauge },
+      { to: "/processing/processor/assignments", label: "Assignments", icon: ClipboardList },
+      { to: "/processing/processor/intake", label: "Mineral intake", icon: PackageOpen },
+      { to: "/processing/processor/production", label: "Production batches", icon: Workflow },
+      { to: "/processing/processor/output", label: "Output & dispatch", icon: Truck },
+      { to: "/processing/processor/personnel", label: "Personnel", icon: Users },
     ],
   },
   {
     group: "My operation",
     items: [
-      { to: "/processing/traceability", label: "Operational Traceability", icon: Boxes },
-      { to: "/processing/incidents", label: "Incidents", icon: Siren },
-      { to: "/processing/team", label: "Team", icon: Users },
-      { to: "/processing/security", label: "Security", icon: KeyRound },
+      { to: "/processing/processor/traceability", label: "Operational Traceability", icon: Boxes },
+      { to: "/processing/processor/incidents", label: "Incidents", icon: Siren },
+      { to: "/processing/processor/team", label: "Team", icon: Users },
+      { to: "/processing/processor/security", label: "Security", icon: KeyRound },
     ],
   },
 ];
@@ -104,6 +163,7 @@ function buildRegulatorNav(counts: NavBadgeCounts): { group: string; items: NavI
         { to: "/processing/inspections", label: "Inspection Queue", icon: ClipboardCheck },
       ],
     },
+    ...operatorVerificationNav(),
     {
       group: "Signals",
       items: [
@@ -174,9 +234,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { user, signOut, notifications, applications, nonConformities, envAlerts } = useAppState();
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const [mobileOpen, setMobileOpen] = React.useState(false);
   const [notifOpen, setNotifOpen] = React.useState(false);
-  const [profileOpen, setProfileOpen] = React.useState(false);
   const [collapsed, setCollapsed] = React.useState(() => {
     if (typeof window === "undefined") return false;
     try {
@@ -187,14 +245,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   });
 
   const closeNotif = React.useCallback(() => setNotifOpen(false), []);
-  const closeProfile = React.useCallback(() => setProfileOpen(false), []);
   const notifRef = useDismissOnOutside<HTMLDivElement>(notifOpen, closeNotif);
-  const profileRef = useDismissOnOutside<HTMLDivElement>(profileOpen, closeProfile);
 
   React.useEffect(() => {
-    setMobileOpen(false);
     setNotifOpen(false);
-    setProfileOpen(false);
   }, [pathname]);
 
   React.useEffect(() => {
@@ -218,122 +272,108 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     user.role === "operator"
       ? buildOperatorNav(badgeCounts)
       : user.role === "processor"
-        ? APPLICANT_NAV
+        ? PROCESSOR_NAV
         : buildRegulatorNav(badgeCounts);
+  const isActive = (to: string) =>
+    pathname === to || (!HOME_PATHS.includes(to) && pathname.startsWith(to));
 
-  const sidebar = (
-    <div
-      className={cn(
-        "flex h-full w-72 max-w-[85vw] flex-col bg-sidebar text-sidebar-foreground transition-[width] duration-200 lg:max-w-none",
-        collapsed && "lg:w-20",
-      )}
-    >
-      <div
-        className={cn(
-          "flex items-center gap-3 px-5 py-5",
-          collapsed && "lg:justify-center lg:px-3",
-        )}
-      >
-        <BeldiumLogo className="size-10 shrink-0" />
-        <div className={cn("leading-tight", collapsed && "lg:hidden")}>
-          <p className="text-sm font-semibold">Beldium</p>
-          <p className="block text-[11px] font-normal tracking-wide text-primary-foreground/60 uppercase">
-            Processing Compliance
-          </p>
-        </div>
-        <button
-          className={cn(
-            "ml-auto rounded-lg p-1.5 text-sidebar-foreground/70 lg:hidden",
-            collapsed && "lg:hidden",
-          )}
-          onClick={() => setMobileOpen(false)}
-          aria-label="Close navigation"
-        >
-          <X className="size-4" />
-        </button>
-      </div>
-
-      <div
-        className={cn(
-          "mx-4 mb-4 rounded-xl border border-sidebar-border bg-sidebar-accent/60 px-3 py-2.5",
-          collapsed && "lg:hidden",
-        )}
-      >
-        <p className="text-[10px] font-semibold tracking-[0.14em] text-sidebar-foreground/60 uppercase">
-          Active role
-        </p>
-        <p className="mt-1 text-xs font-medium">{user.title}</p>
-        <p className="text-[11px] text-sidebar-foreground/70">{user.org}</p>
-      </div>
-
-      <nav className="flex-1 overflow-y-auto px-3 pb-6">
-        {nav.map((group) => (
-          <div key={group.group} className="mb-5">
-            <p
-              className={cn(
-                "px-3 pb-2 text-[10px] font-semibold tracking-[0.16em] text-sidebar-foreground/50 uppercase",
-                collapsed && "lg:hidden",
-              )}
-            >
-              {group.group}
-            </p>
-            <div className="space-y-1">
-              {group.items.map((item) => {
-                const Icon = item.icon;
-                const active =
-                  pathname === item.to ||
-                  (item.to !== "/processing/dashboard" && pathname.startsWith(item.to));
-                return (
-                  <Link
-                    key={item.to}
-                    to={item.to}
-                    title={collapsed ? item.label : undefined}
-                    className={cn(
-                      "relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors",
-                      collapsed && "lg:justify-center",
-                      active
-                        ? "bg-sidebar-primary font-medium text-sidebar-primary-foreground"
-                        : "text-sidebar-foreground/80 hover:bg-sidebar-accent",
-                    )}
-                  >
-                    <Icon className="size-4 shrink-0" />
-                    <span className={cn("truncate", collapsed && "lg:hidden")}>{item.label}</span>
-                    {item.badge ? (
-                      <span
-                        className={cn(
-                          "ml-auto rounded-full px-2 py-0.5 text-[10px] font-semibold",
-                          active
-                            ? "bg-sidebar text-sidebar-foreground"
-                            : "bg-sidebar-accent text-sidebar-foreground",
-                          collapsed && "lg:absolute lg:top-1 lg:right-1 lg:ml-0",
-                        )}
-                      >
-                        {item.badge}
-                      </span>
-                    ) : null}
-                  </Link>
-                );
-              })}
-            </div>
-          </div>
-        ))}
-      </nav>
-
-      <div
-        className={cn(
-          "border-t border-sidebar-border px-4 py-4 text-[11px] text-sidebar-foreground/60",
-          collapsed && "lg:hidden",
-        )}
-      >
-        Live register · Beldium Processing Compliance API
-      </div>
-    </div>
-  );
-
+  // The same frame as the export and warehousing sectors: sidebar, brand
+  // block, nav and header from the shared standard, a nav strip on phones.
   return (
     <div className="flex min-h-screen bg-background">
-      <aside className="sticky top-0 hidden h-screen shrink-0 lg:relative lg:block">
-        {sidebar}
+      <aside
+        className={cn(
+          "sticky top-0 relative hidden h-screen shrink-0 flex-col bg-sidebar px-4 py-6 text-sidebar-foreground transition-[width] duration-200 lg:flex",
+          collapsed ? "lg:w-20" : "w-72",
+        )}
+      >
+        <div className={cn("flex items-center gap-3 px-2", collapsed && "lg:justify-center")}>
+          <BeldiumLogo className="size-10 shrink-0" />
+          <div className={cn("leading-tight", collapsed && "lg:hidden")}>
+            <p className="font-heading text-sm font-semibold text-sidebar-accent-foreground">
+              Beldium
+            </p>
+            <p className="text-xs text-sidebar-foreground/70">
+              {user.role === "processor" ? "Processing Operator" : "Processing Compliance"}
+            </p>
+          </div>
+        </div>
+
+        <div
+          className={cn(
+            "mt-6 rounded-xl border border-sidebar-border bg-sidebar-accent/60 px-3 py-2.5",
+            collapsed && "lg:hidden",
+          )}
+        >
+          <p className="text-[10px] font-semibold tracking-[0.16em] text-sidebar-foreground/50 uppercase">
+            Active role
+          </p>
+          <p className="mt-1 text-xs font-medium text-sidebar-accent-foreground">{user.title}</p>
+          <p className="text-[11px] text-sidebar-foreground/70">{user.org}</p>
+        </div>
+
+        <nav className="mt-6 flex-1 space-y-5 overflow-y-auto">
+          {nav.map((group) => (
+            <div key={group.group}>
+              <p
+                className={cn(
+                  "px-3 pb-2 text-[10px] font-semibold tracking-[0.16em] text-sidebar-foreground/50 uppercase",
+                  collapsed && "lg:hidden",
+                )}
+              >
+                {group.group}
+              </p>
+              <div className="flex flex-col gap-1">
+                {group.items.map((item) => {
+                  const Icon = item.icon;
+                  const active = isActive(item.to);
+                  return (
+                    <Link
+                      key={item.to}
+                      to={item.to}
+                      title={collapsed ? item.label : undefined}
+                      className={cn(
+                        "relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors",
+                        collapsed && "lg:justify-center",
+                        active
+                          ? "bg-sidebar-primary text-sidebar-primary-foreground"
+                          : "text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground",
+                      )}
+                    >
+                      <Icon className="size-4 shrink-0" />
+                      <span className={cn("truncate", collapsed && "lg:hidden")}>{item.label}</span>
+                      {item.badge ? (
+                        <span
+                          className={cn(
+                            "ml-auto rounded-full px-2 py-0.5 text-[10px] font-semibold",
+                            active
+                              ? "bg-sidebar text-sidebar-foreground"
+                              : "bg-sidebar-accent text-sidebar-foreground",
+                            collapsed && "lg:absolute lg:top-1 lg:right-1 lg:ml-0",
+                          )}
+                        >
+                          {item.badge}
+                        </span>
+                      ) : null}
+                    </Link>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </nav>
+
+        <p
+          className={cn(
+            "mt-4 border-t border-sidebar-border pt-4 text-[11px] leading-relaxed text-sidebar-foreground/60",
+            collapsed && "lg:hidden",
+          )}
+        >
+          {user.role === "processor"
+            ? "Live application · practice workspace records in this browser"
+            : "Live register · Beldium Processing Compliance API"}
+        </p>
+
         <button
           onClick={() => setCollapsed((c) => !c)}
           aria-label={collapsed ? "Expand navigation" : "Collapse navigation"}
@@ -347,187 +387,185 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </button>
       </aside>
 
-      {mobileOpen ? (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <div className="absolute inset-0 bg-primary/40" onClick={() => setMobileOpen(false)} />
-          <div className="absolute inset-y-0 left-0 shadow-xl">{sidebar}</div>
-        </div>
-      ) : null}
-
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-border bg-card/90 px-4 py-3 backdrop-blur lg:px-8">
-          <button
-            className="rounded-lg border border-border p-2 lg:hidden"
-            onClick={() => setMobileOpen(true)}
-            aria-label="Open navigation"
-          >
-            <Menu className="size-4" />
-          </button>
-
-          <div className="relative hidden min-w-0 flex-1 md:block">
-            <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-            <input
-              className="w-full max-w-md rounded-xl border border-border bg-muted/60 py-2 pr-3 pl-9 text-sm outline-none placeholder:text-muted-foreground focus:border-ring"
-              placeholder="Search applications, processors, Beldium Batch IDs…"
-            />
-          </div>
-
-          <div className="ml-auto flex items-center gap-2">
-            <GetHelpLink compact />
-            <Pill
-              tone={
-                user.role === "operator"
-                  ? "primary"
-                  : user.role === "processor"
-                    ? "warning"
-                    : "info"
-              }
-            >
-              {user.role === "operator"
-                ? "Compliance Operator"
-                : user.role === "processor"
-                  ? "Applicant"
-                  : "Oversight · read-only"}
-            </Pill>
-
-            <div className="relative" ref={notifRef}>
-              <button
-                onClick={() => {
-                  setNotifOpen((v) => !v);
-                  setProfileOpen(false);
-                }}
-                className="relative rounded-xl border border-border p-2 hover:bg-accent"
-                aria-label="Notifications"
-                aria-expanded={notifOpen}
-                aria-haspopup="menu"
-              >
-                <Bell className="size-4" />
-                <span className="absolute top-1.5 right-1.5 size-2 rounded-full bg-destructive" />
-              </button>
-              {notifOpen ? (
-                <div className="absolute right-0 z-40 mt-2 w-80 rounded-2xl border border-border bg-popover p-2 shadow-[0_18px_50px_-20px_rgba(16,30,61,0.5)]">
-                  <p className="px-3 py-2 text-xs font-semibold text-muted-foreground uppercase">
-                    Notifications
-                  </p>
-                  {notifications.length === 0 ? (
-                    <p className="px-3 py-6 text-center text-[11px] text-muted-foreground">
-                      Nothing needs your attention.
-                    </p>
-                  ) : null}
-                  {notifications.map((n) => {
-                    const body = (
-                      <>
-                        <div className="flex items-start gap-2">
-                          <span
-                            className={cn(
-                              "mt-1 size-2 shrink-0 rounded-full",
-                              n.kind === "error"
-                                ? "bg-destructive"
-                                : n.kind === "warn"
-                                  ? "bg-warning"
-                                  : "bg-primary",
-                            )}
-                          />
-                          <p className="text-xs font-medium">{n.title}</p>
-                          <span className="ml-auto shrink-0 text-[10px] text-muted-foreground">
-                            {n.at}
-                          </span>
-                        </div>
-                        <p className="mt-1 pl-4 text-[11px] text-muted-foreground">{n.body}</p>
-                        {n.target ? (
-                          <p className="mt-1 pl-4 text-[11px] font-medium text-primary">
-                            View record →
-                          </p>
-                        ) : null}
-                      </>
-                    );
-                    // Only a row that leads somewhere is a link; the rest keep
-                    // the same shape without pretending to be clickable.
-                    return n.target ? (
-                      <Link
-                        key={n.id}
-                        to={n.target.to}
-                        search={n.target.search ?? {}}
-                        onClick={() => setNotifOpen(false)}
-                        className="block rounded-xl px-3 py-2 text-left hover:bg-accent"
-                      >
-                        {body}
-                      </Link>
-                    ) : (
-                      <div key={n.id} className="rounded-xl px-3 py-2">
-                        {body}
-                      </div>
-                    );
-                  })}
-                  <div className="mt-1 flex gap-1 border-t border-border pt-1">
-                    <Link
-                      to="/processing/nonconformities"
-                      onClick={() => setNotifOpen(false)}
-                      className="flex-1 rounded-lg px-3 py-2 text-center text-[11px] font-medium hover:bg-accent"
-                    >
-                      All findings
-                    </Link>
-                    <Link
-                      to="/processing/environmental"
-                      onClick={() => setNotifOpen(false)}
-                      className="flex-1 rounded-lg px-3 py-2 text-center text-[11px] font-medium hover:bg-accent"
-                    >
-                      All alerts
-                    </Link>
-                    <Link
-                      to="/processing/inspections"
-                      onClick={() => setNotifOpen(false)}
-                      className="flex-1 rounded-lg px-3 py-2 text-center text-[11px] font-medium hover:bg-accent"
-                    >
-                      Inspections
-                    </Link>
-                  </div>
-                </div>
-              ) : null}
+        <header className="sticky top-0 z-20 border-b border-border bg-card/90 backdrop-blur">
+          <div className="flex flex-wrap items-center gap-3 px-4 py-3 sm:px-6 sm:py-4 lg:px-8">
+            <div className="relative hidden min-w-0 flex-1 md:block">
+              <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+              <input
+                className="flex h-9 w-full max-w-md rounded-md border border-input bg-transparent py-1 pr-3 pl-9 text-sm shadow-sm outline-none placeholder:text-muted-foreground focus-visible:ring-1 focus-visible:ring-ring"
+                placeholder="Search applications, processors, Beldium Batch IDs…"
+              />
             </div>
 
-            <div className="relative" ref={profileRef}>
-              <button
-                onClick={() => {
-                  setProfileOpen((v) => !v);
-                  setNotifOpen(false);
-                }}
-                className="flex items-center gap-2 rounded-xl border border-border py-1.5 pr-3 pl-1.5 hover:bg-accent"
-                aria-expanded={profileOpen}
-                aria-haspopup="menu"
+            <div className="ml-auto flex flex-wrap items-center gap-2">
+              <GetHelpLink compact className="sm:hidden" />
+              <GetHelpLink className="hidden sm:inline-flex" />
+              <Pill
+                tone={
+                  user.role === "operator"
+                    ? "primary"
+                    : user.role === "processor"
+                      ? "warning"
+                      : "info"
+                }
               >
-                <span className="flex size-7 items-center justify-center rounded-lg bg-primary text-[11px] font-semibold text-primary-foreground">
-                  {user.initials}
-                </span>
-                <span className="hidden text-left sm:block">
-                  <span className="block text-xs font-medium">{user.name}</span>
-                  <span className="block text-[10px] text-muted-foreground">{user.title}</span>
-                </span>
-              </button>
-              {profileOpen ? (
-                <div className="absolute right-0 z-40 mt-2 w-64 rounded-2xl border border-border bg-popover p-2 shadow-[0_18px_50px_-20px_rgba(16,30,61,0.5)]">
-                  <div className="px-3 py-2">
-                    <p className="text-sm font-medium">{user.name}</p>
-                    <p className="text-[11px] text-muted-foreground">{user.org}</p>
+                {user.role === "operator"
+                  ? "Compliance Operator"
+                  : user.role === "processor"
+                    ? "Applicant"
+                    : "Oversight · read-only"}
+              </Pill>
+
+              <div className="relative" ref={notifRef}>
+                <Button
+                  variant="outline"
+                  onClick={() => setNotifOpen((v) => !v)}
+                  className="relative size-11 rounded-xl border-border p-0"
+                  aria-label="Notifications"
+                  aria-expanded={notifOpen}
+                  aria-haspopup="menu"
+                >
+                  <Bell className="size-4" />
+                  <span className="absolute top-2 right-2 size-2 rounded-full bg-destructive" />
+                </Button>
+                {notifOpen ? (
+                  <div className="absolute right-0 z-40 mt-2 w-80 rounded-2xl border border-border bg-popover p-2 text-popover-foreground shadow-md">
+                    <p className="px-3 py-2 text-xs font-semibold text-muted-foreground uppercase">
+                      Notifications
+                    </p>
+                    {notifications.length === 0 ? (
+                      <p className="px-3 py-6 text-center text-xs text-muted-foreground">
+                        Nothing needs your attention.
+                      </p>
+                    ) : null}
+                    {notifications.map((n) => {
+                      const body = (
+                        <>
+                          <div className="flex items-start gap-2">
+                            <span
+                              className={cn(
+                                "mt-1 size-2 shrink-0 rounded-full",
+                                n.kind === "error"
+                                  ? "bg-destructive"
+                                  : n.kind === "warn"
+                                    ? "bg-warning"
+                                    : "bg-primary",
+                              )}
+                            />
+                            <p className="text-xs font-medium">{n.title}</p>
+                            <span className="ml-auto shrink-0 text-[10px] text-muted-foreground">
+                              {n.at}
+                            </span>
+                          </div>
+                          <p className="mt-1 pl-4 text-[11px] text-muted-foreground">{n.body}</p>
+                          {n.target ? (
+                            <p className="mt-1 pl-4 text-[11px] font-medium text-primary">
+                              View record →
+                            </p>
+                          ) : null}
+                        </>
+                      );
+                      // Only a row that leads somewhere is a link; the rest keep
+                      // the same shape without pretending to be clickable.
+                      return n.target ? (
+                        <Link
+                          key={n.id}
+                          to={n.target.to}
+                          search={n.target.search ?? {}}
+                          onClick={() => setNotifOpen(false)}
+                          className="block rounded-lg px-3 py-2 text-left hover:bg-accent"
+                        >
+                          {body}
+                        </Link>
+                      ) : (
+                        <div key={n.id} className="rounded-lg px-3 py-2">
+                          {body}
+                        </div>
+                      );
+                    })}
+                    <div className="mt-1 flex gap-1 border-t border-border pt-1">
+                      {(user.role === "processor"
+                        ? [
+                            { to: "/processing/processor/findings", label: "All findings" },
+                            { to: "/processing/processor/inspections", label: "Inspections" },
+                          ]
+                        : [
+                            { to: "/processing/nonconformities", label: "All findings" },
+                            { to: "/processing/environmental", label: "All alerts" },
+                            { to: "/processing/inspections", label: "Inspections" },
+                          ]
+                      ).map((link) => (
+                        <Link
+                          key={link.to}
+                          to={link.to}
+                          onClick={() => setNotifOpen(false)}
+                          className="flex-1 rounded-lg px-3 py-2 text-center text-[11px] font-medium hover:bg-accent"
+                        >
+                          {link.label}
+                        </Link>
+                      ))}
+                    </div>
                   </div>
-                  <div className="my-1 h-px bg-border" />
-                  <button
-                    onClick={() => {
+                ) : null}
+              </div>
+
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button
+                    variant="outline"
+                    className="h-11 gap-3 rounded-xl border-border pl-2 pr-3"
+                  >
+                    <span className="flex size-8 items-center justify-center rounded-lg bg-secondary font-heading text-xs font-semibold text-secondary-foreground">
+                      {user.initials}
+                    </span>
+                    <span className="hidden text-left leading-tight sm:block">
+                      <span className="block text-sm font-medium text-foreground">{user.name}</span>
+                      <span className="block text-xs text-muted-foreground">{user.title}</span>
+                    </span>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-72 rounded-2xl">
+                  <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
+                    {user.org}
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    className="gap-2 rounded-lg"
+                    onSelect={() => {
                       signOut();
                       navigate({ to: "/signin" });
                     }}
-                    className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm text-destructive-foreground hover:bg-destructive/15"
                   >
-                    <LogOut className="size-4" /> Sign out
-                  </button>
-                </div>
-              ) : null}
+                    <LogOut className="size-4" />
+                    <span className="text-sm">Sign out</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
           </div>
         </header>
+        <nav className="flex gap-1 overflow-x-auto border-b border-border bg-card/95 px-4 py-2 backdrop-blur lg:hidden">
+          {nav
+            .flatMap((group) => group.items)
+            .map((item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                className={cn(
+                  "whitespace-nowrap rounded-lg px-3 py-1.5 text-xs",
+                  isActive(item.to)
+                    ? "bg-secondary text-secondary-foreground"
+                    : "text-muted-foreground",
+                )}
+              >
+                {item.label}
+              </Link>
+            ))}
+        </nav>
 
-        <main className="min-w-0 flex-1 px-4 py-6 lg:px-8 lg:py-8">
-          <div className="mx-auto max-w-7xl space-y-6">{children}</div>
+        <main className="mx-auto w-full max-w-[1400px] min-w-0 flex-1 space-y-6 px-6 py-8">
+          {children}
         </main>
       </div>
     </div>

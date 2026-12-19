@@ -496,8 +496,10 @@
   --heading-font: var(--app-font-display);
 }
 
+/* Body font and radius follow the shared standard (Inter, 0.75rem) so the
+   processing sites look like the other sectors. */
 [data-vertical="processing"] {
-  --radius: 1rem;
+  --radius: 0.75rem;
   --background: oklch(0.977 0.005 250);
   --foreground: oklch(0.24 0.055 265);
   --card: oklch(1 0 0);
@@ -535,10 +537,10 @@
   --sidebar-accent-foreground: oklch(0.97 0.01 250);
   --sidebar-border: oklch(0.33 0.05 265);
   --sidebar-ring: oklch(0.66 0.06 258);
-  --app-font-sans: "Poppins", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --app-font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
   --app-font-display: "Poppins", "Inter", ui-sans-serif, system-ui, sans-serif;
-  --app-radius-sm: calc(var(--radius) - 8px);
-  --app-radius-md: calc(var(--radius) - 4px);
+  --app-radius-sm: calc(var(--radius) - 4px);
+  --app-radius-md: calc(var(--radius) - 2px);
   --app-radius-lg: var(--radius);
   --app-radius-xl: calc(var(--radius) + 4px);
   --app-shadow-panel:
