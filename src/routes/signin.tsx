@@ -54,6 +54,7 @@ import { cn } from "@/lib/utils";
 import { BeldiumLogo } from "@/components/beldium-logo";
 import { fetchQualityCapabilities } from "@/lib/api/quality";
 import { siteTitle } from "@/lib/site-title";
+import { handOffEmail } from "@/lib/email-handoff";
 
 export const Route = createFileRoute("/signin")({
   ssr: false,
@@ -196,7 +197,8 @@ function SignInPage() {
       // the signup code rather than making them guess at their credentials.
       if (error instanceof ApiError && error.code === "email_not_verified") {
         toast.error("Verify your email address to finish setting up this account.");
-        navigate({ to: "/onboarding/verify", search: { email: address } });
+        handOffEmail(address);
+        navigate({ to: "/onboarding/verify" });
         return;
       }
       toast.error(error instanceof ApiError ? error.message : "Sign-in failed. Please try again.");
@@ -749,7 +751,7 @@ function SignInPage() {
                 </label>
                 <Link
                   to="/forgot-password"
-                  search={email.trim() ? { email: email.trim() } : {}}
+                  onClick={() => handOffEmail(email)}
                   className="text-xs font-medium text-brand underline"
                 >
                   Forgot password?

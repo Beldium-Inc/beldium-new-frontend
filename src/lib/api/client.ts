@@ -1,4 +1,4 @@
-import { apiUrl } from "./config";
+import { API_ORIGIN, apiUrl } from "./config";
 import { apiErrorFromBody, networkError } from "./errors";
 import {
   accessExpiresAt,
@@ -187,9 +187,12 @@ export async function apiFetch<T>(path: string, options: RequestOptions = {}): P
  * and hands back something the caller can turn into an object URL.
  */
 export async function apiFetchBlob(url: string, signal?: AbortSignal): Promise<Blob> {
+  // The URL comes from an API answer, but it is still only an address: the
+  // sign in token goes to the API's own origin and nowhere else.
+  const toApi = isApiOrigin(url);
   const send = async (accessToken: string | null): Promise<Response> => {
     const headers: Record<string, string> = {};
-    if (accessToken) headers["Authorization"] = `Bearer ${accessToken}`;
+    if (accessToken && toApi) headers["Authorization"] = `Bearer ${accessToken}`;
     const init: RequestInit = { headers };
     if (signal) init.signal = signal;
     try {
@@ -201,12 +204,23 @@ export async function apiFetchBlob(url: string, signal?: AbortSignal): Promise<B
   };
 
   let response = await send(readTokens()?.access ?? null);
-  if (response.status === 401 && hasSession()) {
+  if (response.status === 401 && toApi && hasSession()) {
     const outcome = await refreshAccessToken();
     if (outcome.status === "refreshed") response = await send(outcome.tokens.access);
   }
   if (!response.ok) throw apiErrorFromBody(await readBody(response), response.status);
   return response.blob();
+}
+
+/** True when `url` is on the API's own origin (scheme, host and port). */
+function isApiOrigin(url: string): boolean {
+  try {
+    // A relative address goes to this page's own server, not the API.
+    const base = typeof window !== "undefined" ? window.location.href : undefined;
+    return new URL(url, base).origin === new URL(API_ORIGIN).origin;
+  } catch {
+    return false;
+  }
 }
 
 /** A file the API sent as an attachment, ready to hand to `saveDownload`. */

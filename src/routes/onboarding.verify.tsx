@@ -11,10 +11,12 @@ import { ApiError } from "@/lib/api";
 import { useAuth } from "@/lib/auth";
 import { joinsWithCode } from "@/lib/onboarding/data";
 import { useOnboarding } from "@/lib/onboarding/store";
+import { takeHandedOffEmail } from "@/lib/email-handoff";
 
 export const Route = createFileRoute("/onboarding/verify")({
   // The sign-in page sends people here when their account exists but has never
-  // been verified, so the address can arrive in the URL rather than the store.
+  // been verified. It hands the address over in session storage; the email
+  // search parameter is still read so older links keep working.
   validateSearch: (search: Record<string, unknown>): { email?: string } => {
     const email = search["email"];
     return typeof email === "string" && email.trim() ? { email: email.trim() } : {};
@@ -263,7 +265,14 @@ function VerifyPage() {
   const navigate = useNavigate();
   const search = Route.useSearch();
 
-  const email = (search.email ?? account.email).trim();
+  // Read after mount so the server render and the first browser render agree.
+  const [handedOff, setHandedOff] = useState<string | null>(null);
+  useEffect(() => {
+    setHandedOff(takeHandedOffEmail());
+  }, []);
+  const arrived = search.email ?? handedOff ?? undefined;
+
+  const email = (arrived ?? account.email).trim();
 
   // The API is the authority on what has been verified; the onboarding store is
   // a local draft and can disagree with it after a reload, a second tab, or a
@@ -279,11 +288,11 @@ function VerifyPage() {
     if (emailVerified && !account.emailVerified) verifyChannel("email");
   }, [emailVerified, account.emailVerified, verifyChannel]);
 
-  // Arriving from sign-in carries the address in the URL; adopt it so the rest
-  // of the flow reads the same value.
+  // Arriving from sign-in carries the address over; adopt it so the rest of
+  // the flow reads the same value.
   useEffect(() => {
-    if (search.email && search.email !== account.email) updateAccount({ email: search.email });
-  }, [search.email, account.email, updateAccount]);
+    if (arrived && arrived !== account.email) updateAccount({ email: arrived });
+  }, [arrived, account.email, updateAccount]);
 
   const next = () => {
     const invitation = pendingInvitation();

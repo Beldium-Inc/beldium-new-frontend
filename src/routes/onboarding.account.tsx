@@ -78,7 +78,9 @@ function AccountPage() {
       });
       updateAccount({ emailVerified: false });
       toast.success("Account created. We emailed you a six-digit code.");
-      navigate({ to: "/onboarding/verify", search: { email } });
+      // The address is already in the onboarding draft, which the verify page
+      // reads, so it stays out of the page address.
+      navigate({ to: "/onboarding/verify" });
     } catch (error) {
       if (!(error instanceof ApiError)) {
         toast.error("Could not create your account. Please try again.");
