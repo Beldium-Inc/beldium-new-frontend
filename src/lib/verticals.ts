@@ -180,7 +180,7 @@ export const VERTICALS: Vertical[] = [
         label: "Warehouse Operator",
         blurb: "Runs the facility: receiving, locations, inventory, releases and incidents.",
         home: "/operator",
-        // Warehouse operators sign in on their own site (warehouse.beldium.com).
+        // Warehouse operators sign in on their own site (warehousing.beldium.com).
         hiddenOnSignIn: true,
       },
       {

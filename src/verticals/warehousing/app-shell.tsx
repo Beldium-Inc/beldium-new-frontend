@@ -23,6 +23,9 @@ import {
   Warehouse,
   Users,
   KeyRound,
+  MessageSquareText,
+  ShieldCheck,
+  UserCog,
 } from "lucide-react";
 import { ROLES, roleById, type RoleId } from "@/verticals/warehousing/data";
 import { useSession } from "@/lib/session";
@@ -59,6 +62,9 @@ const ICONS = {
   ShieldAlert,
   Gauge,
   Users,
+  MessageSquareText,
+  ShieldCheck,
+  UserCog,
 } as const;
 
 type IconName = keyof typeof ICONS;
@@ -67,6 +73,18 @@ const NAV: Record<RoleId, { to: string; label: string; icon: IconName }[]> = {
   partner: [
     { to: "/warehousing/partner", label: "Reviewer dashboard", icon: "LayoutDashboard" },
     { to: "/warehousing/partner/applications", label: "Applications", icon: "FileText" },
+    { to: "/warehousing/partner/verification", label: "Verification engine", icon: "ShieldCheck" },
+    { to: "/warehousing/partner/operators", label: "Organization verification", icon: "Building2" },
+    {
+      to: "/warehousing/partner/facility-verification",
+      label: "Facility verification",
+      icon: "BadgeCheck",
+    },
+    {
+      to: "/warehousing/partner/information-requests",
+      label: "Information requests",
+      icon: "MessageSquareText",
+    },
     { to: "/warehousing/partner/facilities", label: "Warehouse register", icon: "Warehouse" },
     { to: "/warehousing/partner/inspections", label: "Inspections", icon: "ClipboardCheck" },
     { to: "/warehousing/partner/non-conformities", label: "Non-conformities", icon: "FileWarning" },
@@ -77,6 +95,11 @@ const NAV: Record<RoleId, { to: string; label: string; icon: IconName }[]> = {
   ],
   operator: [
     { to: "/warehousing/operator", label: "Operations dashboard", icon: "LayoutDashboard" },
+    {
+      to: "/warehousing/operator/application",
+      label: "Compliance application",
+      icon: "ClipboardCheck",
+    },
     { to: "/warehousing/operator/facility", label: "Facility profile", icon: "Warehouse" },
     { to: "/warehousing/operator/locations", label: "Storage locations", icon: "MapPin" },
     { to: "/warehousing/operator/inventory", label: "Inventory & batches", icon: "Boxes" },
@@ -84,6 +107,7 @@ const NAV: Record<RoleId, { to: string; label: string; icon: IconName }[]> = {
     { to: "/warehousing/operator/releases", label: "Release authorisation", icon: "Truck" },
     { to: "/warehousing/operator/documents", label: "Documents", icon: "FileText" },
     { to: "/warehousing/operator/incidents", label: "Incidents", icon: "Siren" },
+    { to: "/warehousing/operator/personnel", label: "Personnel", icon: "UserCog" },
     { to: "/warehousing/team", label: "Team", icon: "Users" },
     { to: "/warehousing/security", label: "Security", icon: "KeyRound" },
   ],
@@ -228,7 +252,7 @@ export function AppShell({
                     </span>
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-72 rounded-2xl">
+                <DropdownMenuContent align="end" className="w-72 rounded-xl">
                   <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
                     {profile.org}
                   </DropdownMenuLabel>

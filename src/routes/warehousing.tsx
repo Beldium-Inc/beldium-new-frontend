@@ -35,7 +35,7 @@ function WarehousingLayout() {
   const role = session?.vertical === "warehousing" ? session.role : null;
   const valid = role !== null && roleIn("warehousing", role) !== undefined;
 
-  // Warehouse operators work on warehouse.beldium.com; the compliance partners
+  // Warehouse operators work on warehousing.beldium.com; the compliance partners
   // and regulators who review them work on the compliance site. A session on
   // the wrong site is sent across, keeping the path.
   useEffect(() => {

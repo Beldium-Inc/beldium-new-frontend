@@ -204,19 +204,26 @@ import { Route as QualityCertificatesIdRouteImport } from './routes/quality.cert
 import { Route as QualitySamplesIndexRouteImport } from './routes/quality.samples.index'
 import { Route as QualitySamplesIdRouteImport } from './routes/quality.samples.$id'
 import { Route as WarehousingOperatorIndexRouteImport } from './routes/warehousing.operator.index'
+import { Route as WarehousingOperatorApplicationRouteImport } from './routes/warehousing.operator.application'
 import { Route as WarehousingOperatorDocumentsRouteImport } from './routes/warehousing.operator.documents'
 import { Route as WarehousingOperatorFacilityRouteImport } from './routes/warehousing.operator.facility'
 import { Route as WarehousingOperatorIncidentsRouteImport } from './routes/warehousing.operator.incidents'
 import { Route as WarehousingOperatorInventoryRouteImport } from './routes/warehousing.operator.inventory'
 import { Route as WarehousingOperatorLocationsRouteImport } from './routes/warehousing.operator.locations'
+import { Route as WarehousingOperatorPersonnelRouteImport } from './routes/warehousing.operator.personnel'
 import { Route as WarehousingOperatorReceiveRouteImport } from './routes/warehousing.operator.receive'
 import { Route as WarehousingOperatorReleasesRouteImport } from './routes/warehousing.operator.releases'
 import { Route as WarehousingPartnerIndexRouteImport } from './routes/warehousing.partner.index'
+import { Route as WarehousingPartnerActivateRouteImport } from './routes/warehousing.partner.activate'
 import { Route as WarehousingPartnerAlertsRouteImport } from './routes/warehousing.partner.alerts'
 import { Route as WarehousingPartnerAuditRouteImport } from './routes/warehousing.partner.audit'
 import { Route as WarehousingPartnerFacilitiesRouteImport } from './routes/warehousing.partner.facilities'
+import { Route as WarehousingPartnerFacilityVerificationRouteImport } from './routes/warehousing.partner.facility-verification'
+import { Route as WarehousingPartnerInformationRequestsRouteImport } from './routes/warehousing.partner.information-requests'
 import { Route as WarehousingPartnerInspectionsRouteImport } from './routes/warehousing.partner.inspections'
 import { Route as WarehousingPartnerNonConformitiesRouteImport } from './routes/warehousing.partner.non-conformities'
+import { Route as WarehousingPartnerOperatorsRouteImport } from './routes/warehousing.partner.operators'
+import { Route as WarehousingPartnerReviewerOnboardingRouteImport } from './routes/warehousing.partner.reviewer-onboarding'
 import { Route as WarehousingRegulatorIndexRouteImport } from './routes/warehousing.regulator.index'
 import { Route as WarehousingRegulatorCertificatesRouteImport } from './routes/warehousing.regulator.certificates'
 import { Route as WarehousingRegulatorConditionsRouteImport } from './routes/warehousing.regulator.conditions'
@@ -234,6 +241,8 @@ import { Route as LogisticsRegulatorTransportIndexRouteImport } from './routes/l
 import { Route as LogisticsRegulatorTransportMovementIdRouteImport } from './routes/logistics.regulator.transport.$movementId'
 import { Route as WarehousingPartnerApplicationsIndexRouteImport } from './routes/warehousing.partner.applications.index'
 import { Route as WarehousingPartnerApplicationsIdRouteImport } from './routes/warehousing.partner.applications.$id'
+import { Route as WarehousingPartnerVerificationIndexRouteImport } from './routes/warehousing.partner.verification.index'
+import { Route as WarehousingPartnerVerificationIdRouteImport } from './routes/warehousing.partner.verification.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -1258,6 +1267,12 @@ const WarehousingOperatorIndexRoute =
     path: '/operator/',
     getParentRoute: () => WarehousingRoute,
   } as any)
+const WarehousingOperatorApplicationRoute =
+  WarehousingOperatorApplicationRouteImport.update({
+    id: '/operator/application',
+    path: '/operator/application',
+    getParentRoute: () => WarehousingRoute,
+  } as any)
 const WarehousingOperatorDocumentsRoute =
   WarehousingOperatorDocumentsRouteImport.update({
     id: '/operator/documents',
@@ -1288,6 +1303,12 @@ const WarehousingOperatorLocationsRoute =
     path: '/operator/locations',
     getParentRoute: () => WarehousingRoute,
   } as any)
+const WarehousingOperatorPersonnelRoute =
+  WarehousingOperatorPersonnelRouteImport.update({
+    id: '/operator/personnel',
+    path: '/operator/personnel',
+    getParentRoute: () => WarehousingRoute,
+  } as any)
 const WarehousingOperatorReceiveRoute =
   WarehousingOperatorReceiveRouteImport.update({
     id: '/operator/receive',
@@ -1305,6 +1326,12 @@ const WarehousingPartnerIndexRoute = WarehousingPartnerIndexRouteImport.update({
   path: '/partner/',
   getParentRoute: () => WarehousingRoute,
 } as any)
+const WarehousingPartnerActivateRoute =
+  WarehousingPartnerActivateRouteImport.update({
+    id: '/partner/activate',
+    path: '/partner/activate',
+    getParentRoute: () => WarehousingRoute,
+  } as any)
 const WarehousingPartnerAlertsRoute =
   WarehousingPartnerAlertsRouteImport.update({
     id: '/partner/alerts',
@@ -1322,6 +1349,18 @@ const WarehousingPartnerFacilitiesRoute =
     path: '/partner/facilities',
     getParentRoute: () => WarehousingRoute,
   } as any)
+const WarehousingPartnerFacilityVerificationRoute =
+  WarehousingPartnerFacilityVerificationRouteImport.update({
+    id: '/partner/facility-verification',
+    path: '/partner/facility-verification',
+    getParentRoute: () => WarehousingRoute,
+  } as any)
+const WarehousingPartnerInformationRequestsRoute =
+  WarehousingPartnerInformationRequestsRouteImport.update({
+    id: '/partner/information-requests',
+    path: '/partner/information-requests',
+    getParentRoute: () => WarehousingRoute,
+  } as any)
 const WarehousingPartnerInspectionsRoute =
   WarehousingPartnerInspectionsRouteImport.update({
     id: '/partner/inspections',
@@ -1332,6 +1371,18 @@ const WarehousingPartnerNonConformitiesRoute =
   WarehousingPartnerNonConformitiesRouteImport.update({
     id: '/partner/non-conformities',
     path: '/partner/non-conformities',
+    getParentRoute: () => WarehousingRoute,
+  } as any)
+const WarehousingPartnerOperatorsRoute =
+  WarehousingPartnerOperatorsRouteImport.update({
+    id: '/partner/operators',
+    path: '/partner/operators',
+    getParentRoute: () => WarehousingRoute,
+  } as any)
+const WarehousingPartnerReviewerOnboardingRoute =
+  WarehousingPartnerReviewerOnboardingRouteImport.update({
+    id: '/partner/reviewer-onboarding',
+    path: '/partner/reviewer-onboarding',
     getParentRoute: () => WarehousingRoute,
   } as any)
 const WarehousingRegulatorIndexRoute =
@@ -1434,6 +1485,18 @@ const WarehousingPartnerApplicationsIdRoute =
   WarehousingPartnerApplicationsIdRouteImport.update({
     id: '/partner/applications/$id',
     path: '/partner/applications/$id',
+    getParentRoute: () => WarehousingRoute,
+  } as any)
+const WarehousingPartnerVerificationIndexRoute =
+  WarehousingPartnerVerificationIndexRouteImport.update({
+    id: '/partner/verification/',
+    path: '/partner/verification/',
+    getParentRoute: () => WarehousingRoute,
+  } as any)
+const WarehousingPartnerVerificationIdRoute =
+  WarehousingPartnerVerificationIdRouteImport.update({
+    id: '/partner/verification/$id',
+    path: '/partner/verification/$id',
     getParentRoute: () => WarehousingRoute,
   } as any)
 
@@ -1614,18 +1677,25 @@ export interface FileRoutesByFullPath {
   '/quality/applications/$id': typeof QualityApplicationsIdRoute
   '/quality/certificates/$id': typeof QualityCertificatesIdRoute
   '/quality/samples/$id': typeof QualitySamplesIdRoute
+  '/warehousing/operator/application': typeof WarehousingOperatorApplicationRoute
   '/warehousing/operator/documents': typeof WarehousingOperatorDocumentsRoute
   '/warehousing/operator/facility': typeof WarehousingOperatorFacilityRoute
   '/warehousing/operator/incidents': typeof WarehousingOperatorIncidentsRoute
   '/warehousing/operator/inventory': typeof WarehousingOperatorInventoryRoute
   '/warehousing/operator/locations': typeof WarehousingOperatorLocationsRoute
+  '/warehousing/operator/personnel': typeof WarehousingOperatorPersonnelRoute
   '/warehousing/operator/receive': typeof WarehousingOperatorReceiveRoute
   '/warehousing/operator/releases': typeof WarehousingOperatorReleasesRoute
+  '/warehousing/partner/activate': typeof WarehousingPartnerActivateRoute
   '/warehousing/partner/alerts': typeof WarehousingPartnerAlertsRoute
   '/warehousing/partner/audit': typeof WarehousingPartnerAuditRoute
   '/warehousing/partner/facilities': typeof WarehousingPartnerFacilitiesRoute
+  '/warehousing/partner/facility-verification': typeof WarehousingPartnerFacilityVerificationRoute
+  '/warehousing/partner/information-requests': typeof WarehousingPartnerInformationRequestsRoute
   '/warehousing/partner/inspections': typeof WarehousingPartnerInspectionsRoute
   '/warehousing/partner/non-conformities': typeof WarehousingPartnerNonConformitiesRoute
+  '/warehousing/partner/operators': typeof WarehousingPartnerOperatorsRoute
+  '/warehousing/partner/reviewer-onboarding': typeof WarehousingPartnerReviewerOnboardingRoute
   '/warehousing/regulator/certificates': typeof WarehousingRegulatorCertificatesRoute
   '/warehousing/regulator/conditions': typeof WarehousingRegulatorConditionsRoute
   '/warehousing/regulator/facilities': typeof WarehousingRegulatorFacilitiesRoute
@@ -1659,10 +1729,12 @@ export interface FileRoutesByFullPath {
   '/logistics/operator/transport/$movementId': typeof LogisticsOperatorTransportMovementIdRoute
   '/logistics/regulator/transport/$movementId': typeof LogisticsRegulatorTransportMovementIdRoute
   '/warehousing/partner/applications/$id': typeof WarehousingPartnerApplicationsIdRoute
+  '/warehousing/partner/verification/$id': typeof WarehousingPartnerVerificationIdRoute
   '/export/exporter/shipments/': typeof ExportExporterShipmentsIndexRoute
   '/logistics/operator/transport/': typeof LogisticsOperatorTransportIndexRoute
   '/logistics/regulator/transport/': typeof LogisticsRegulatorTransportIndexRoute
   '/warehousing/partner/applications/': typeof WarehousingPartnerApplicationsIndexRoute
+  '/warehousing/partner/verification/': typeof WarehousingPartnerVerificationIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -1831,18 +1903,25 @@ export interface FileRoutesByTo {
   '/quality/applications/$id': typeof QualityApplicationsIdRoute
   '/quality/certificates/$id': typeof QualityCertificatesIdRoute
   '/quality/samples/$id': typeof QualitySamplesIdRoute
+  '/warehousing/operator/application': typeof WarehousingOperatorApplicationRoute
   '/warehousing/operator/documents': typeof WarehousingOperatorDocumentsRoute
   '/warehousing/operator/facility': typeof WarehousingOperatorFacilityRoute
   '/warehousing/operator/incidents': typeof WarehousingOperatorIncidentsRoute
   '/warehousing/operator/inventory': typeof WarehousingOperatorInventoryRoute
   '/warehousing/operator/locations': typeof WarehousingOperatorLocationsRoute
+  '/warehousing/operator/personnel': typeof WarehousingOperatorPersonnelRoute
   '/warehousing/operator/receive': typeof WarehousingOperatorReceiveRoute
   '/warehousing/operator/releases': typeof WarehousingOperatorReleasesRoute
+  '/warehousing/partner/activate': typeof WarehousingPartnerActivateRoute
   '/warehousing/partner/alerts': typeof WarehousingPartnerAlertsRoute
   '/warehousing/partner/audit': typeof WarehousingPartnerAuditRoute
   '/warehousing/partner/facilities': typeof WarehousingPartnerFacilitiesRoute
+  '/warehousing/partner/facility-verification': typeof WarehousingPartnerFacilityVerificationRoute
+  '/warehousing/partner/information-requests': typeof WarehousingPartnerInformationRequestsRoute
   '/warehousing/partner/inspections': typeof WarehousingPartnerInspectionsRoute
   '/warehousing/partner/non-conformities': typeof WarehousingPartnerNonConformitiesRoute
+  '/warehousing/partner/operators': typeof WarehousingPartnerOperatorsRoute
+  '/warehousing/partner/reviewer-onboarding': typeof WarehousingPartnerReviewerOnboardingRoute
   '/warehousing/regulator/certificates': typeof WarehousingRegulatorCertificatesRoute
   '/warehousing/regulator/conditions': typeof WarehousingRegulatorConditionsRoute
   '/warehousing/regulator/facilities': typeof WarehousingRegulatorFacilitiesRoute
@@ -1876,10 +1955,12 @@ export interface FileRoutesByTo {
   '/logistics/operator/transport/$movementId': typeof LogisticsOperatorTransportMovementIdRoute
   '/logistics/regulator/transport/$movementId': typeof LogisticsRegulatorTransportMovementIdRoute
   '/warehousing/partner/applications/$id': typeof WarehousingPartnerApplicationsIdRoute
+  '/warehousing/partner/verification/$id': typeof WarehousingPartnerVerificationIdRoute
   '/export/exporter/shipments': typeof ExportExporterShipmentsIndexRoute
   '/logistics/operator/transport': typeof LogisticsOperatorTransportIndexRoute
   '/logistics/regulator/transport': typeof LogisticsRegulatorTransportIndexRoute
   '/warehousing/partner/applications': typeof WarehousingPartnerApplicationsIndexRoute
+  '/warehousing/partner/verification': typeof WarehousingPartnerVerificationIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -2059,18 +2140,25 @@ export interface FileRoutesById {
   '/quality/applications/$id': typeof QualityApplicationsIdRoute
   '/quality/certificates/$id': typeof QualityCertificatesIdRoute
   '/quality/samples/$id': typeof QualitySamplesIdRoute
+  '/warehousing/operator/application': typeof WarehousingOperatorApplicationRoute
   '/warehousing/operator/documents': typeof WarehousingOperatorDocumentsRoute
   '/warehousing/operator/facility': typeof WarehousingOperatorFacilityRoute
   '/warehousing/operator/incidents': typeof WarehousingOperatorIncidentsRoute
   '/warehousing/operator/inventory': typeof WarehousingOperatorInventoryRoute
   '/warehousing/operator/locations': typeof WarehousingOperatorLocationsRoute
+  '/warehousing/operator/personnel': typeof WarehousingOperatorPersonnelRoute
   '/warehousing/operator/receive': typeof WarehousingOperatorReceiveRoute
   '/warehousing/operator/releases': typeof WarehousingOperatorReleasesRoute
+  '/warehousing/partner/activate': typeof WarehousingPartnerActivateRoute
   '/warehousing/partner/alerts': typeof WarehousingPartnerAlertsRoute
   '/warehousing/partner/audit': typeof WarehousingPartnerAuditRoute
   '/warehousing/partner/facilities': typeof WarehousingPartnerFacilitiesRoute
+  '/warehousing/partner/facility-verification': typeof WarehousingPartnerFacilityVerificationRoute
+  '/warehousing/partner/information-requests': typeof WarehousingPartnerInformationRequestsRoute
   '/warehousing/partner/inspections': typeof WarehousingPartnerInspectionsRoute
   '/warehousing/partner/non-conformities': typeof WarehousingPartnerNonConformitiesRoute
+  '/warehousing/partner/operators': typeof WarehousingPartnerOperatorsRoute
+  '/warehousing/partner/reviewer-onboarding': typeof WarehousingPartnerReviewerOnboardingRoute
   '/warehousing/regulator/certificates': typeof WarehousingRegulatorCertificatesRoute
   '/warehousing/regulator/conditions': typeof WarehousingRegulatorConditionsRoute
   '/warehousing/regulator/facilities': typeof WarehousingRegulatorFacilitiesRoute
@@ -2104,10 +2192,12 @@ export interface FileRoutesById {
   '/logistics/operator/transport/$movementId': typeof LogisticsOperatorTransportMovementIdRoute
   '/logistics/regulator/transport/$movementId': typeof LogisticsRegulatorTransportMovementIdRoute
   '/warehousing/partner/applications/$id': typeof WarehousingPartnerApplicationsIdRoute
+  '/warehousing/partner/verification/$id': typeof WarehousingPartnerVerificationIdRoute
   '/export/exporter/shipments/': typeof ExportExporterShipmentsIndexRoute
   '/logistics/operator/transport/': typeof LogisticsOperatorTransportIndexRoute
   '/logistics/regulator/transport/': typeof LogisticsRegulatorTransportIndexRoute
   '/warehousing/partner/applications/': typeof WarehousingPartnerApplicationsIndexRoute
+  '/warehousing/partner/verification/': typeof WarehousingPartnerVerificationIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -2288,18 +2378,25 @@ export interface FileRouteTypes {
     | '/quality/applications/$id'
     | '/quality/certificates/$id'
     | '/quality/samples/$id'
+    | '/warehousing/operator/application'
     | '/warehousing/operator/documents'
     | '/warehousing/operator/facility'
     | '/warehousing/operator/incidents'
     | '/warehousing/operator/inventory'
     | '/warehousing/operator/locations'
+    | '/warehousing/operator/personnel'
     | '/warehousing/operator/receive'
     | '/warehousing/operator/releases'
+    | '/warehousing/partner/activate'
     | '/warehousing/partner/alerts'
     | '/warehousing/partner/audit'
     | '/warehousing/partner/facilities'
+    | '/warehousing/partner/facility-verification'
+    | '/warehousing/partner/information-requests'
     | '/warehousing/partner/inspections'
     | '/warehousing/partner/non-conformities'
+    | '/warehousing/partner/operators'
+    | '/warehousing/partner/reviewer-onboarding'
     | '/warehousing/regulator/certificates'
     | '/warehousing/regulator/conditions'
     | '/warehousing/regulator/facilities'
@@ -2333,10 +2430,12 @@ export interface FileRouteTypes {
     | '/logistics/operator/transport/$movementId'
     | '/logistics/regulator/transport/$movementId'
     | '/warehousing/partner/applications/$id'
+    | '/warehousing/partner/verification/$id'
     | '/export/exporter/shipments/'
     | '/logistics/operator/transport/'
     | '/logistics/regulator/transport/'
     | '/warehousing/partner/applications/'
+    | '/warehousing/partner/verification/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -2505,18 +2604,25 @@ export interface FileRouteTypes {
     | '/quality/applications/$id'
     | '/quality/certificates/$id'
     | '/quality/samples/$id'
+    | '/warehousing/operator/application'
     | '/warehousing/operator/documents'
     | '/warehousing/operator/facility'
     | '/warehousing/operator/incidents'
     | '/warehousing/operator/inventory'
     | '/warehousing/operator/locations'
+    | '/warehousing/operator/personnel'
     | '/warehousing/operator/receive'
     | '/warehousing/operator/releases'
+    | '/warehousing/partner/activate'
     | '/warehousing/partner/alerts'
     | '/warehousing/partner/audit'
     | '/warehousing/partner/facilities'
+    | '/warehousing/partner/facility-verification'
+    | '/warehousing/partner/information-requests'
     | '/warehousing/partner/inspections'
     | '/warehousing/partner/non-conformities'
+    | '/warehousing/partner/operators'
+    | '/warehousing/partner/reviewer-onboarding'
     | '/warehousing/regulator/certificates'
     | '/warehousing/regulator/conditions'
     | '/warehousing/regulator/facilities'
@@ -2550,10 +2656,12 @@ export interface FileRouteTypes {
     | '/logistics/operator/transport/$movementId'
     | '/logistics/regulator/transport/$movementId'
     | '/warehousing/partner/applications/$id'
+    | '/warehousing/partner/verification/$id'
     | '/export/exporter/shipments'
     | '/logistics/operator/transport'
     | '/logistics/regulator/transport'
     | '/warehousing/partner/applications'
+    | '/warehousing/partner/verification'
   id:
     | '__root__'
     | '/'
@@ -2732,18 +2840,25 @@ export interface FileRouteTypes {
     | '/quality/applications/$id'
     | '/quality/certificates/$id'
     | '/quality/samples/$id'
+    | '/warehousing/operator/application'
     | '/warehousing/operator/documents'
     | '/warehousing/operator/facility'
     | '/warehousing/operator/incidents'
     | '/warehousing/operator/inventory'
     | '/warehousing/operator/locations'
+    | '/warehousing/operator/personnel'
     | '/warehousing/operator/receive'
     | '/warehousing/operator/releases'
+    | '/warehousing/partner/activate'
     | '/warehousing/partner/alerts'
     | '/warehousing/partner/audit'
     | '/warehousing/partner/facilities'
+    | '/warehousing/partner/facility-verification'
+    | '/warehousing/partner/information-requests'
     | '/warehousing/partner/inspections'
     | '/warehousing/partner/non-conformities'
+    | '/warehousing/partner/operators'
+    | '/warehousing/partner/reviewer-onboarding'
     | '/warehousing/regulator/certificates'
     | '/warehousing/regulator/conditions'
     | '/warehousing/regulator/facilities'
@@ -2777,10 +2892,12 @@ export interface FileRouteTypes {
     | '/logistics/operator/transport/$movementId'
     | '/logistics/regulator/transport/$movementId'
     | '/warehousing/partner/applications/$id'
+    | '/warehousing/partner/verification/$id'
     | '/export/exporter/shipments/'
     | '/logistics/operator/transport/'
     | '/logistics/regulator/transport/'
     | '/warehousing/partner/applications/'
+    | '/warehousing/partner/verification/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -4170,6 +4287,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WarehousingOperatorIndexRouteImport
       parentRoute: typeof WarehousingRoute
     }
+    '/warehousing/operator/application': {
+      id: '/warehousing/operator/application'
+      path: '/operator/application'
+      fullPath: '/warehousing/operator/application'
+      preLoaderRoute: typeof WarehousingOperatorApplicationRouteImport
+      parentRoute: typeof WarehousingRoute
+    }
     '/warehousing/operator/documents': {
       id: '/warehousing/operator/documents'
       path: '/operator/documents'
@@ -4205,6 +4329,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WarehousingOperatorLocationsRouteImport
       parentRoute: typeof WarehousingRoute
     }
+    '/warehousing/operator/personnel': {
+      id: '/warehousing/operator/personnel'
+      path: '/operator/personnel'
+      fullPath: '/warehousing/operator/personnel'
+      preLoaderRoute: typeof WarehousingOperatorPersonnelRouteImport
+      parentRoute: typeof WarehousingRoute
+    }
     '/warehousing/operator/receive': {
       id: '/warehousing/operator/receive'
       path: '/operator/receive'
@@ -4224,6 +4355,13 @@ declare module '@tanstack/react-router' {
       path: '/partner'
       fullPath: '/warehousing/partner/'
       preLoaderRoute: typeof WarehousingPartnerIndexRouteImport
+      parentRoute: typeof WarehousingRoute
+    }
+    '/warehousing/partner/activate': {
+      id: '/warehousing/partner/activate'
+      path: '/partner/activate'
+      fullPath: '/warehousing/partner/activate'
+      preLoaderRoute: typeof WarehousingPartnerActivateRouteImport
       parentRoute: typeof WarehousingRoute
     }
     '/warehousing/partner/alerts': {
@@ -4247,6 +4385,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof WarehousingPartnerFacilitiesRouteImport
       parentRoute: typeof WarehousingRoute
     }
+    '/warehousing/partner/facility-verification': {
+      id: '/warehousing/partner/facility-verification'
+      path: '/partner/facility-verification'
+      fullPath: '/warehousing/partner/facility-verification'
+      preLoaderRoute: typeof WarehousingPartnerFacilityVerificationRouteImport
+      parentRoute: typeof WarehousingRoute
+    }
+    '/warehousing/partner/information-requests': {
+      id: '/warehousing/partner/information-requests'
+      path: '/partner/information-requests'
+      fullPath: '/warehousing/partner/information-requests'
+      preLoaderRoute: typeof WarehousingPartnerInformationRequestsRouteImport
+      parentRoute: typeof WarehousingRoute
+    }
     '/warehousing/partner/inspections': {
       id: '/warehousing/partner/inspections'
       path: '/partner/inspections'
@@ -4259,6 +4411,20 @@ declare module '@tanstack/react-router' {
       path: '/partner/non-conformities'
       fullPath: '/warehousing/partner/non-conformities'
       preLoaderRoute: typeof WarehousingPartnerNonConformitiesRouteImport
+      parentRoute: typeof WarehousingRoute
+    }
+    '/warehousing/partner/operators': {
+      id: '/warehousing/partner/operators'
+      path: '/partner/operators'
+      fullPath: '/warehousing/partner/operators'
+      preLoaderRoute: typeof WarehousingPartnerOperatorsRouteImport
+      parentRoute: typeof WarehousingRoute
+    }
+    '/warehousing/partner/reviewer-onboarding': {
+      id: '/warehousing/partner/reviewer-onboarding'
+      path: '/partner/reviewer-onboarding'
+      fullPath: '/warehousing/partner/reviewer-onboarding'
+      preLoaderRoute: typeof WarehousingPartnerReviewerOnboardingRouteImport
       parentRoute: typeof WarehousingRoute
     }
     '/warehousing/regulator/': {
@@ -4378,6 +4544,20 @@ declare module '@tanstack/react-router' {
       path: '/partner/applications/$id'
       fullPath: '/warehousing/partner/applications/$id'
       preLoaderRoute: typeof WarehousingPartnerApplicationsIdRouteImport
+      parentRoute: typeof WarehousingRoute
+    }
+    '/warehousing/partner/verification/': {
+      id: '/warehousing/partner/verification/'
+      path: '/partner/verification'
+      fullPath: '/warehousing/partner/verification/'
+      preLoaderRoute: typeof WarehousingPartnerVerificationIndexRouteImport
+      parentRoute: typeof WarehousingRoute
+    }
+    '/warehousing/partner/verification/$id': {
+      id: '/warehousing/partner/verification/$id'
+      path: '/partner/verification/$id'
+      fullPath: '/warehousing/partner/verification/$id'
+      preLoaderRoute: typeof WarehousingPartnerVerificationIdRouteImport
       parentRoute: typeof WarehousingRoute
     }
   }
@@ -4875,18 +5055,25 @@ interface WarehousingRouteChildren {
   WarehousingSecurityRoute: typeof WarehousingSecurityRoute
   WarehousingTeamRoute: typeof WarehousingTeamRoute
   WarehousingIndexRoute: typeof WarehousingIndexRoute
+  WarehousingOperatorApplicationRoute: typeof WarehousingOperatorApplicationRoute
   WarehousingOperatorDocumentsRoute: typeof WarehousingOperatorDocumentsRoute
   WarehousingOperatorFacilityRoute: typeof WarehousingOperatorFacilityRoute
   WarehousingOperatorIncidentsRoute: typeof WarehousingOperatorIncidentsRoute
   WarehousingOperatorInventoryRoute: typeof WarehousingOperatorInventoryRoute
   WarehousingOperatorLocationsRoute: typeof WarehousingOperatorLocationsRoute
+  WarehousingOperatorPersonnelRoute: typeof WarehousingOperatorPersonnelRoute
   WarehousingOperatorReceiveRoute: typeof WarehousingOperatorReceiveRoute
   WarehousingOperatorReleasesRoute: typeof WarehousingOperatorReleasesRoute
+  WarehousingPartnerActivateRoute: typeof WarehousingPartnerActivateRoute
   WarehousingPartnerAlertsRoute: typeof WarehousingPartnerAlertsRoute
   WarehousingPartnerAuditRoute: typeof WarehousingPartnerAuditRoute
   WarehousingPartnerFacilitiesRoute: typeof WarehousingPartnerFacilitiesRoute
+  WarehousingPartnerFacilityVerificationRoute: typeof WarehousingPartnerFacilityVerificationRoute
+  WarehousingPartnerInformationRequestsRoute: typeof WarehousingPartnerInformationRequestsRoute
   WarehousingPartnerInspectionsRoute: typeof WarehousingPartnerInspectionsRoute
   WarehousingPartnerNonConformitiesRoute: typeof WarehousingPartnerNonConformitiesRoute
+  WarehousingPartnerOperatorsRoute: typeof WarehousingPartnerOperatorsRoute
+  WarehousingPartnerReviewerOnboardingRoute: typeof WarehousingPartnerReviewerOnboardingRoute
   WarehousingRegulatorCertificatesRoute: typeof WarehousingRegulatorCertificatesRoute
   WarehousingRegulatorConditionsRoute: typeof WarehousingRegulatorConditionsRoute
   WarehousingRegulatorFacilitiesRoute: typeof WarehousingRegulatorFacilitiesRoute
@@ -4897,26 +5084,38 @@ interface WarehousingRouteChildren {
   WarehousingPartnerIndexRoute: typeof WarehousingPartnerIndexRoute
   WarehousingRegulatorIndexRoute: typeof WarehousingRegulatorIndexRoute
   WarehousingPartnerApplicationsIdRoute: typeof WarehousingPartnerApplicationsIdRoute
+  WarehousingPartnerVerificationIdRoute: typeof WarehousingPartnerVerificationIdRoute
   WarehousingPartnerApplicationsIndexRoute: typeof WarehousingPartnerApplicationsIndexRoute
+  WarehousingPartnerVerificationIndexRoute: typeof WarehousingPartnerVerificationIndexRoute
 }
 
 const WarehousingRouteChildren: WarehousingRouteChildren = {
   WarehousingSecurityRoute: WarehousingSecurityRoute,
   WarehousingTeamRoute: WarehousingTeamRoute,
   WarehousingIndexRoute: WarehousingIndexRoute,
+  WarehousingOperatorApplicationRoute: WarehousingOperatorApplicationRoute,
   WarehousingOperatorDocumentsRoute: WarehousingOperatorDocumentsRoute,
   WarehousingOperatorFacilityRoute: WarehousingOperatorFacilityRoute,
   WarehousingOperatorIncidentsRoute: WarehousingOperatorIncidentsRoute,
   WarehousingOperatorInventoryRoute: WarehousingOperatorInventoryRoute,
   WarehousingOperatorLocationsRoute: WarehousingOperatorLocationsRoute,
+  WarehousingOperatorPersonnelRoute: WarehousingOperatorPersonnelRoute,
   WarehousingOperatorReceiveRoute: WarehousingOperatorReceiveRoute,
   WarehousingOperatorReleasesRoute: WarehousingOperatorReleasesRoute,
+  WarehousingPartnerActivateRoute: WarehousingPartnerActivateRoute,
   WarehousingPartnerAlertsRoute: WarehousingPartnerAlertsRoute,
   WarehousingPartnerAuditRoute: WarehousingPartnerAuditRoute,
   WarehousingPartnerFacilitiesRoute: WarehousingPartnerFacilitiesRoute,
+  WarehousingPartnerFacilityVerificationRoute:
+    WarehousingPartnerFacilityVerificationRoute,
+  WarehousingPartnerInformationRequestsRoute:
+    WarehousingPartnerInformationRequestsRoute,
   WarehousingPartnerInspectionsRoute: WarehousingPartnerInspectionsRoute,
   WarehousingPartnerNonConformitiesRoute:
     WarehousingPartnerNonConformitiesRoute,
+  WarehousingPartnerOperatorsRoute: WarehousingPartnerOperatorsRoute,
+  WarehousingPartnerReviewerOnboardingRoute:
+    WarehousingPartnerReviewerOnboardingRoute,
   WarehousingRegulatorCertificatesRoute: WarehousingRegulatorCertificatesRoute,
   WarehousingRegulatorConditionsRoute: WarehousingRegulatorConditionsRoute,
   WarehousingRegulatorFacilitiesRoute: WarehousingRegulatorFacilitiesRoute,
@@ -4927,8 +5126,11 @@ const WarehousingRouteChildren: WarehousingRouteChildren = {
   WarehousingPartnerIndexRoute: WarehousingPartnerIndexRoute,
   WarehousingRegulatorIndexRoute: WarehousingRegulatorIndexRoute,
   WarehousingPartnerApplicationsIdRoute: WarehousingPartnerApplicationsIdRoute,
+  WarehousingPartnerVerificationIdRoute: WarehousingPartnerVerificationIdRoute,
   WarehousingPartnerApplicationsIndexRoute:
     WarehousingPartnerApplicationsIndexRoute,
+  WarehousingPartnerVerificationIndexRoute:
+    WarehousingPartnerVerificationIndexRoute,
 }
 
 const WarehousingRouteWithChildren = WarehousingRoute._addFileChildren(

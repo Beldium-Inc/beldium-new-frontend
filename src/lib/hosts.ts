@@ -10,9 +10,11 @@
 
 export const QC_HOST = "qualitycontrol.beldium.com";
 export const COMPLIANCE_HOST = "compliance.beldium.com";
-// Warehouse operators run their facilities on their own front-facing site.
-// The compliance partners and regulators who review them stay on compliance.
-export const WAREHOUSE_HOST = "warehouse.beldium.com";
+// Warehouse operators run their facilities on their own front-facing site,
+// warehousing.beldium.com. The older warehouse.beldium.com address is treated
+// the same way so existing links keep working. The compliance partners and
+// regulators who review warehouses stay on compliance.
+export const WAREHOUSE_HOST = "warehousing.beldium.com";
 // Processing companies (processors and toll processors) run their workspace on
 // their own front-facing site. The compliance operators and regulators who
 // verify them stay on compliance.
@@ -50,7 +52,10 @@ export function isWarehouseHostname(host: string): boolean {
   return WAREHOUSE_PREFIXES.some((p) => host.startsWith(p));
 }
 
-/** True on warehouse.beldium.com, warehouse.localhost and their staging hosts. */
+/**
+ * True on warehousing.beldium.com, the older warehouse.beldium.com,
+ * warehousing.localhost and their staging hosts.
+ */
 export function isWarehouseHost(): boolean {
   const host = hostname();
   return host !== null && isWarehouseHostname(host);
@@ -152,8 +157,9 @@ export function complianceUrl(path: string): string {
 }
 
 /**
- * Full URL of a path on the warehouse operators' site. Locally that is
- * warehouse.localhost on the same port.
+ * Full URL of a path on the warehouse operators' site
+ * (warehousing.beldium.com). Locally that is warehousing.localhost on the
+ * same port.
  */
 export function warehouseUrl(path: string): string {
   const configured = import.meta.env["VITE_WAREHOUSE_SITE_URL"] as string | undefined;
@@ -161,7 +167,7 @@ export function warehouseUrl(path: string): string {
   if (typeof window !== "undefined") {
     const { protocol, hostname, port } = window.location;
     if (hostname === "localhost" || hostname === "127.0.0.1" || hostname.endsWith(".localhost")) {
-      return `${protocol}//warehouse.localhost${port ? `:${port}` : ""}${path}`;
+      return `${protocol}//warehousing.localhost${port ? `:${port}` : ""}${path}`;
     }
   }
   return `https://${WAREHOUSE_HOST}${path}`;

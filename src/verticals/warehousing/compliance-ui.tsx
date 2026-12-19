@@ -17,13 +17,13 @@ export function StatCard({
 }) {
   const tones = {
     default: "bg-muted text-foreground",
-    success: "bg-success text-success-foreground",
-    warning: "bg-warning/40 text-warning-foreground",
-    danger: "bg-danger/25 text-danger-foreground",
+    success: "bg-success-soft text-success",
+    warning: "bg-warning-soft text-warning",
+    danger: "bg-danger-soft text-destructive",
     info: "bg-brand-soft text-brand",
   } as const;
   return (
-    <Card className="rounded-2xl border-border/70 shadow-card">
+    <Card className="rounded-xl border-border/70 shadow-card">
       <CardContent className="flex items-start justify-between gap-3 p-5">
         <div className="min-w-0">
           <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
@@ -61,7 +61,7 @@ export function Panel({
   className?: string;
 }) {
   return (
-    <Card className={cn("rounded-2xl border-border/70 shadow-card", className)}>
+    <Card className={cn("rounded-xl border-border/70 shadow-card", className)}>
       <CardHeader className="flex flex-row flex-wrap items-start justify-between gap-3 pb-3">
         <div>
           <CardTitle className="font-heading text-base font-semibold text-primary">
@@ -79,9 +79,9 @@ export function Panel({
 const STATUS_TONES: Record<string, string> = {
   neutral: "bg-muted text-muted-foreground",
   info: "bg-brand-soft text-brand",
-  success: "bg-success text-success-foreground",
-  warning: "bg-warning/40 text-warning-foreground",
-  danger: "bg-danger/25 text-danger-foreground",
+  success: "bg-success-soft text-success",
+  warning: "bg-warning-soft text-warning",
+  danger: "bg-danger-soft text-destructive",
   brand: "bg-primary text-primary-foreground",
 };
 
