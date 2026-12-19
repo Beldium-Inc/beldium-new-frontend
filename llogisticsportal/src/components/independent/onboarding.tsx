@@ -5,8 +5,10 @@ import * as React from "react";
 import { PageHeader } from "@/components/beldium/shell";
 import { Panel } from "@/components/beldium/stat-card";
 import { StatusBadge } from "@/components/beldium/status-badge";
+import { DataPlatformFields } from "@/components/data-platform-fields";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
+import { dataPlatformOf } from "@/lib/data-platform";
 import { submitIndependentToBackend } from "@/lib/independent/backend";
 import {
   IND_DECLARATIONS,
@@ -473,6 +475,10 @@ export function IndependentOnboarding() {
                   ),
                 )}
               </div>
+              <DataPlatformFields
+                value={dataPlatformOf(a.dataPlatform)}
+                onChange={(next) => update({ dataPlatform: next })}
+              />
               <div className="space-y-3 border-t border-border pt-5">
                 {IND_DECLARATIONS.map(([k, label]) => (
                   <CheckField

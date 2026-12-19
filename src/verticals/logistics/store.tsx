@@ -267,6 +267,7 @@ function toCheckSections(
       applicable: section?.applicable ?? true,
       hasData: Boolean(section && Object.keys(section.data).length > 0),
       data: section?.data ?? {},
+      ...(section?.pass_blockers ? { passBlockers: section.pass_blockers } : {}),
       reviewNotes: section?.review_notes ?? "",
       reviewedAt: section?.reviewed_at?.slice(0, 16).replace("T", " ") ?? "",
     };

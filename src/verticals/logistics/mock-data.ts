@@ -89,6 +89,8 @@ export interface CheckSection {
   hasData?: boolean;
   /** The details themselves, as the applicant saved them. */
   data?: Record<string, unknown>;
+  /** The back end's own reasons a pass would be refused, when it sends them. */
+  passBlockers?: string[];
   /** What the reviewer wrote at sign-off, and when. */
   reviewNotes?: string;
   reviewedAt?: string;
