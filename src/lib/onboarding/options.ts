@@ -209,7 +209,7 @@ export function useOnboardingOptions(sector: VerticalSlug | null): {
 const REGULATOR_ROLES: OnboardingRole[] = ["regulator-org", "regulator-officer"];
 
 /**
- * What warehouse.beldium.com offers: the warehouse operators themselves. They
+ * What warehousing.beldium.com offers: the warehouse operators themselves. They
  * register their company and facilities (the participant application, BE-O3)
  * or join a company already on Beldium. Compliance firms and regulators who
  * review warehouses sign up on the compliance site.
