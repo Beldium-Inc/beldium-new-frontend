@@ -1,7 +1,9 @@
-import { createFileRoute, redirect } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 
+import { VerticalHome } from "@/lib/vertical-home";
+
+// The desk roles land on the dashboard; a processing company lands on its own
+// workspace on processing.beldium.com.
 export const Route = createFileRoute("/processing/")({
-  beforeLoad: () => {
-    throw redirect({ to: "/processing/dashboard" });
-  },
+  component: () => <VerticalHome slug="processing" />,
 });

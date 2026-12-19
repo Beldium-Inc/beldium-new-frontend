@@ -9,12 +9,15 @@ import {
   financeUrl,
   isExportHost,
   isFinanceHost,
+  isProcessingHost,
   isQcHost,
   isWarehouseHost,
+  processingUrl,
   qcUrl,
   warehouseUrl,
 } from "@/lib/hosts";
 import { MINER_PORTAL_URL } from "@/lib/onboarding/options";
+import { ProcessingLanding } from "@/verticals/processing/landing";
 import { ExportLanding } from "@/verticals/export/landing";
 import { FinanceLanding } from "@/verticals/finance/landing";
 import { WarehouseLanding } from "@/verticals/warehousing/landing";
@@ -76,6 +79,8 @@ const highlights = [
 function EntryPage() {
   // warehouse.beldium.com is the warehouse operators' own front door.
   if (isWarehouseHost()) return <WarehouseLanding />;
+  // processing.beldium.com is the processing companies' own front door.
+  if (isProcessingHost()) return <ProcessingLanding />;
   // export.beldium.com is the exporters' own front door (the Export Hub).
   if (isExportHost()) return <ExportLanding />;
   // finance.beldium.com is the financing institutions' own front door.
@@ -147,6 +152,14 @@ function ComplianceEntryPage() {
               Go to the warehouse operator site
             </a>{" "}
             Receiving, inventory and releases have their own site.
+          </p>
+
+          <p className="mt-2 text-sm text-muted-foreground">
+            A mineral processing company or plant?{" "}
+            <a href={processingUrl("/")} className="font-semibold text-brand underline">
+              Go to the processing site
+            </a>{" "}
+            Facilities, intake, production batches and dispatch have their own site.
           </p>
 
           <p className="mt-2 text-sm text-muted-foreground">

@@ -30,7 +30,7 @@ import { useProcessingChecklist } from "@/lib/api/processing-queries";
 import type { ChecklistSection } from "@/lib/api/processing";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/processing/application")({
+export const Route = createFileRoute("/processing/processor/application")({
   head: () => ({
     meta: [
       { title: "My application · Beldium Processing Compliance" },
@@ -78,7 +78,7 @@ function ApplicationWorkspace() {
           />
           <div className="border-t border-border px-5 py-4 text-center">
             <Link
-              to="/processing/onboarding"
+              to="/processing/processor/onboarding"
               className="rounded-xl bg-primary px-4 py-2 text-xs font-medium text-primary-foreground"
             >
               Start an application
@@ -173,7 +173,7 @@ function Workspace({ reference }: { reference: string }) {
   return (
     <>
       {toast ? (
-        <div className="fixed top-20 right-6 z-50 max-w-sm rounded-2xl border border-border bg-card px-4 py-3 text-sm shadow-[0_18px_50px_-20px_rgba(16,30,61,0.5)]">
+        <div className="fixed top-20 right-6 z-50 max-w-sm rounded-xl border border-border bg-card px-4 py-3 text-sm shadow-raised">
           {toast}
         </div>
       ) : null}
@@ -261,7 +261,9 @@ function Workspace({ reference }: { reference: string }) {
             <PanelHeader title="Progress" subtitle="Toward a submittable application" />
             <div className="px-5 py-4">
               <div className="flex items-baseline justify-between">
-                <span className="text-3xl font-semibold">{application.completeness}%</span>
+                <span className="font-display text-2xl font-semibold">
+                  {application.completeness}%
+                </span>
                 <Pill tone={submittable ? "success" : "warning"}>
                   {submittable
                     ? "Ready to submit"

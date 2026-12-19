@@ -7,8 +7,10 @@ import {
   financeUrl,
   isExportHost,
   isFinanceHost,
+  isProcessingHost,
   isQcHost,
   isWarehouseHost,
+  processingUrl,
   qcUrl,
   warehouseUrl,
 } from "@/lib/hosts";
@@ -23,18 +25,20 @@ function SectorPage() {
   const selected = sector ?? "mining";
 
   // qualitycontrol.beldium.com only onboards Quality & Control accounts,
-  // warehouse.beldium.com only warehouse operators, export.beldium.com only
-  // exporters and finance.beldium.com only financing institutions: skip the
-  // chooser on all four.
+  // warehouse.beldium.com only warehouse operators, processing.beldium.com only
+  // processing companies, export.beldium.com only exporters and
+  // finance.beldium.com only financing institutions: skip the chooser on all five.
   const siteSector = isQcHost()
     ? "quality"
     : isWarehouseHost()
       ? "warehousing"
-      : isExportHost()
-        ? "export"
-        : isFinanceHost()
-          ? "finance"
-          : null;
+      : isProcessingHost()
+        ? "processing"
+        : isExportHost()
+          ? "export"
+          : isFinanceHost()
+            ? "finance"
+            : null;
   React.useEffect(() => {
     if (siteSector) {
       setSector(siteSector);
@@ -109,6 +113,15 @@ function SectorPage() {
         Running a warehouse, depot or bonded store?{" "}
         <a href={warehouseUrl("/onboarding/sector")} className="font-semibold text-brand underline">
           Register on the warehouse operator site
+        </a>
+      </p>
+      <p className="mt-2 text-sm text-muted-foreground">
+        Registering a processing company or plant?{" "}
+        <a
+          href={processingUrl("/onboarding/sector")}
+          className="font-semibold text-brand underline"
+        >
+          Register on the processing site
         </a>
       </p>
       <p className="mt-2 text-sm text-muted-foreground">

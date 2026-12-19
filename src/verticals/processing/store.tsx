@@ -76,6 +76,28 @@ import {
 
 export type Role = "operator" | "processor" | "regulator";
 
+/**
+ * A processor reads its records in its own workspace, so a notification that
+ * points at a desk screen is pointed at the processor's copy instead, or loses
+ * its link where the processor has none (environmental alerts).
+ */
+function forProcessor(n: Notification): Notification {
+  if (!n.target) return n;
+  const desk = n.target.to;
+  const to = desk.startsWith("/processing/nonconformities")
+    ? "/processing/processor/findings"
+    : desk.startsWith("/processing/inspections")
+      ? "/processing/processor/inspections"
+      : desk.startsWith("/processing/applications")
+        ? "/processing/processor/application"
+        : null;
+  if (!to) return { ...n, target: null };
+  return {
+    ...n,
+    target: to === "/processing/processor/application" ? { to } : { ...n.target, to },
+  };
+}
+
 export type SessionUser = {
   role: Role;
   name: string;
@@ -468,7 +490,9 @@ export function AppStateProvider({
     kpiTrend: dashboard.data?.kpi_trend ?? [],
     regionalCompliance: (dashboard.data?.regional_compliance ?? []).map(toRegionalRow),
     expiringDocs: (dashboard.data?.expiring_documents ?? []).map(toExpiringDoc),
-    notifications: (dashboard.data?.notifications ?? []).map(toNotification),
+    notifications: (dashboard.data?.notifications ?? [])
+      .map(toNotification)
+      .map((n) => (effectiveRole === "processor" ? forProcessor(n) : n)),
 
     isLoading,
     error: firstError instanceof ApiError ? firstError : null,
