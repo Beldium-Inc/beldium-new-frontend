@@ -1,7 +1,9 @@
 import { runPool } from "../batch";
+import { dataPlatformPayload } from "../data-platform";
 import { formatPhoneNumber } from "../phone";
 import {
   getState,
+  orgDataPlatform,
   recordServerId,
   requiredDomains,
   type DraftState,
@@ -114,11 +116,12 @@ function sectionData(d: DraftState): Record<LogisticsDomainKey, Record<string, u
     },
     data: {
       tracking: cap.tracking,
-      active_tracking: answers["Do vehicles have active tracking?"],
       trackers: d.vehicles
         .filter((v) => v.trackerId)
         .map((v) => ({ registration: v.registration, tracker: v.trackerId })),
       declarations: d.declarations,
+      // The same field ids the independent path sends and the reviewer checks.
+      ...dataPlatformPayload(orgDataPlatform(d)),
     },
   };
 }
