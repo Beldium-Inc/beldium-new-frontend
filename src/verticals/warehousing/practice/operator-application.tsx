@@ -167,7 +167,7 @@ export function OperatorApplicationWizard({
             <p className="text-xs font-semibold uppercase tracking-wide text-brand">
               Operator registration
             </p>
-            <h2 className="mt-1 font-heading text-lg font-semibold text-primary">
+            <h2 className="mt-1 font-display text-lg font-semibold text-primary">
               Your warehousing organization
             </h2>
           </div>

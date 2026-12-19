@@ -147,7 +147,10 @@ export function ActivateReviewer() {
             ]}
           />
           {error ? (
-            <p role="alert" className="rounded-xl bg-danger/15 p-3 text-sm text-danger-foreground">
+            <p
+              role="alert"
+              className="rounded-xl border border-destructive/40 bg-destructive/10 p-3 text-sm text-foreground"
+            >
               {error}
             </p>
           ) : null}
@@ -252,7 +255,7 @@ export function ReviewerOnboarding() {
             <p className="text-xs font-semibold uppercase tracking-wide text-brand">
               Compliance onboarding
             </p>
-            <h2 className="mt-1 font-heading text-lg font-semibold text-primary">
+            <h2 className="mt-1 font-display text-lg font-semibold text-primary">
               Your verification responsibilities
             </h2>
           </div>

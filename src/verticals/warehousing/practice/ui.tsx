@@ -36,7 +36,7 @@ export function PracticeBanner({ children }: { children?: React.ReactNode }) {
   return (
     <div
       role="note"
-      className="flex items-start gap-2.5 rounded-xl border border-warning/60 bg-warning/15 px-4 py-3 text-xs leading-relaxed text-warning-foreground"
+      className="flex items-start gap-2.5 rounded-xl border border-warning/40 bg-warning/10 px-4 py-3 text-xs leading-relaxed text-foreground"
     >
       <FlaskConical className="mt-0.5 size-4 shrink-0" />
       <p>
@@ -132,7 +132,7 @@ export function ErrorList({ title, errors }: { title: string; errors: string[] }
   return (
     <div
       role="alert"
-      className="rounded-xl border border-danger/40 bg-danger/10 p-4 text-sm text-danger-foreground"
+      className="rounded-xl border border-destructive/40 bg-destructive/10 p-4 text-sm text-foreground"
     >
       <p className="font-medium">{title}</p>
       <ul className="mt-2 list-inside list-disc space-y-0.5">

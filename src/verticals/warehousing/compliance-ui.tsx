@@ -19,7 +19,7 @@ export function StatCard({
     default: "bg-muted text-foreground",
     success: "bg-success text-success-foreground",
     warning: "bg-warning/40 text-warning-foreground",
-    danger: "bg-danger/25 text-danger-foreground",
+    danger: "bg-destructive/25 text-destructive-foreground",
     info: "bg-brand-soft text-brand",
   } as const;
   return (
@@ -81,7 +81,7 @@ const STATUS_TONES: Record<string, string> = {
   info: "bg-brand-soft text-brand",
   success: "bg-success text-success-foreground",
   warning: "bg-warning/40 text-warning-foreground",
-  danger: "bg-danger/25 text-danger-foreground",
+  danger: "bg-destructive/25 text-destructive-foreground",
   brand: "bg-primary text-primary-foreground",
 };
 
