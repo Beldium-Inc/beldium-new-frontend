@@ -44,9 +44,16 @@ export const Route = createFileRoute("/signup")({
 
 /**
  * The backend's onboarding_role choices have no logistics value, so like
- * Miner Hub this role only decides which onboarding path the portal walks
- * the person through after verification. It is not sent to /auth/register/.
+ * Miner Hub this role decides which onboarding path the portal walks the
+ * person through after verification. It is sent to /auth/register/ only as
+ * registration_path, which the welcome email uses for its Continue link.
  */
+const REGISTRATION_PATH: Record<SignupRole, "organisation" | "independent" | "join"> = {
+  org_admin: "organisation",
+  independent: "independent",
+  org_staff: "join",
+};
+
 const roles: { id: SignupRole; icon: typeof Building2; title: string; body: string }[] = [
   {
     id: "org_admin",
@@ -134,6 +141,7 @@ function SignupPage() {
         first_name: firstName ?? "",
         last_name: rest.join(" "),
         phone_number: phone,
+        registration_path: REGISTRATION_PATH[role],
       });
       navigate({
         to: "/verify",

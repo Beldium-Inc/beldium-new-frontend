@@ -30,6 +30,7 @@ export function seatFor(sector: VerticalSlug, role: OnboardingRole | null): stri
       mining: "miner",
       processing: "processor",
       warehousing: "operator",
+      finance: "operator",
       export: "exporter",
       marketplace: "buyer",
       logistics: "partner",

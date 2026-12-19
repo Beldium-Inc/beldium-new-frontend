@@ -37,7 +37,9 @@ import { governanceSeat, pendingGovernanceInvitation } from "@/verticals/governa
 import {
   complianceUrl,
   exportUrl,
+  financeUrl,
   isExportHost,
+  isFinanceHost,
   isQcHost,
   isWarehouseHost,
   qcUrl,
@@ -62,6 +64,7 @@ import { cn } from "@/lib/utils";
 import { BeldiumLogo } from "@/components/beldium-logo";
 import { fetchQualityCapabilities } from "@/lib/api/quality";
 import { siteTitle } from "@/lib/site-title";
+import { handOffEmail } from "@/lib/email-handoff";
 
 export const Route = createFileRoute("/signin")({
   ssr: false,
@@ -96,21 +99,27 @@ const ON_WAREHOUSE_HOST = typeof window !== "undefined" && isWarehouseHost();
 // export.beldium.com (the Export Hub) only signs exporters in. The compliance
 // operators and regulators who verify exporters sign in on the compliance site.
 const ON_EXPORT_HOST = typeof window !== "undefined" && isExportHost();
+// finance.beldium.com only signs financing institutions in. The compliance
+// partners and regulators who verify them sign in on the compliance site.
+const ON_FINANCE_HOST = typeof window !== "undefined" && isFinanceHost();
 // A site with one sector opens straight on it, with no sector chooser.
-const SINGLE_SECTOR_SITE = ON_QC_HOST || ON_WAREHOUSE_HOST || ON_EXPORT_HOST;
+const SINGLE_SECTOR_SITE = ON_QC_HOST || ON_WAREHOUSE_HOST || ON_EXPORT_HOST || ON_FINANCE_HOST;
 const COMPLIANCE_VERTICALS: Vertical[] = ON_QC_HOST
   ? ALL_VERTICALS.filter((v) => v.slug === "quality")
   : ON_WAREHOUSE_HOST
     ? ALL_VERTICALS.filter((v) => v.slug === "warehousing")
     : ON_EXPORT_HOST
       ? ALL_VERTICALS.filter((v) => v.slug === "export")
-      : COMPLIANCE_SITE_VERTICALS;
+      : ON_FINANCE_HOST
+        ? ALL_VERTICALS.filter((v) => v.slug === "finance")
+        : COMPLIANCE_SITE_VERTICALS;
 const QC_VERTICAL = ALL_VERTICALS.find((v) => v.slug === "quality") ?? null;
 const SITE_VERTICAL = SINGLE_SECTOR_SITE ? (COMPLIANCE_VERTICALS[0] ?? null) : null;
 
 /** The roles this site signs people in to for a sector. */
 function siteRoles(vertical: Vertical) {
-  if (ON_WAREHOUSE_HOST) return vertical.roles.filter((r) => r.id === "operator");
+  if (ON_WAREHOUSE_HOST || ON_FINANCE_HOST)
+    return vertical.roles.filter((r) => r.id === "operator");
   if (ON_EXPORT_HOST) return vertical.roles.filter((r) => r.id === "exporter");
   return signInRoles(vertical);
 }
@@ -123,6 +132,7 @@ const VERTICAL_ICON: Record<VerticalSlug, React.ElementType> = {
   export: Ship,
   quality: FlaskConical,
   warehousing: Warehouse,
+  finance: Landmark,
   logistics: Truck,
   marketplace: Store,
   governance: Scale,
@@ -210,7 +220,8 @@ function SignInPage() {
       // the signup code rather than making them guess at their credentials.
       if (error instanceof ApiError && error.code === "email_not_verified") {
         toast.error("Verify your email address to finish setting up this account.");
-        navigate({ to: "/onboarding/verify", search: { email: address } });
+        handOffEmail(address);
+        navigate({ to: "/onboarding/verify" });
         return;
       }
       toast.error(error instanceof ApiError ? error.message : "Sign-in failed. Please try again.");
@@ -447,7 +458,9 @@ function SignInPage() {
                     ? "Warehouse Operators"
                     : ON_EXPORT_HOST
                       ? "Export Hub"
-                      : "Compliance Platform"}
+                      : ON_FINANCE_HOST
+                        ? "Finance Hub"
+                        : "Compliance Platform"}
               </p>
             </div>
           </Link>
@@ -460,7 +473,9 @@ function SignInPage() {
                   ? "Run your warehouse: receiving, custody, inventory and releases"
                   : ON_EXPORT_HOST
                     ? "Verified mineral exports, on one record."
-                    : "Compliance assurance across the minerals value chain"}
+                    : ON_FINANCE_HOST
+                      ? "Connecting verified mineral transactions to institutional capital"
+                      : "Compliance assurance across the minerals value chain"}
             </h1>
             <p className="max-w-lg text-sm leading-relaxed text-primary-foreground/75">
               {ON_QC_HOST
@@ -469,7 +484,9 @@ function SignInPage() {
                   ? "Mineral warehouses, depots and bonded stores record every lot they receive, where it sits and when it leaves, and keep their accreditation in order with Beldium's compliance partners."
                   : ON_EXPORT_HOST
                     ? "Register your exporting organisation, establish compliance readiness, declare mineral consignments and manage export verification from a single Beldium workspace."
-                    : "Beldium verifies operators, interrogates evidence section by section, and issues an independent compliance verification record at every stage, from pit to port."}
+                    : ON_FINANCE_HOST
+                      ? "Banks, DFIs, credit funds and commodity financiers assess verified mineral collateral, run due diligence and structure facilities, with independent verification by Beldium's finance compliance partners."
+                      : "Beldium verifies operators, interrogates evidence section by section, and issues an independent compliance verification record at every stage, from pit to port."}
             </p>
           </div>
 
@@ -484,7 +501,9 @@ function SignInPage() {
                   ? "Operator role"
                   : ON_EXPORT_HOST
                     ? "Exporter role"
-                    : "Partner roles",
+                    : ON_FINANCE_HOST
+                      ? "Institution role"
+                      : "Partner roles",
               ],
               [
                 stats.data ? stats.data.verified_organisations.toLocaleString() : "-",
@@ -679,6 +698,14 @@ function SignInPage() {
                   </a>
                 </p>
               )}
+              {!SINGLE_SECTOR_SITE && (
+                <p className="mt-2 text-center text-xs text-muted-foreground">
+                  A bank or financing institution?{" "}
+                  <a href={financeUrl("/signin")} className="font-medium text-brand underline">
+                    Sign in on the Finance Hub
+                  </a>
+                </p>
+              )}
 
               <p className="mt-7 text-center text-xs text-muted-foreground">
                 New to Beldium?{" "}
@@ -708,7 +735,9 @@ function SignInPage() {
                     ? "Warehouse operator sign in"
                     : ON_EXPORT_HOST
                       ? "Sign in to Beldium Export Hub"
-                      : picked.name}
+                      : ON_FINANCE_HOST
+                        ? "Financing institution sign in"
+                        : picked.name}
               </h2>
               <p className="mt-1 text-sm text-muted-foreground">
                 {serverRoles
@@ -717,7 +746,9 @@ function SignInPage() {
                     ? "Sign in with the account you registered for your warehouse."
                     : ON_EXPORT_HOST
                       ? "One sign-in for your exporting organisation. Your workspace adapts to your role and compliance verification status."
-                      : "Choose the role you hold, then sign in. You can sign out and switch at any time."}
+                      : ON_FINANCE_HOST
+                        ? "Sign in with the account you registered for your institution."
+                        : "Choose the role you hold, then sign in. You can sign out and switch at any time."}
               </p>
 
               <div className={cn("mt-6 space-y-3", serverRoles && "hidden")}>
@@ -788,7 +819,7 @@ function SignInPage() {
                 </label>
                 <Link
                   to="/forgot-password"
-                  search={email.trim() ? { email: email.trim() } : {}}
+                  onClick={() => handOffEmail(email)}
                   className="text-xs font-medium text-brand underline"
                 >
                   Forgot password?
@@ -803,7 +834,7 @@ function SignInPage() {
               >
                 {submitting
                   ? "Signing in…"
-                  : `Sign in to ${ON_WAREHOUSE_HOST ? "your warehouse" : ON_EXPORT_HOST ? "the Export Hub" : picked.name}`}
+                  : `Sign in to ${ON_WAREHOUSE_HOST ? "your warehouse" : ON_EXPORT_HOST ? "the Export Hub" : ON_FINANCE_HOST ? "your institution" : picked.name}`}
               </Button>
 
               {picked.slug === "governance" ? (

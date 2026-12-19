@@ -6,7 +6,9 @@ import { Button } from "@/components/ui/button";
 import { BeldiumLogo } from "@/components/beldium-logo";
 import {
   exportUrl,
+  financeUrl,
   isExportHost,
+  isFinanceHost,
   isQcHost,
   isWarehouseHost,
   qcUrl,
@@ -14,6 +16,7 @@ import {
 } from "@/lib/hosts";
 import { MINER_PORTAL_URL } from "@/lib/onboarding/options";
 import { ExportLanding } from "@/verticals/export/landing";
+import { FinanceLanding } from "@/verticals/finance/landing";
 import { WarehouseLanding } from "@/verticals/warehousing/landing";
 import { readStoredSession, useSession } from "@/lib/session";
 import { COMPLIANCE_SITE_VERTICALS, homeFor } from "@/lib/verticals";
@@ -75,6 +78,8 @@ function EntryPage() {
   if (isWarehouseHost()) return <WarehouseLanding />;
   // export.beldium.com is the exporters' own front door (the Export Hub).
   if (isExportHost()) return <ExportLanding />;
+  // finance.beldium.com is the financing institutions' own front door.
+  if (isFinanceHost()) return <FinanceLanding />;
   return <ComplianceEntryPage />;
 }
 
@@ -150,6 +155,14 @@ function ComplianceEntryPage() {
               Go to the Export Hub
             </a>{" "}
             Exporters register and prepare shipments on their own site.
+          </p>
+
+          <p className="mt-2 text-sm text-muted-foreground">
+            A bank, DFI or financing institution?{" "}
+            <a href={financeUrl("/")} className="font-semibold text-brand underline">
+              Go to the Finance Hub
+            </a>{" "}
+            Financing institutions apply and work on their own site.
           </p>
 
           <div className="mt-12 grid gap-4 sm:grid-cols-3">

@@ -27,8 +27,9 @@ import type {
   VerificationState,
 } from "./types";
 import { VERTICAL_BY_SLUG, type VerticalSlug } from "../verticals";
+import { ONBOARDING_STORAGE_KEY } from "./draft-storage";
 
-const STORAGE_KEY = "beldium.onboarding.v1";
+const STORAGE_KEY = ONBOARDING_STORAGE_KEY;
 
 function stamp() {
   const d = new Date();

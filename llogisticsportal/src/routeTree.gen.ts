@@ -14,6 +14,7 @@ import { Route as ApplicationRouteImport } from './routes/application'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CareersRouteImport } from './routes/careers'
 import { Route as IndependentRouteRouteImport } from './routes/independent/route'
+import { Route as InvitationRouteImport } from './routes/invitation'
 import { Route as JoinOrganizationRouteImport } from './routes/join-organization'
 import { Route as PortalRouteRouteImport } from './routes/portal/route'
 import { Route as SignInRouteImport } from './routes/sign-in'
@@ -84,6 +85,11 @@ const CareersRoute = CareersRouteImport.update({
 const IndependentRouteRoute = IndependentRouteRouteImport.update({
   id: '/independent',
   path: '/independent',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InvitationRoute = InvitationRouteImport.update({
+  id: '/invitation',
+  path: '/invitation',
   getParentRoute: () => rootRouteImport,
 } as any)
 const JoinOrganizationRoute = JoinOrganizationRouteImport.update({
@@ -328,6 +334,7 @@ export interface FileRoutesByFullPath {
   '/application': typeof ApplicationRoute
   '/auth': typeof AuthRoute
   '/careers': typeof CareersRouteWithChildren
+  '/invitation': typeof InvitationRoute
   '/join-organization': typeof JoinOrganizationRoute
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
@@ -378,6 +385,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/application': typeof ApplicationRoute
   '/auth': typeof AuthRoute
+  '/invitation': typeof InvitationRoute
   '/join-organization': typeof JoinOrganizationRoute
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
@@ -432,6 +440,7 @@ export interface FileRoutesById {
   '/application': typeof ApplicationRoute
   '/auth': typeof AuthRoute
   '/careers': typeof CareersRouteWithChildren
+  '/invitation': typeof InvitationRoute
   '/join-organization': typeof JoinOrganizationRoute
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
@@ -487,6 +496,7 @@ export interface FileRouteTypes {
     | '/application'
     | '/auth'
     | '/careers'
+    | '/invitation'
     | '/join-organization'
     | '/sign-in'
     | '/sign-up'
@@ -537,6 +547,7 @@ export interface FileRouteTypes {
     | '/'
     | '/application'
     | '/auth'
+    | '/invitation'
     | '/join-organization'
     | '/sign-in'
     | '/sign-up'
@@ -590,6 +601,7 @@ export interface FileRouteTypes {
     | '/application'
     | '/auth'
     | '/careers'
+    | '/invitation'
     | '/join-organization'
     | '/sign-in'
     | '/sign-up'
@@ -644,6 +656,7 @@ export interface RootRouteChildren {
   ApplicationRoute: typeof ApplicationRoute
   AuthRoute: typeof AuthRoute
   CareersRoute: typeof CareersRouteWithChildren
+  InvitationRoute: typeof InvitationRoute
   JoinOrganizationRoute: typeof JoinOrganizationRoute
   SignInRoute: typeof SignInRoute
   SignUpRoute: typeof SignUpRoute
@@ -688,6 +701,13 @@ declare module '@tanstack/react-router' {
       path: '/independent'
       fullPath: '/independent'
       preLoaderRoute: typeof IndependentRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/invitation': {
+      id: '/invitation'
+      path: '/invitation'
+      fullPath: '/invitation'
+      preLoaderRoute: typeof InvitationRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/join-organization': {
@@ -1127,6 +1147,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApplicationRoute: ApplicationRoute,
   AuthRoute: AuthRoute,
   CareersRoute: CareersRouteWithChildren,
+  InvitationRoute: InvitationRoute,
   JoinOrganizationRoute: JoinOrganizationRoute,
   SignInRoute: SignInRoute,
   SignUpRoute: SignUpRoute,

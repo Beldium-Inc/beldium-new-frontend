@@ -1,5 +1,6 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
+import { z } from "zod";
 
 import { AuthLayout } from "@/components/auth-layout";
 import { Button } from "@/components/ui/button";
@@ -14,6 +15,9 @@ const description =
   "Universal sign-in for logistics operators, fleet managers and organisation staff.";
 
 export const Route = createFileRoute("/auth")({
+  // Set when the person came from an invitation link, so they go back to it
+  // after signing in and the invitation is accepted.
+  validateSearch: z.object({ invitation: z.string().optional() }),
   head: () => ({
     meta: [
       { title },
@@ -30,6 +34,7 @@ export const Route = createFileRoute("/auth")({
 function AuthPage() {
   const { signIn, completeMfa } = useAuth();
   const navigate = useNavigate();
+  const { invitation } = Route.useSearch();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -38,6 +43,11 @@ function AuthPage() {
   const [mfaToken, setMfaToken] = useState<string | null>(null);
   const [code, setCode] = useState("");
   const [useBackupCode, setUseBackupCode] = useState(false);
+
+  function goOn() {
+    if (invitation) navigate({ to: "/invitation", search: { token: invitation } });
+    else navigate({ to: "/portal" });
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -54,7 +64,7 @@ function AuthPage() {
         setPassword("");
         return;
       }
-      navigate({ to: "/portal" });
+      goOn();
     } catch (cause) {
       if (cause instanceof ApiError && cause.code === "email_not_verified") {
         navigate({ to: "/verify", search: { email: email.trim() } });
@@ -82,7 +92,7 @@ function AuthPage() {
     setSubmitting(true);
     try {
       await completeMfa({ mfaToken, code: value });
-      navigate({ to: "/portal" });
+      goOn();
     } catch (cause) {
       if (
         cause instanceof ApiError &&
