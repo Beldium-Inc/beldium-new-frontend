@@ -131,6 +131,18 @@ function ComplianceEntryPage() {
           </div>
 
           <p className="mt-4 text-sm text-muted-foreground">
+            Invited as a compliance reviewer? Activate your invitation for{" "}
+            <Link to="/warehousing/partner/activate" className="font-semibold text-brand underline">
+              warehousing
+            </Link>{" "}
+            or{" "}
+            <Link to="/processing/activate" className="font-semibold text-brand underline">
+              processing
+            </Link>
+            .
+          </p>
+
+          <p className="mt-2 text-sm text-muted-foreground">
             Registering as a miner or mining organisation?{" "}
             <a href={MINER_PORTAL_URL} className="font-semibold text-brand underline">
               Go to the Miner Portal

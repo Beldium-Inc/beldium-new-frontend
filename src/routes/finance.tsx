@@ -1,4 +1,4 @@
-import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
 
 import { BeldiumProvider } from "@/verticals/finance/store";
@@ -8,6 +8,7 @@ import {
   goToFinanceHost,
   isFinanceHost,
   isOtherBeldiumHost,
+  keepSideOnItsSite,
 } from "@/lib/hosts";
 import { useSession } from "@/lib/session";
 import { roleIn } from "@/lib/verticals";
@@ -29,6 +30,18 @@ export const Route = createFileRoute("/finance")({
 function FinanceLayout() {
   const { session, hydrated } = useSession();
   const navigate = useNavigate();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+
+  // Institution pages live on finance.beldium.com, partner and regulator pages
+  // on the compliance site, for everyone.
+  useEffect(() => {
+    const userSide = /^\/finance\/operator(\/|$)/.test(pathname)
+      ? true
+      : /^\/finance\/(partner|regulator)(\/|$)/.test(pathname)
+        ? false
+        : null;
+    keepSideOnItsSite(userSide, isFinanceHost(), goToFinanceHost);
+  }, [pathname]);
 
   const role = session?.vertical === "finance" ? session.role : null;
   const valid = role !== null && roleIn("finance", role) !== undefined;

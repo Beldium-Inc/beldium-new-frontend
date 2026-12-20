@@ -13,7 +13,6 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { BeldiumLogo } from "@/components/beldium-logo";
-import { complianceUrl } from "@/lib/hosts";
 import { useSession } from "@/lib/session";
 import { homeFor } from "@/lib/verticals";
 
@@ -177,13 +176,6 @@ export function ExportLanding() {
             </div>
           </div>
         </section>
-
-        <p className="mt-10 text-center text-sm text-muted-foreground">
-          A compliance operator or regulator verifying exporters?{" "}
-          <a href={complianceUrl("/signin")} className="font-semibold text-brand underline">
-            Go to the compliance site
-          </a>
-        </p>
       </main>
     </div>
   );

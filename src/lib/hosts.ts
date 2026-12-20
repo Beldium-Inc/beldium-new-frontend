@@ -278,3 +278,24 @@ export function safeBeldiumRedirect(target: string): string | null {
   }
   return null;
 }
+
+/**
+ * Keeps each side of a sector on its own site, signed in or not. A page of
+ * the sector's own companies (operators, processors, exporters, financing
+ * institutions) opened on the compliance site moves to the sector's site, and
+ * a compliance page (desk, partner, regulator, reviewer activation) opened on
+ * the sector's site moves to the compliance site, keeping the path. Pages
+ * both sides share pass `null` and stay where they are. Localhost and preview
+ * URLs never move.
+ */
+export function keepSideOnItsSite(
+  userSide: boolean | null,
+  onSectorSite: boolean,
+  goToSectorSite: (path: string) => void,
+): void {
+  if (userSide === null || typeof window === "undefined") return;
+  const { pathname, search, hash } = window.location;
+  const path = `${pathname}${search}${hash}`;
+  if (userSide && isOtherBeldiumHost()) goToSectorSite(path);
+  else if (!userSide && onSectorSite) goToComplianceHost(path);
+}

@@ -1,4 +1,4 @@
-import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
 
 import { DemoProvider } from "@/verticals/warehousing/store";
@@ -8,6 +8,7 @@ import {
   goToWarehouseHost,
   isOtherBeldiumHost,
   isWarehouseHost,
+  keepSideOnItsSite,
 } from "@/lib/hosts";
 import { useSession } from "@/lib/session";
 import { useSignOut } from "@/lib/sign-out";
@@ -31,6 +32,18 @@ function WarehousingLayout() {
   const { session, hydrated } = useSession();
   const signOut = useSignOut();
   const navigate = useNavigate();
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+
+  // Operator pages live on warehousing.beldium.com, partner, regulator and
+  // reviewer activation pages on the compliance site, for everyone.
+  useEffect(() => {
+    const userSide = /^\/warehousing\/operator(\/|$)/.test(pathname)
+      ? true
+      : /^\/warehousing\/(partner|regulator)(\/|$)/.test(pathname)
+        ? false
+        : null;
+    keepSideOnItsSite(userSide, isWarehouseHost(), goToWarehouseHost);
+  }, [pathname]);
 
   const role = session?.vertical === "warehousing" ? session.role : null;
   const valid = role !== null && roleIn("warehousing", role) !== undefined;
