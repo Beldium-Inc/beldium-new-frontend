@@ -53,7 +53,7 @@ function RequestsPage() {
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--brand)] px-3 py-2 text-xs font-medium text-white hover:bg-[var(--brand)]/90"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-xs font-medium text-white hover:bg-brand/90"
           >
             <MessageSquareWarning className="h-3.5 w-3.5" /> New request
           </button>
@@ -69,8 +69,8 @@ function RequestsPage() {
             className={
               "rounded-full border px-3 py-1 text-xs font-medium transition " +
               (status === s
-                ? "border-[var(--brand)] bg-[var(--brand)] text-white"
-                : "border-border bg-card text-muted-foreground hover:border-[var(--link)]/50")
+                ? "border-brand bg-brand text-white"
+                : "border-border bg-card text-muted-foreground hover:border-link/50")
             }
           >
             {s}
@@ -82,9 +82,7 @@ function RequestsPage() {
         {rows.map((r) => (
           <Panel key={r.id} bodyClassName="p-5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-display text-sm font-semibold text-[var(--brand)]">
-                {r.reason}
-              </span>
+              <span className="font-display text-sm font-semibold text-brand">{r.reason}</span>
               <Pill
                 tone={
                   r.status === "Open" ? "warning" : r.status === "Responded" ? "info" : "success"
@@ -96,7 +94,7 @@ function RequestsPage() {
                 to="/logistics/operator/applications/$companyId"
                 params={{ companyId: r.companyId }}
                 search={{ tab: "requests" }}
-                className="text-xs font-medium text-[var(--link)] hover:underline"
+                className="text-xs font-medium text-link hover:underline"
               >
                 {r.company}
               </Link>
@@ -116,10 +114,8 @@ function RequestsPage() {
               ))}
             </ul>
             {r.response ? (
-              <div className="mt-3 rounded-lg border border-[#b9d3fb] bg-[var(--brand-soft)]/50 px-3 py-2 text-xs">
-                <p className="font-medium text-[var(--brand)]">
-                  Partner response · {r.response.at}
-                </p>
+              <div className="mt-3 rounded-lg border border-brand-soft bg-brand-soft/50 px-3 py-2 text-xs">
+                <p className="font-medium text-brand">Partner response · {r.response.at}</p>
                 <p className="mt-0.5 text-muted-foreground">{r.response.message}</p>
                 {(r.response.fileNames ?? []).map((f) => (
                   <Link
@@ -127,7 +123,7 @@ function RequestsPage() {
                     to="/logistics/operator/applications/$companyId"
                     params={{ companyId: r.companyId }}
                     search={{ tab: "documents", doc: f.id }}
-                    className="mt-1 flex items-center gap-1.5 text-[var(--link)] hover:underline"
+                    className="mt-1 flex items-center gap-1.5 text-link hover:underline"
                   >
                     <FileText className="h-3 w-3" /> {f.name}
                   </Link>

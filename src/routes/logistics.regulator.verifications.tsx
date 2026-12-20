@@ -68,7 +68,7 @@ function RegulatorVerifications() {
               {rows.map(({ doc, company, record }) => (
                 <tr key={`${company.id}-${doc.id}`} className="align-top hover:bg-muted/40">
                   <td className="px-5 py-3">
-                    <p className="text-sm font-medium text-[var(--brand)]">{doc.name}</p>
+                    <p className="text-sm font-medium text-brand">{doc.name}</p>
                     <p className="text-[11px] text-muted-foreground">
                       {doc.category}
                       {doc.reviewedAt ? ` · ${doc.reviewedAt}` : ""}

@@ -103,7 +103,7 @@ export function AppShell({
             to="/marketplace/dashboard"
             className={cn("flex items-center gap-2.5", collapsed && "lg:justify-center")}
           >
-            <BeldiumLogo className="size-10 shrink-0 rounded-3xl" />
+            <BeldiumLogo className="size-10 shrink-0 rounded-xl" />
             <span
               className={cn(
                 "font-display text-base leading-tight font-semibold",
@@ -136,7 +136,7 @@ export function AppShell({
                 to={item.to}
                 title={collapsed ? item.label : undefined}
                 className={cn(
-                  "relative flex items-center gap-3 rounded-3xl px-3 py-2.5 text-sm font-medium transition-colors",
+                  "relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
                   collapsed && "lg:justify-center",
                   active
                     ? "bg-secondary text-secondary-foreground"

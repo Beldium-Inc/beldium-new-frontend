@@ -4,11 +4,11 @@ import type { ReactNode } from "react";
 type Tone = "neutral" | "info" | "success" | "warning" | "danger" | "brand";
 
 const toneClass: Record<Tone, string> = {
-  neutral: "bg-muted text-muted-foreground border-border",
-  info: "bg-brand-soft text-brand border-brand-soft",
-  success: "bg-success/50 text-success-foreground border-success",
-  warning: "bg-warning/30 text-warning-foreground border-warning/60",
-  danger: "bg-danger/25 text-danger-foreground border-danger/60",
+  neutral: "bg-secondary text-secondary-foreground border-border",
+  info: "bg-accent text-accent-foreground border-transparent",
+  success: "bg-success-soft text-success-foreground border-transparent",
+  warning: "bg-warning-soft text-warning-foreground border-transparent",
+  danger: "bg-danger-soft text-destructive border-transparent",
   brand: "bg-brand text-brand-foreground border-brand",
 };
 

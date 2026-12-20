@@ -139,7 +139,7 @@ function ApplicationReview() {
   return (
     <>
       {toast ? (
-        <div className="fixed top-20 right-6 z-50 rounded-2xl border border-border bg-card px-4 py-3 text-sm shadow-[0_18px_50px_-20px_rgba(16,30,61,0.5)]">
+        <div className="fixed top-20 right-6 z-50 rounded-xl border border-border bg-card px-4 py-3 text-sm shadow-card">
           <span className="flex items-center gap-2">
             <CheckCircle2 className="size-4 text-success-foreground" /> {toast}
           </span>
@@ -177,7 +177,7 @@ function ApplicationReview() {
             </div>
           </div>
 
-          <div className="w-full max-w-xs space-y-3 rounded-2xl border border-border bg-card p-4">
+          <div className="w-full max-w-xs space-y-3 rounded-xl border border-border bg-card p-4">
             <div className="flex items-center justify-between">
               <p className="text-xs font-medium text-muted-foreground">Composite risk score</p>
               <Pill
@@ -292,7 +292,7 @@ function ApplicationReview() {
               </p>
             ) : null}
 
-            <dl className="mt-4 divide-y divide-border rounded-2xl border border-border">
+            <dl className="mt-4 divide-y divide-border rounded-xl border border-border">
               {section.fields.map((f) => (
                 <div key={f.label} className="flex flex-wrap items-center gap-2 px-4 py-3">
                   <dt className="min-w-52 text-xs text-muted-foreground">{f.label}</dt>
@@ -559,7 +559,7 @@ function ApplicationReview() {
       {modal?.kind === "doc" ? (
         <Modal title={modal.doc.name} onClose={() => setModal(null)}>
           <div className="grid gap-4 sm:grid-cols-[1fr_200px]">
-            <div className="flex h-72 flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-muted/50 text-center">
+            <div className="flex h-72 flex-col items-center justify-center rounded-xl border border-dashed border-border bg-muted/50 text-center">
               <FileText className="size-8 text-muted-foreground" />
               <p className="mt-2 text-xs font-medium">Document preview</p>
               <p className="mt-1 max-w-56 text-[11px] text-muted-foreground">
@@ -710,7 +710,7 @@ function ActionBtn({
 }) {
   const tones = {
     success: "border-success bg-success/50 text-success-foreground",
-    danger: "border-destructive/50 bg-destructive/15 text-destructive-foreground",
+    danger: "border-destructive/50 bg-destructive/15 text-destructive",
     warning: "border-warning/60 bg-warning/20 text-warning-foreground",
     info: "border-secondary bg-secondary text-secondary-foreground",
     neutral: "border-border bg-muted text-foreground",
@@ -743,7 +743,7 @@ function Modal({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-primary/45 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-border bg-card p-6 shadow-[0_30px_80px_-30px_rgba(16,30,61,0.7)]">
+      <div className="relative max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-border bg-card p-6 shadow-card">
         <div className="mb-4 flex items-start justify-between gap-4">
           <h3 className="text-base font-semibold">{title}</h3>
           <button onClick={onClose} className="rounded-lg p-1 hover:bg-accent" aria-label="Close">
@@ -776,7 +776,7 @@ function InfoRequestModal({
         onChange={(e) => setText(e.target.value)}
         rows={5}
         placeholder="Describe precisely what must be supplied, e.g. 110% bund capacity calculation for the acid reagent store, signed by the EMP consultant."
-        className="mt-3 w-full rounded-2xl border border-border bg-muted/40 p-3 text-xs outline-none focus:border-ring"
+        className="mt-3 w-full rounded-xl border border-border bg-muted/40 p-3 text-xs outline-none focus:border-ring"
       />
       <div className="mt-4 flex justify-end gap-2">
         <button onClick={onClose} className="rounded-xl border border-border px-4 py-2 text-xs">
@@ -823,7 +823,7 @@ function NCModal({
             value={detail}
             onChange={(e) => setDetail(e.target.value)}
             rows={4}
-            className="w-full rounded-2xl border border-border bg-muted/40 p-3 text-xs outline-none focus:border-ring"
+            className="w-full rounded-xl border border-border bg-muted/40 p-3 text-xs outline-none focus:border-ring"
             placeholder="Reference the requirement not met and the evidence gap observed."
           />
         </Field>
@@ -884,7 +884,7 @@ function EvidenceModal({
   return (
     <Modal title={`Corrective-action evidence, ${nc.id}`} onClose={onClose}>
       <p className="text-xs font-medium">{nc.title}</p>
-      <div className="mt-3 rounded-2xl border border-border p-4">
+      <div className="mt-3 rounded-xl border border-border p-4">
         <div className="flex items-center gap-3">
           <span className="flex size-9 items-center justify-center rounded-xl bg-muted">
             <FileText className="size-4 text-primary" />
@@ -909,7 +909,7 @@ function EvidenceModal({
       <div className="mt-4 flex justify-end gap-2">
         <button
           onClick={() => onDecide(false)}
-          className="rounded-xl border border-destructive/50 bg-destructive/15 px-4 py-2 text-xs font-medium text-destructive-foreground"
+          className="rounded-xl border border-destructive/50 bg-destructive/15 px-4 py-2 text-xs font-medium text-destructive"
         >
           Evidence insufficient
         </button>
@@ -958,7 +958,7 @@ function DecisionModal({
             key={d.key}
             onClick={() => setChoice(d.key)}
             className={cn(
-              "w-full rounded-2xl border p-3 text-left",
+              "w-full rounded-xl border p-3 text-left",
               choice === d.key ? "border-primary bg-accent" : "border-border hover:bg-accent/60",
             )}
           >
@@ -980,7 +980,7 @@ function DecisionModal({
           value={note}
           onChange={(e) => setNote(e.target.value)}
           rows={3}
-          className="w-full rounded-2xl border border-border bg-muted/40 p-3 text-xs outline-none focus:border-ring"
+          className="w-full rounded-xl border border-border bg-muted/40 p-3 text-xs outline-none focus:border-ring"
           placeholder="Summarise the basis for the decision and any conditions attached."
         />
       </Field>

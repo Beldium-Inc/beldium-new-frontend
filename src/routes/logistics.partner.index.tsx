@@ -58,16 +58,16 @@ function PartnerDashboard() {
       />
 
       {openConditions.length > 0 ? (
-        <div className="mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-[var(--warning)]/40 bg-[var(--warning)]/10 px-4 py-3">
-          <AlertTriangle className="h-4 w-4 text-[var(--warning)]" />
-          <p className="min-w-0 flex-1 text-sm text-[var(--brand)]">
+        <div className="mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-warning/40 bg-warning/10 px-4 py-3">
+          <AlertTriangle className="h-4 w-4 text-warning" />
+          <p className="min-w-0 flex-1 text-sm text-brand">
             {openConditions.length === 1
               ? `1 approval condition needs your evidence: ${openConditions[0]!.title}.`
               : `${openConditions.length} approval conditions need your evidence.`}
           </p>
           <Link
             to="/logistics/partner/application"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--link)] hover:underline"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-link hover:underline"
           >
             Open conditions <ArrowRight className="h-3.5 w-3.5" />
           </Link>
@@ -121,7 +121,7 @@ function PartnerDashboard() {
           actions={
             <Link
               to="/logistics/partner/requests"
-              className="text-xs font-medium text-[var(--link)] hover:underline"
+              className="text-xs font-medium text-link hover:underline"
             >
               Open request centre
             </Link>
@@ -131,23 +131,21 @@ function PartnerDashboard() {
             {open.map((r) => (
               <li key={r.id} className="px-5 py-4">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-display text-sm font-semibold text-[var(--brand)]">
-                    {r.reason}
-                  </span>
+                  <span className="font-display text-sm font-semibold text-brand">{r.reason}</span>
                   <Pill tone="warning">Due {r.due}</Pill>
                   <span className="ml-auto text-xs text-muted-foreground">{r.id}</span>
                 </div>
                 <p className="mt-1.5 text-sm text-muted-foreground">{r.message}</p>
                 <ul className="mt-2 space-y-1">
                   {r.items.map((i) => (
-                    <li key={i} className="flex items-center gap-2 text-xs text-[var(--brand)]">
-                      <FileText className="h-3.5 w-3.5 text-[var(--warning)]" /> {i}
+                    <li key={i} className="flex items-center gap-2 text-xs text-brand">
+                      <FileText className="h-3.5 w-3.5 text-warning" /> {i}
                     </li>
                   ))}
                 </ul>
                 <Link
                   to="/logistics/partner/requests"
-                  className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-[var(--brand)] px-3 py-2 text-xs font-medium text-white hover:bg-[var(--brand)]/90"
+                  className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-xs font-medium text-white hover:bg-brand/90"
                 >
                   Upload & reply <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
@@ -183,13 +181,13 @@ function PartnerDashboard() {
             <div className="mt-4 flex gap-2">
               <Link
                 to="/logistics/partner/fleet"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs font-medium text-[var(--brand)] hover:border-[var(--link)]/50"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs font-medium text-brand hover:border-link/50"
               >
                 <Truck className="h-3.5 w-3.5" /> Fleet
               </Link>
               <Link
                 to="/logistics/partner/drivers"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs font-medium text-[var(--brand)] hover:border-[var(--link)]/50"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs font-medium text-brand hover:border-link/50"
               >
                 <Users className="h-3.5 w-3.5" /> Drivers
               </Link>

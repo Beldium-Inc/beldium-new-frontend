@@ -131,10 +131,7 @@ function CompanyReview() {
         <Panel>
           <p className="text-sm text-muted-foreground">
             No application found for {companyId}.{" "}
-            <Link
-              to="/logistics/operator/applications"
-              className="text-[var(--link)] hover:underline"
-            >
+            <Link to="/logistics/operator/applications" className="text-link hover:underline">
               Back to applications
             </Link>
           </p>
@@ -197,7 +194,7 @@ function CompanyReview() {
                   )
                   .finally(() => setStarting(false));
               }}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--brand)] px-3 py-2 text-xs font-medium text-white hover:bg-[var(--brand)]/90 disabled:opacity-40"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-xs font-medium text-white hover:bg-brand/90 disabled:opacity-40"
             >
               <ShieldCheck className="h-3.5 w-3.5" />{" "}
               {company.status === "Not Submitted"
@@ -229,8 +226,8 @@ function CompanyReview() {
             className={cn(
               "rounded-lg px-3.5 py-2 text-xs font-medium whitespace-nowrap transition",
               tab === t.key
-                ? "bg-[var(--brand)] text-white"
-                : "text-muted-foreground hover:bg-muted hover:text-[var(--brand)]",
+                ? "bg-brand text-white"
+                : "text-muted-foreground hover:bg-muted hover:text-brand",
             )}
           >
             {t.label}
@@ -311,9 +308,9 @@ function OverviewTab({ company }: { company: Company }) {
           <ul className="divide-y divide-border">
             {company.operatingLocations.map((l) => (
               <li key={l.name} className="flex items-start gap-3 px-5 py-3.5">
-                <Building2 className="mt-0.5 h-4 w-4 text-[var(--link)]" />
+                <Building2 className="mt-0.5 h-4 w-4 text-link" />
                 <div className="flex-1">
-                  <p className="text-sm font-medium text-[var(--brand)]">{l.name}</p>
+                  <p className="text-sm font-medium text-brand">{l.name}</p>
                   <p className="text-xs text-muted-foreground">{l.address}</p>
                 </div>
                 <Pill tone="info">{l.type}</Pill>
@@ -328,9 +325,9 @@ function OverviewTab({ company }: { company: Company }) {
             <ul className="divide-y divide-border text-sm">
               {company.vehicles.slice(0, 5).map((v) => (
                 <li key={v.id} className="flex items-center gap-3 px-5 py-3">
-                  <Truck className="h-4 w-4 text-[var(--link)]" />
+                  <Truck className="h-4 w-4 text-link" />
                   <div className="min-w-0 flex-1">
-                    <p className="font-medium text-[var(--brand)]">{v.registration}</p>
+                    <p className="font-medium text-brand">{v.registration}</p>
                     <p className="text-xs text-muted-foreground">
                       {v.make} {v.model} · {v.type}
                     </p>
@@ -354,9 +351,9 @@ function OverviewTab({ company }: { company: Company }) {
             <ul className="divide-y divide-border text-sm">
               {company.drivers.slice(0, 5).map((d) => (
                 <li key={d.id} className="flex items-center gap-3 px-5 py-3">
-                  <Users className="h-4 w-4 text-[var(--link)]" />
+                  <Users className="h-4 w-4 text-link" />
                   <div className="min-w-0 flex-1">
-                    <p className="font-medium text-[var(--brand)]">{d.name}</p>
+                    <p className="font-medium text-brand">{d.name}</p>
                     <p className="text-xs text-muted-foreground">
                       {d.licenceClass} · expires {d.licenceExpiry}
                     </p>
@@ -382,7 +379,7 @@ function OverviewTab({ company }: { company: Company }) {
       <div className="space-y-4">
         <Panel title="Compliance score" description="Weighted across nine domains">
           <div className="mb-4 flex items-end gap-2">
-            <span className="font-display text-4xl leading-none font-semibold text-[var(--brand)]">
+            <span className="font-display text-4xl leading-none font-semibold text-brand">
               {company.riskScore}
             </span>
             <span className="pb-1 text-sm text-muted-foreground">/ 100</span>
@@ -398,7 +395,7 @@ function OverviewTab({ company }: { company: Company }) {
             <MineralScore company={company} />
           </div>
           {mineralState(company).warning ? (
-            <p className="mt-4 rounded-lg bg-[var(--warning)]/15 px-3 py-2 text-xs text-[var(--warning-foreground)]">
+            <p className="mt-4 rounded-lg bg-warning/15 px-3 py-2 text-xs text-warning-foreground">
               {mineralState(company).warning}
             </p>
           ) : null}
@@ -450,11 +447,11 @@ function ChecksTab({ company }: { company: Company }) {
                 onClick={() => setOpenKey(open ? "" : section.key)}
                 className="flex w-full items-center gap-3 px-5 py-4 text-left"
               >
-                <span className="grid h-8 w-8 place-items-center rounded-lg bg-[var(--brand-soft)] text-[var(--brand)]">
+                <span className="grid h-8 w-8 place-items-center rounded-lg bg-brand-soft text-brand">
                   <BadgeCheck className="h-4 w-4" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block font-display text-sm font-semibold text-[var(--brand)]">
+                  <span className="block font-display text-sm font-semibold text-brand">
                     {section.label}
                   </span>
                   <span className="block text-xs text-muted-foreground">{section.description}</span>
@@ -474,7 +471,7 @@ function ChecksTab({ company }: { company: Company }) {
                           className="rounded-lg border border-border bg-card px-3.5 py-2.5"
                         >
                           <div className="flex items-start justify-between gap-2">
-                            <p className="text-xs font-medium text-[var(--brand)]">{item.label}</p>
+                            <p className="text-xs font-medium text-brand">{item.label}</p>
                             <CheckStatusBadge status={item.status} />
                           </div>
                           <p className="mt-1 text-xs text-muted-foreground">{item.value}</p>
@@ -535,7 +532,7 @@ function ChecksTab({ company }: { company: Company }) {
                     {c.label}
                     {c.reviewedAt ? ` · ${c.reviewedAt}` : ""}
                   </p>
-                  <p className="mt-1 text-sm text-[var(--brand)]">{c.reviewNotes}</p>
+                  <p className="mt-1 text-sm text-brand">{c.reviewNotes}</p>
                 </li>
               ))
             )}
@@ -666,18 +663,18 @@ function SignOffForm({
   };
 
   const field =
-    "rounded-lg border border-input bg-white px-3 py-2 text-xs outline-none focus:border-[var(--link)] focus:ring-2 focus:ring-[var(--link)]/20";
+    "rounded-lg border border-input bg-card px-3 py-2 text-xs outline-none focus:border-link focus:ring-2 focus:ring-link/20";
 
   return (
     <div className="mt-4 rounded-lg border border-border bg-card p-4">
-      <p className="font-display text-xs font-semibold text-[var(--brand)]">Sign-off</p>
+      <p className="font-display text-xs font-semibold text-brand">Sign-off</p>
       {section.reviewNotes ? (
         <p className="mt-1 text-xs text-muted-foreground">
           Last sign-off{section.reviewedAt ? ` ${section.reviewedAt}` : ""}: {section.reviewNotes}
         </p>
       ) : null}
       {status === "passed" && applicable && gaps.length > 0 ? (
-        <p className="mt-2 rounded-lg bg-[var(--warning)]/15 px-3 py-2 text-xs text-[var(--brand)]">
+        <p className="mt-2 rounded-lg bg-warning/15 px-3 py-2 text-xs text-brand">
           "Passed" will be refused while {gaps.join(", and ")}.
         </p>
       ) : null}
@@ -710,7 +707,7 @@ function SignOffForm({
         mineralLock ? (
           <p className="mt-3 text-xs text-muted-foreground">{mineralLock}</p>
         ) : (
-          <label className="mt-3 flex items-center gap-2 text-xs text-[var(--brand)]">
+          <label className="mt-3 flex items-center gap-2 text-xs text-brand">
             <input
               type="checkbox"
               checked={applicable}
@@ -731,7 +728,7 @@ function SignOffForm({
         type="button"
         disabled={saving}
         onClick={() => void save()}
-        className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-[var(--brand)] px-3 py-2 text-xs font-medium text-white disabled:opacity-40"
+        className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-xs font-medium text-white disabled:opacity-40"
       >
         <BadgeCheck className="h-3.5 w-3.5" /> {saving ? "Saving…" : "Record sign-off"}
       </button>
@@ -866,8 +863,8 @@ function DocumentsTab({ company }: { company: Company }) {
               className={cn(
                 "rounded-full border px-2.5 py-1 text-[11px] font-medium transition",
                 filter === c
-                  ? "border-[var(--brand)] bg-[var(--brand)] text-white"
-                  : "border-border text-muted-foreground hover:border-[var(--link)]/50",
+                  ? "border-brand bg-brand text-white"
+                  : "border-border text-muted-foreground hover:border-link/50",
               )}
             >
               {c}
@@ -882,14 +879,12 @@ function DocumentsTab({ company }: { company: Company }) {
                 onClick={() => setSelectedId(d.id)}
                 className={cn(
                   "flex w-full items-start gap-2.5 px-4 py-3 text-left transition",
-                  selected?.id === d.id ? "bg-[var(--brand-soft)]/50" : "hover:bg-muted/50",
+                  selected?.id === d.id ? "bg-brand-soft/50" : "hover:bg-muted/50",
                 )}
               >
-                <FileText className="mt-0.5 h-4 w-4 shrink-0 text-[var(--link)]" />
+                <FileText className="mt-0.5 h-4 w-4 shrink-0 text-link" />
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-medium text-[var(--brand)]">
-                    {d.name}
-                  </span>
+                  <span className="block truncate text-sm font-medium text-brand">{d.name}</span>
                   <span className="block text-[11px] text-muted-foreground">
                     {d.category} · {d.type} · {d.size}
                   </span>
@@ -933,7 +928,7 @@ function DocumentsTab({ company }: { company: Company }) {
         >
           <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
             <div className="rounded-xl border border-dashed border-border bg-muted/40 p-6">
-              <div className="h-96 overflow-hidden rounded-lg border border-border bg-white shadow-sm">
+              <div className="h-96 overflow-hidden rounded-lg border border-border bg-card shadow-sm">
                 <Preview
                   file={file}
                   error={fileError}
@@ -945,8 +940,8 @@ function DocumentsTab({ company }: { company: Company }) {
                 {selected.originalName || selected.name} · {selected.type}
               </p>
               {reviewable ? (
-                <div className="mt-3 rounded-xl border border-border bg-white p-3">
-                  <p className="font-display text-xs font-semibold text-[var(--brand)]">
+                <div className="mt-3 rounded-xl border border-border bg-card p-3">
+                  <p className="font-display text-xs font-semibold text-brand">
                     Verification record
                   </p>
                   <p className="mt-0.5 mb-2 text-[11px] text-muted-foreground">
@@ -959,13 +954,13 @@ function DocumentsTab({ company }: { company: Company }) {
                       placeholder="Source, e.g. CAC public search, FRSC portal"
                       value={record.source}
                       onChange={(e) => setField("source")(e.target.value)}
-                      className="rounded-lg border border-input bg-white px-2.5 py-1.5 text-xs outline-none focus:border-[var(--link)]"
+                      className="rounded-lg border border-input bg-card px-2.5 py-1.5 text-xs outline-none focus:border-link"
                     />
                     <select
                       aria-label="Verification method"
                       value={record.method}
                       onChange={(e) => setField("method")(e.target.value)}
-                      className="rounded-lg border border-input bg-white px-2.5 py-1.5 text-xs outline-none focus:border-[var(--link)]"
+                      className="rounded-lg border border-input bg-card px-2.5 py-1.5 text-xs outline-none focus:border-link"
                     >
                       <option value="">Method…</option>
                       {VERIFICATION_METHODS.map((m) => (
@@ -980,13 +975,13 @@ function DocumentsTab({ company }: { company: Company }) {
                       placeholder="Findings"
                       value={record.findings}
                       onChange={(e) => setField("findings")(e.target.value)}
-                      className="rounded-lg border border-input bg-white px-2.5 py-1.5 text-xs outline-none focus:border-[var(--link)] sm:col-span-2"
+                      className="rounded-lg border border-input bg-card px-2.5 py-1.5 text-xs outline-none focus:border-link sm:col-span-2"
                     />
                     <select
                       aria-label="Decision"
                       value={record.decision}
                       onChange={(e) => setField("decision")(e.target.value)}
-                      className="rounded-lg border border-input bg-white px-2.5 py-1.5 text-xs outline-none focus:border-[var(--link)]"
+                      className="rounded-lg border border-input bg-card px-2.5 py-1.5 text-xs outline-none focus:border-link"
                     >
                       {VERIFICATION_DECISIONS.map((d) => (
                         <option key={d} value={d}>
@@ -999,7 +994,7 @@ function DocumentsTab({ company }: { company: Company }) {
                       placeholder="Scope, e.g. Full, or Plateau only"
                       value={record.scope}
                       onChange={(e) => setField("scope")(e.target.value)}
-                      className="rounded-lg border border-input bg-white px-2.5 py-1.5 text-xs outline-none focus:border-[var(--link)]"
+                      className="rounded-lg border border-input bg-card px-2.5 py-1.5 text-xs outline-none focus:border-link"
                     />
                     <label className="flex items-center gap-2 text-[11px] text-muted-foreground sm:col-span-2">
                       Next review
@@ -1008,7 +1003,7 @@ function DocumentsTab({ company }: { company: Company }) {
                         type="date"
                         value={record.nextReview}
                         onChange={(e) => setField("nextReview")(e.target.value)}
-                        className="rounded-lg border border-input bg-white px-2.5 py-1 text-xs text-foreground outline-none focus:border-[var(--link)]"
+                        className="rounded-lg border border-input bg-card px-2.5 py-1 text-xs text-foreground outline-none focus:border-link"
                       />
                     </label>
                   </div>
@@ -1017,18 +1012,18 @@ function DocumentsTab({ company }: { company: Company }) {
                     value={reviewNote}
                     onChange={(e) => setReviewNote(e.target.value)}
                     placeholder="Rejection reason (required to reject)"
-                    className="mt-2 w-full rounded-lg border border-input bg-white px-2.5 py-1.5 text-xs outline-none focus:border-[var(--link)]"
+                    className="mt-2 w-full rounded-lg border border-input bg-card px-2.5 py-1.5 text-xs outline-none focus:border-link"
                   />
                 </div>
               ) : recorded ? (
-                <div className="mt-3 rounded-xl border border-border bg-white p-3">
-                  <p className="mb-2 font-display text-xs font-semibold text-[var(--brand)]">
+                <div className="mt-3 rounded-xl border border-border bg-card p-3">
+                  <p className="mb-2 font-display text-xs font-semibold text-brand">
                     Verification record
                   </p>
                   <VerificationRecordView record={recorded} at={selected.reviewedAt} />
                 </div>
               ) : selected.reviewNotes ? (
-                <p className="mt-3 rounded-lg bg-muted px-3 py-2 text-xs text-[var(--brand)]">
+                <p className="mt-3 rounded-lg bg-muted px-3 py-2 text-xs text-brand">
                   <span className="text-muted-foreground">Review note: </span>
                   {selected.reviewNotes}
                 </p>
@@ -1041,7 +1036,7 @@ function DocumentsTab({ company }: { company: Company }) {
                 <button
                   type="button"
                   onClick={view}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-white px-3 py-2 text-xs font-medium text-[var(--brand)] hover:border-[var(--link)]/50"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-medium text-brand hover:border-link/50"
                 >
                   <Eye className="h-3.5 w-3.5" /> View
                 </button>
@@ -1049,7 +1044,7 @@ function DocumentsTab({ company }: { company: Company }) {
                   type="button"
                   disabled={!reviewable || busy !== null}
                   onClick={() => void review("verified")}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--success)] px-3 py-2 text-xs font-semibold text-[var(--success-foreground)] hover:brightness-95 disabled:opacity-40"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-success px-3 py-2 text-xs font-semibold text-success-foreground hover:brightness-95 disabled:opacity-40"
                 >
                   <CheckCircle2 className="h-3.5 w-3.5" />{" "}
                   {busy === "verified" ? "Verifying…" : "Verify"}
@@ -1058,21 +1053,21 @@ function DocumentsTab({ company }: { company: Company }) {
                   type="button"
                   disabled={!reviewable || busy !== null}
                   onClick={() => void review("rejected")}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--danger)] px-3 py-2 text-xs font-semibold text-white hover:brightness-95 disabled:opacity-40"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-danger px-3 py-2 text-xs font-semibold text-white hover:brightness-95 disabled:opacity-40"
                 >
                   <Ban className="h-3.5 w-3.5" /> {busy === "rejected" ? "Rejecting…" : "Reject"}
                 </button>
                 <button
                   type="button"
                   onClick={() => setRequesting(true)}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--warning)] px-3 py-2 text-xs font-semibold text-[var(--warning-foreground)] hover:brightness-95"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-warning px-3 py-2 text-xs font-semibold text-warning-foreground hover:brightness-95"
                 >
                   <RefreshCw className="h-3.5 w-3.5" /> Request replacement
                 </button>
                 <button
                   type="button"
                   onClick={download}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-white px-3 py-2 text-xs font-medium text-[var(--brand)] hover:border-[var(--link)]/50"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-medium text-brand hover:border-link/50"
                 >
                   <Download className="h-3.5 w-3.5" /> Download
                 </button>
@@ -1081,7 +1076,7 @@ function DocumentsTab({ company }: { company: Company }) {
 
             <div className="space-y-4">
               <div className="rounded-xl border border-border p-4">
-                <p className="mb-3 font-display text-xs font-semibold text-[var(--brand)]">
+                <p className="mb-3 font-display text-xs font-semibold text-brand">
                   Document metadata
                 </p>
                 <dl className="space-y-2 text-xs">
@@ -1098,7 +1093,7 @@ function DocumentsTab({ company }: { company: Company }) {
                   ].map(([k, v]) => (
                     <div key={k} className="flex justify-between gap-3">
                       <dt className="text-muted-foreground">{k}</dt>
-                      <dd className="text-right font-medium text-[var(--brand)]">{v}</dd>
+                      <dd className="text-right font-medium text-brand">{v}</dd>
                     </div>
                   ))}
                 </dl>
@@ -1106,9 +1101,7 @@ function DocumentsTab({ company }: { company: Company }) {
 
               {selected.previousVersions?.length ? (
                 <div className="rounded-xl border border-border p-4">
-                  <p className="font-display text-xs font-semibold text-[var(--brand)]">
-                    Earlier versions
-                  </p>
+                  <p className="font-display text-xs font-semibold text-brand">Earlier versions</p>
                   <p className="mt-0.5 mb-3 text-[11px] text-muted-foreground">
                     The company replaced these with the file above.
                   </p>
@@ -1116,7 +1109,7 @@ function DocumentsTab({ company }: { company: Company }) {
                     {selected.previousVersions.map((old) => (
                       <li key={old.id}>
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-medium text-[var(--brand)]">
+                          <span className="font-medium text-brand">
                             v{old.version} · {old.originalName || old.name}
                           </span>
                           <DocStatusBadge status={old.status} />
@@ -1135,9 +1128,7 @@ function DocumentsTab({ company }: { company: Company }) {
 
               {selected.reviewTags?.length ? (
                 <div className="rounded-xl border border-border p-4">
-                  <p className="font-display text-xs font-semibold text-[var(--brand)]">
-                    File checks
-                  </p>
+                  <p className="font-display text-xs font-semibold text-brand">File checks</p>
                   <p className="mt-0.5 mb-3 text-[11px] text-muted-foreground">
                     Read automatically from the file's metadata. Advisory only, and shown to
                     reviewers only.
@@ -1154,9 +1145,7 @@ function DocumentsTab({ company }: { company: Company }) {
               ) : null}
 
               <div className="rounded-xl border border-border p-4">
-                <p className="mb-2 font-display text-xs font-semibold text-[var(--brand)]">
-                  Document notes
-                </p>
+                <p className="mb-2 font-display text-xs font-semibold text-brand">Document notes</p>
                 <ul className="mb-3 space-y-2">
                   {notes.length === 0 ? (
                     <li className="text-xs text-muted-foreground">No notes recorded.</li>
@@ -1167,7 +1156,7 @@ function DocumentsTab({ company }: { company: Company }) {
                           {n.created_at.slice(0, 16).replace("T", " ")}
                           {n.internal ? " · internal" : ""}
                         </p>
-                        <p className="mt-0.5 text-[var(--brand)]">{n.body}</p>
+                        <p className="mt-0.5 text-brand">{n.body}</p>
                       </li>
                     ))
                   )}
@@ -1177,7 +1166,7 @@ function DocumentsTab({ company }: { company: Company }) {
                   value={note}
                   onChange={(e) => setNote(e.target.value)}
                   placeholder="Add a note for this document…"
-                  className="w-full rounded-lg border border-input bg-white px-3 py-2 text-xs outline-none focus:border-[var(--link)] focus:ring-2 focus:ring-[var(--link)]/20"
+                  className="w-full rounded-lg border border-input bg-card px-3 py-2 text-xs outline-none focus:border-link focus:ring-2 focus:ring-link/20"
                 />
                 <button
                   type="button"
@@ -1194,7 +1183,7 @@ function DocumentsTab({ company }: { company: Company }) {
                       )
                       .finally(() => setBusy(null));
                   }}
-                  className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-[var(--brand)] disabled:opacity-40"
+                  className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-brand disabled:opacity-40"
                 >
                   <MessageSquarePlus className="h-3.5 w-3.5" /> Add note
                 </button>
@@ -1323,7 +1312,7 @@ function RiskTab({ company }: { company: Company }) {
       <div className="grid gap-4 lg:grid-cols-3">
         <Panel title="Overall risk" description="Average of the check scores, by weight">
           <div className="flex items-end gap-2">
-            <span className="font-display text-5xl leading-none font-semibold text-[var(--brand)]">
+            <span className="font-display text-5xl leading-none font-semibold text-brand">
               {company.riskScore}
             </span>
             <span className="pb-1.5 text-sm text-muted-foreground">/ 100</span>
@@ -1340,11 +1329,18 @@ function RiskTab({ company }: { company: Company }) {
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <RadarChart data={radar} outerRadius="75%">
-                <PolarGrid stroke="#E2E8F2" />
-                <PolarAngleAxis dataKey="domain" tick={{ fontSize: 11, fill: "#5B6B85" }} />
-                <Radar dataKey="score" stroke="#2563EB" fill="#2563EB" fillOpacity={0.25} />
+                <PolarGrid stroke="var(--border)" />
+                <PolarAngleAxis
+                  dataKey="domain"
+                  tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
+                />
+                <Radar dataKey="score" stroke="var(--link)" fill="var(--link)" fillOpacity={0.25} />
                 <Tooltip
-                  contentStyle={{ borderRadius: 12, border: "1px solid #E2E8F2", fontSize: 12 }}
+                  contentStyle={{
+                    borderRadius: 12,
+                    border: "1px solid var(--border)",
+                    fontSize: 12,
+                  }}
                 />
               </RadarChart>
             </ResponsiveContainer>
@@ -1356,18 +1352,22 @@ function RiskTab({ company }: { company: Company }) {
         <div className="h-80">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={bars} layout="vertical" margin={{ left: 60, right: 20 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F2" horizontal={false} />
-              <XAxis type="number" domain={[0, 100]} tick={{ fontSize: 11, fill: "#5B6B85" }} />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" horizontal={false} />
+              <XAxis
+                type="number"
+                domain={[0, 100]}
+                tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
+              />
               <YAxis
                 type="category"
                 dataKey="name"
                 width={150}
-                tick={{ fontSize: 11, fill: "#5B6B85" }}
+                tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
               />
               <Tooltip
-                contentStyle={{ borderRadius: 12, border: "1px solid #E2E8F2", fontSize: 12 }}
+                contentStyle={{ borderRadius: 12, border: "1px solid var(--border)", fontSize: 12 }}
               />
-              <Bar dataKey="score" fill="#101E3D" radius={[0, 6, 6, 0]} barSize={16} />
+              <Bar dataKey="score" fill="var(--brand)" radius={[0, 6, 6, 0]} barSize={16} />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -1387,7 +1387,7 @@ function RiskTab({ company }: { company: Company }) {
                 key={`${index}:${r.factor}`}
                 className="flex flex-wrap items-center gap-3 px-5 py-3"
               >
-                <span className="min-w-0 flex-1 text-sm text-[var(--brand)]">{r.factor}</span>
+                <span className="min-w-0 flex-1 text-sm text-brand">{r.factor}</span>
                 <Pill
                   tone={
                     r.impact === "High" ? "danger" : r.impact === "Medium" ? "warning" : "neutral"
@@ -1449,10 +1449,10 @@ export function RequestInfoModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 grid place-items-center bg-[var(--brand)]/40 p-4">
-      <div className="w-full max-w-lg rounded-2xl border border-border bg-card shadow-xl">
+    <div className="fixed inset-0 z-50 grid place-items-center bg-brand/40 p-4">
+      <div className="w-full max-w-lg rounded-xl border border-border bg-card shadow-xl">
         <header className="flex items-center justify-between border-b border-border px-5 py-4">
-          <h3 className="font-display text-sm font-semibold text-[var(--brand)]">
+          <h3 className="font-display text-sm font-semibold text-brand">
             Request additional information
           </h3>
           <button
@@ -1467,13 +1467,11 @@ export function RequestInfoModal({
         <div className="space-y-3.5 px-5 py-4">
           {fixedCompanyId ? null : (
             <div>
-              <label className="mb-1.5 block text-xs font-medium text-[var(--brand)]">
-                Company
-              </label>
+              <label className="mb-1.5 block text-xs font-medium text-brand">Company</label>
               <select
                 value={pickedCompanyId}
                 onChange={(e) => setPickedCompanyId(e.target.value)}
-                className="w-full rounded-lg border border-input bg-white px-3 py-2 text-sm outline-none focus:border-[var(--link)]"
+                className="w-full rounded-lg border border-input bg-card px-3 py-2 text-sm outline-none focus:border-link"
               >
                 {choices.length === 0 ? (
                   <option value="">No application under review</option>
@@ -1487,11 +1485,11 @@ export function RequestInfoModal({
             </div>
           )}
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-[var(--brand)]">Reason</label>
+            <label className="mb-1.5 block text-xs font-medium text-brand">Reason</label>
             <select
               value={reason}
               onChange={(e) => setReason(e.target.value)}
-              className="w-full rounded-lg border border-input bg-white px-3 py-2 text-sm outline-none focus:border-[var(--link)]"
+              className="w-full rounded-lg border border-input bg-card px-3 py-2 text-sm outline-none focus:border-link"
             >
               {REQUEST_REASONS.map((r) => (
                 <option key={r}>{r}</option>
@@ -1499,7 +1497,7 @@ export function RequestInfoModal({
             </select>
           </div>
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-[var(--brand)]">
+            <label className="mb-1.5 block text-xs font-medium text-brand">
               Required items (one per line)
             </label>
             <textarea
@@ -1507,11 +1505,11 @@ export function RequestInfoModal({
               value={items}
               onChange={(e) => setItems(e.target.value)}
               placeholder={"Mineral Transport Licence\nEscort arrangement letter"}
-              className="w-full rounded-lg border border-input bg-white px-3 py-2 text-sm outline-none focus:border-[var(--link)]"
+              className="w-full rounded-lg border border-input bg-card px-3 py-2 text-sm outline-none focus:border-link"
             />
           </div>
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-[var(--brand)]">
+            <label className="mb-1.5 block text-xs font-medium text-brand">
               Message to partner
             </label>
             <textarea
@@ -1519,7 +1517,7 @@ export function RequestInfoModal({
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               placeholder="Explain exactly what is required and by when…"
-              className="w-full rounded-lg border border-input bg-white px-3 py-2 text-sm outline-none focus:border-[var(--link)]"
+              className="w-full rounded-lg border border-input bg-card px-3 py-2 text-sm outline-none focus:border-link"
             />
           </div>
         </div>
@@ -1527,7 +1525,7 @@ export function RequestInfoModal({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-border px-3 py-2 text-xs font-medium text-[var(--brand)]"
+            className="rounded-lg border border-border px-3 py-2 text-xs font-medium text-brand"
           >
             Cancel
           </button>
@@ -1535,7 +1533,7 @@ export function RequestInfoModal({
             type="button"
             disabled={!message.trim() || !companyId || sending}
             onClick={() => void send()}
-            className="rounded-lg bg-[var(--brand)] px-3 py-2 text-xs font-medium text-white disabled:opacity-40"
+            className="rounded-lg bg-brand px-3 py-2 text-xs font-medium text-white disabled:opacity-40"
           >
             {sending ? "Sending…" : "Send request"}
           </button>
@@ -1592,7 +1590,7 @@ function RequestsTab({ company }: { company: Company }) {
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--brand)] px-3 py-2 text-xs font-medium text-white hover:bg-[var(--brand)]/90"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-xs font-medium text-white hover:bg-brand/90"
           >
             <MessageSquareWarning className="h-3.5 w-3.5" /> Request information
           </button>
@@ -1602,9 +1600,7 @@ function RequestsTab({ company }: { company: Company }) {
           {list.map((r) => (
             <li key={r.id} className="px-5 py-4">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-display text-sm font-semibold text-[var(--brand)]">
-                  {r.reason}
-                </span>
+                <span className="font-display text-sm font-semibold text-brand">{r.reason}</span>
                 <Pill
                   tone={
                     r.status === "Open" ? "warning" : r.status === "Responded" ? "info" : "success"
@@ -1621,17 +1617,15 @@ function RequestsTab({ company }: { company: Company }) {
               {r.items.length ? (
                 <ul className="mt-2 space-y-1">
                   {r.items.map((i) => (
-                    <li key={i} className="flex items-center gap-2 text-xs text-[var(--brand)]">
-                      <span className="h-1.5 w-1.5 rounded-full bg-[var(--warning)]" /> {i}
+                    <li key={i} className="flex items-center gap-2 text-xs text-brand">
+                      <span className="h-1.5 w-1.5 rounded-full bg-warning" /> {i}
                     </li>
                   ))}
                 </ul>
               ) : null}
               {r.response ? (
-                <div className="mt-3 rounded-lg border border-[#b9d3fb] bg-[var(--brand-soft)]/50 px-3 py-2 text-xs">
-                  <p className="font-medium text-[var(--brand)]">
-                    Partner response · {r.response.at}
-                  </p>
+                <div className="mt-3 rounded-lg border border-brand-soft bg-brand-soft/50 px-3 py-2 text-xs">
+                  <p className="font-medium text-brand">Partner response · {r.response.at}</p>
                   <p className="mt-0.5 text-muted-foreground">{r.response.message}</p>
                   {(r.response.fileNames ?? []).map((f) => (
                     <Link
@@ -1639,7 +1633,7 @@ function RequestsTab({ company }: { company: Company }) {
                       to="/logistics/operator/applications/$companyId"
                       params={{ companyId: company.id }}
                       search={{ tab: "documents", doc: f.id }}
-                      className="mt-1 flex items-center gap-1.5 text-[var(--link)] hover:underline"
+                      className="mt-1 flex items-center gap-1.5 text-link hover:underline"
                     >
                       <FileText className="h-3 w-3" /> {f.name}
                     </Link>
@@ -1657,7 +1651,7 @@ function RequestsTab({ company }: { company: Company }) {
                         ? "Note on the response (shown to the partner)…"
                         : "Why this request is no longer needed…"
                     }
-                    className="w-full rounded-lg border border-input bg-white px-3 py-2 text-xs outline-none focus:border-[var(--link)]"
+                    className="w-full rounded-lg border border-input bg-card px-3 py-2 text-xs outline-none focus:border-link"
                   />
                   <div className="flex flex-wrap items-center gap-2">
                     {r.status === "Responded" ? (
@@ -1666,7 +1660,7 @@ function RequestsTab({ company }: { company: Company }) {
                           type="button"
                           disabled={busy !== null}
                           onClick={() => act(r.id, "accept")}
-                          className="rounded-lg bg-[var(--brand)] px-3 py-1.5 text-xs font-medium text-white hover:bg-[var(--brand)]/90 disabled:opacity-40"
+                          className="rounded-lg bg-brand px-3 py-1.5 text-xs font-medium text-white hover:bg-brand/90 disabled:opacity-40"
                         >
                           Accept response
                         </button>
@@ -1674,7 +1668,7 @@ function RequestsTab({ company }: { company: Company }) {
                           type="button"
                           disabled={busy !== null}
                           onClick={() => act(r.id, "return")}
-                          className="rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-[var(--brand)] hover:border-[var(--link)]/50 disabled:opacity-40"
+                          className="rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-brand hover:border-link/50 disabled:opacity-40"
                         >
                           Send back
                         </button>
@@ -1684,7 +1678,7 @@ function RequestsTab({ company }: { company: Company }) {
                       type="button"
                       disabled={busy !== null}
                       onClick={() => act(r.id, "withdraw")}
-                      className="rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-[var(--brand)] hover:border-[var(--link)]/50 disabled:opacity-40"
+                      className="rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-brand hover:border-link/50 disabled:opacity-40"
                     >
                       Close without a response
                     </button>
@@ -1820,7 +1814,7 @@ function DecisionTab({ company }: { company: Company }) {
   };
 
   const field =
-    "rounded-lg border border-input bg-white px-3 py-2 text-xs outline-none focus:border-[var(--link)] focus:ring-2 focus:ring-[var(--link)]/20";
+    "rounded-lg border border-input bg-card px-3 py-2 text-xs outline-none focus:border-link focus:ring-2 focus:ring-link/20";
 
   return (
     <>
@@ -1844,11 +1838,11 @@ function DecisionTab({ company }: { company: Company }) {
               ]}
             />
             {blockers.length > 0 ? (
-              <div className="mt-5 rounded-lg bg-[var(--warning)]/15 px-4 py-3">
-                <p className="text-xs font-semibold text-[var(--brand)]">
+              <div className="mt-5 rounded-lg bg-warning/15 px-4 py-3">
+                <p className="text-xs font-semibold text-brand">
                   Full approval is not possible yet
                 </p>
-                <ul className="mt-1.5 list-disc space-y-0.5 pl-4 text-xs text-[var(--brand)]">
+                <ul className="mt-1.5 list-disc space-y-0.5 pl-4 text-xs text-brand">
                   {blockers.map((b) => (
                     <li key={b}>{b}</li>
                   ))}
@@ -1856,7 +1850,7 @@ function DecisionTab({ company }: { company: Company }) {
               </div>
             ) : null}
             <div className="mt-5">
-              <label className="mb-1.5 block text-xs font-medium text-[var(--brand)]">
+              <label className="mb-1.5 block text-xs font-medium text-brand">
                 Decision rationale
               </label>
               <textarea
@@ -1864,11 +1858,11 @@ function DecisionTab({ company }: { company: Company }) {
                 value={summary}
                 onChange={(e) => setSummary(e.target.value)}
                 placeholder="Why this decision is being made (required)"
-                className="w-full rounded-lg border border-input bg-white px-3 py-2 text-sm outline-none focus:border-[var(--link)] focus:ring-2 focus:ring-[var(--link)]/20"
+                className="w-full rounded-lg border border-input bg-card px-3 py-2 text-sm outline-none focus:border-link focus:ring-2 focus:ring-link/20"
               />
             </div>
             <div className="mt-4">
-              <p className="mb-1.5 text-xs font-medium text-[var(--brand)]">
+              <p className="mb-1.5 text-xs font-medium text-brand">
                 Conditions (for conditional approval)
               </p>
               {outstanding.length > 0 ? (
@@ -1938,7 +1932,7 @@ function DecisionTab({ company }: { company: Company }) {
                   <button
                     type="button"
                     onClick={() => setDrafts((rows) => rows.filter((_, index) => index !== i))}
-                    className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs font-medium text-[var(--brand)]"
+                    className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-border px-3 py-2 text-xs font-medium text-brand"
                   >
                     <X className="h-3.5 w-3.5" /> Remove
                   </button>
@@ -1947,7 +1941,7 @@ function DecisionTab({ company }: { company: Company }) {
               <button
                 type="button"
                 onClick={() => setDrafts((rows) => [...rows, { ...EMPTY_DRAFT }])}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-[var(--brand)]"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-brand"
               >
                 <MessageSquarePlus className="h-3.5 w-3.5" /> Add condition
               </button>
@@ -1957,7 +1951,7 @@ function DecisionTab({ company }: { company: Company }) {
                 type="button"
                 disabled={busy !== null}
                 onClick={() => void decide("Approved")}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--success)] px-4 py-2.5 text-xs font-semibold text-[var(--success-foreground)] hover:brightness-95 disabled:opacity-40"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-success px-4 py-2.5 text-xs font-semibold text-success-foreground hover:brightness-95 disabled:opacity-40"
               >
                 <CheckCircle2 className="h-4 w-4" />{" "}
                 {busy === "Approved" ? "Approving…" : "Approve"}
@@ -1966,7 +1960,7 @@ function DecisionTab({ company }: { company: Company }) {
                 type="button"
                 disabled={busy !== null}
                 onClick={() => void decide("Conditionally Approved")}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--brand)] px-4 py-2.5 text-xs font-semibold text-white hover:bg-[var(--brand)]/90 disabled:opacity-40"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-4 py-2.5 text-xs font-semibold text-white hover:bg-brand/90 disabled:opacity-40"
               >
                 <Sparkles className="h-4 w-4" />{" "}
                 {busy === "Conditionally Approved" ? "Recording…" : "Conditional approval"}
@@ -1975,7 +1969,7 @@ function DecisionTab({ company }: { company: Company }) {
                 type="button"
                 disabled={busy !== null}
                 onClick={() => setModal(true)}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--warning)] px-4 py-2.5 text-xs font-semibold text-[var(--warning-foreground)] hover:brightness-95 disabled:opacity-40"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-warning px-4 py-2.5 text-xs font-semibold text-warning-foreground hover:brightness-95 disabled:opacity-40"
               >
                 <MessageSquareWarning className="h-4 w-4" /> Request more info
               </button>
@@ -1983,7 +1977,7 @@ function DecisionTab({ company }: { company: Company }) {
                 type="button"
                 disabled={busy !== null}
                 onClick={() => void decide("Rejected")}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--danger)] px-4 py-2.5 text-xs font-semibold text-white hover:brightness-95 disabled:opacity-40"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-danger px-4 py-2.5 text-xs font-semibold text-white hover:brightness-95 disabled:opacity-40"
               >
                 <Ban className="h-4 w-4" /> {busy === "Rejected" ? "Rejecting…" : "Reject"}
               </button>
@@ -2027,7 +2021,7 @@ function DecisionTab({ company }: { company: Company }) {
             <ul className="space-y-2.5">
               {company.checks.map((c) => (
                 <li key={c.key} className="flex items-center justify-between gap-2">
-                  <span className="text-xs text-[var(--brand)]">{c.label}</span>
+                  <span className="text-xs text-brand">{c.label}</span>
                   <CheckStatusBadge status={c.status} />
                 </li>
               ))}
@@ -2051,7 +2045,7 @@ function DecisionTab({ company }: { company: Company }) {
                         {c.label}
                         {c.reviewedAt ? ` · ${c.reviewedAt}` : ""}
                       </p>
-                      <p className="mt-0.5 text-[var(--brand)]">{c.reviewNotes}</p>
+                      <p className="mt-0.5 text-brand">{c.reviewNotes}</p>
                     </li>
                   ))
               )}
@@ -2087,7 +2081,7 @@ function MilestoneEmails({ company }: { company: Company }) {
         <ul className="divide-y divide-border">
           {emails.map((e) => (
             <li key={e.id} className="flex flex-wrap items-center gap-2 px-5 py-3">
-              <p className="text-sm font-medium text-[var(--brand)]">{MILESTONE_LABEL[e.event]}</p>
+              <p className="text-sm font-medium text-brand">{MILESTONE_LABEL[e.event]}</p>
               <Pill
                 tone={e.status === "sent" ? "success" : e.status === "failed" ? "danger" : "info"}
               >
@@ -2129,12 +2123,12 @@ function ActivityLog({ company }: { company: Company }) {
       <ul className="divide-y divide-border">
         {[...company.activity].reverse().map((a) => (
           <li key={a.id} className="flex gap-3 px-5 py-4">
-            <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[var(--brand-soft)] text-[var(--brand)]">
+            <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-brand-soft text-brand">
               <History className="h-4 w-4" />
             </span>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <p className="text-sm font-medium text-[var(--brand)]">{a.action}</p>
+                <p className="text-sm font-medium text-brand">{a.action}</p>
                 <Pill
                   tone={
                     a.channel === "System"

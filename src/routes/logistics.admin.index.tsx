@@ -56,7 +56,7 @@ function AdminOverview() {
           {ROLES.map((r) => (
             <li key={r.role} className="flex flex-wrap items-center gap-3 px-5 py-3.5">
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium text-[var(--brand)]">{r.role}</p>
+                <p className="text-sm font-medium text-brand">{r.role}</p>
                 <div className="mt-1 flex flex-wrap gap-1.5">
                   {r.perms.map((p) => (
                     <Pill key={p} tone="neutral">

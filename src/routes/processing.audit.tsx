@@ -60,7 +60,7 @@ function AuditPage() {
                 </span>
                 {i < rows.length - 1 ? <span className="mt-1 w-px flex-1 bg-border" /> : null}
               </div>
-              <div className="min-w-0 flex-1 rounded-2xl border border-border px-4 py-3">
+              <div className="min-w-0 flex-1 rounded-xl border border-border px-4 py-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <p className="text-sm font-medium">{e.action}</p>
                   {/* A target is a reference plus a section name, far longer

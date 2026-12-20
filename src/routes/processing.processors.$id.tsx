@@ -84,7 +84,7 @@ function ProcessorDetail() {
 
       <Panel>
         <div className="flex flex-wrap items-start gap-4 border-b border-border bg-accent/40 px-5 py-5">
-          <span className="flex size-12 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
+          <span className="flex size-12 items-center justify-center rounded-xl bg-primary text-primary-foreground">
             <Factory className="size-6" />
           </span>
           <div className="min-w-0 flex-1">
@@ -102,7 +102,7 @@ function ProcessorDetail() {
               <M k="Last inspection" v={p.lastInspection} />
             </div>
           </div>
-          <div className="w-full max-w-56 rounded-2xl border border-border bg-card p-4">
+          <div className="w-full max-w-56 rounded-xl border border-border bg-card p-4">
             <p className="text-xs text-muted-foreground">Compliance score</p>
             <p className="mt-1 text-3xl font-semibold">{p.complianceScore}</p>
             <div className="mt-2">
@@ -295,7 +295,7 @@ function M({ k, v }: { k: string; v: string }) {
 
 function Stat({ label, value }: { label: string; value: number }) {
   return (
-    <div className="rounded-2xl bg-muted/60 px-4 py-3">
+    <div className="rounded-xl bg-muted/60 px-4 py-3">
       <p className="text-[10px] tracking-wide text-muted-foreground uppercase">{label}</p>
       <p className="mt-1 text-xl font-semibold">{value}</p>
     </div>

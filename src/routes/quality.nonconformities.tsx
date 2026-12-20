@@ -155,7 +155,7 @@ function NonConformitiesPage() {
                 rows={3}
                 value={form.detail}
                 onChange={(e) => setForm({ ...form, detail: e.target.value })}
-                className="mt-1.5 w-full rounded-2xl border border-border bg-background p-3 text-sm outline-none focus:border-link"
+                className="mt-1.5 w-full rounded-xl border border-border bg-background p-3 text-sm outline-none focus:border-link"
               />
             </label>
           </div>
@@ -209,7 +209,7 @@ function NonConformitiesPage() {
                 <p className="mt-5 text-xs font-semibold tracking-wide text-navy uppercase">
                   Corrective &amp; preventive actions
                 </p>
-                <div className="mt-2 divide-y divide-border rounded-2xl border border-border">
+                <div className="mt-2 divide-y divide-border rounded-xl border border-border">
                   {n.capa.length === 0 ? (
                     <p className="px-4 py-4 text-sm text-muted-foreground">
                       No actions submitted yet.

@@ -45,11 +45,11 @@ export function PanelHeader({
 type Tone = "neutral" | "success" | "warning" | "danger" | "info" | "primary";
 
 const toneClasses: Record<Tone, string> = {
-  neutral: "bg-muted text-muted-foreground border-border",
-  success: "bg-success/60 text-success-foreground border-success",
-  warning: "bg-warning/25 text-warning-foreground border-warning/60",
-  danger: "bg-destructive/20 text-destructive-foreground border-destructive/50",
-  info: "bg-secondary text-secondary-foreground border-secondary",
+  neutral: "bg-secondary text-secondary-foreground border-border",
+  success: "bg-success-soft text-success-foreground border-transparent",
+  warning: "bg-warning-soft text-warning-foreground border-transparent",
+  danger: "bg-danger-soft text-destructive border-transparent",
+  info: "bg-accent text-accent-foreground border-transparent",
   primary: "bg-primary text-primary-foreground border-primary",
 };
 
@@ -91,11 +91,11 @@ export function StatCard({
   onClick?: () => void;
 }) {
   const accent: Record<Tone, string> = {
-    neutral: "bg-accent text-primary",
-    success: "bg-success/60 text-success-foreground",
-    warning: "bg-warning/25 text-warning-foreground",
-    danger: "bg-destructive/20 text-destructive-foreground",
-    info: "bg-secondary text-secondary-foreground",
+    neutral: "bg-secondary text-secondary-foreground",
+    success: "bg-success-soft text-success-foreground",
+    warning: "bg-warning-soft text-warning-foreground",
+    danger: "bg-danger-soft text-destructive",
+    info: "bg-accent text-accent-foreground",
     primary: "bg-primary text-primary-foreground",
   };
   return (
@@ -214,7 +214,7 @@ export function ActionDialog({
             className="mt-1.5 flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm outline-none focus-visible:ring-1 focus-visible:ring-ring"
           />
         </label>
-        {error ? <p className="mt-2 text-xs text-destructive-foreground">{error}</p> : null}
+        {error ? <p className="mt-2 text-xs text-destructive">{error}</p> : null}
         <div className="mt-5 flex justify-end gap-2">
           <button onClick={onClose} className={buttonVariants({ variant: "outline", size: "sm" })}>
             Cancel

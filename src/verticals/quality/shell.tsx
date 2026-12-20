@@ -234,7 +234,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 collapsed && "lg:justify-center",
                 active
                   ? "bg-pale text-navy"
-                  : "text-pale/80 hover:bg-white/10 hover:text-navy-foreground",
+                  : "text-pale/80 hover:bg-card/10 hover:text-navy-foreground",
               )}
             >
               <Icon className="size-4 shrink-0" />
@@ -245,7 +245,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </nav>
       <div
         className={cn(
-          "m-4 rounded-2xl bg-white/8 p-4",
+          "m-4 rounded-xl bg-card/8 p-4",
           collapsed && "lg:flex lg:flex-col lg:items-center",
         )}
       >
@@ -264,7 +264,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           }}
           title={collapsed ? "Log out" : undefined}
           className={cn(
-            "mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-pale px-3 py-2 text-xs font-semibold text-navy transition hover:bg-white",
+            "mt-3 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-pale px-3 py-2 text-xs font-semibold text-navy transition hover:bg-card",
             collapsed && "lg:mt-0 lg:w-auto lg:px-2.5",
           )}
         >
@@ -319,7 +319,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         />
         <main className="px-4 py-6 sm:px-8 sm:py-8">
           {blocked ? (
-            <div className="mx-auto max-w-xl rounded-[24px] border border-border bg-card p-8 text-center shadow-[var(--shadow-card)]">
+            <div className="mx-auto max-w-xl rounded-xl border border-border bg-card p-8 text-center shadow-card">
               <h1 className="font-display text-xl font-semibold text-navy">
                 Set up two-step sign-in first
               </h1>

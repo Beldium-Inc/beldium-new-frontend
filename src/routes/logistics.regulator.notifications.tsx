@@ -38,7 +38,7 @@ function RegulatorNotifications() {
           <button
             type="button"
             onClick={markAllRead}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-white px-3 py-2 text-xs font-medium text-[var(--brand)] hover:border-[var(--link)]/50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-medium text-brand hover:border-link/50"
           >
             <CheckCheck className="h-3.5 w-3.5" /> Mark all read
           </button>
@@ -47,16 +47,13 @@ function RegulatorNotifications() {
       <Panel bodyClassName="p-0">
         <ul className="divide-y divide-border">
           {list.map((n) => (
-            <li
-              key={n.id}
-              className={"flex gap-3 px-5 py-4 " + (n.read ? "" : "bg-[var(--brand-soft)]/30")}
-            >
-              <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-muted text-[var(--brand)]">
+            <li key={n.id} className={"flex gap-3 px-5 py-4 " + (n.read ? "" : "bg-brand-soft/30")}>
+              <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-muted text-brand">
                 <Bell className="h-4 w-4" />
               </span>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="text-sm font-medium text-[var(--brand)]">{n.title}</p>
+                  <p className="text-sm font-medium text-brand">{n.title}</p>
                   <Pill
                     tone={
                       n.tone === "critical"
@@ -78,7 +75,7 @@ function RegulatorNotifications() {
                 <button
                   type="button"
                   onClick={() => markNotificationRead(n.id)}
-                  className="self-start text-xs font-medium text-[var(--link)] hover:underline"
+                  className="self-start text-xs font-medium text-link hover:underline"
                 >
                   Mark read
                 </button>

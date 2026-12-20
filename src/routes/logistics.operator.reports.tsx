@@ -42,28 +42,36 @@ function ReportsPage() {
       value: companies.filter(
         (c) => c.status === "Approved" || c.status === "Conditionally Approved",
       ).length,
-      color: "#101E3D",
+      color: "var(--brand)",
     },
     {
       label: "Pending",
       value: companies.filter((c) => c.status === "Pending Review" || c.status === "Under Review")
         .length,
-      color: "#FBBF24",
+      color: "var(--warning)",
     },
     {
       label: "Rejected",
       value: companies.filter((c) => c.status === "Rejected").length,
-      color: "#F87171",
+      color: "var(--destructive)",
     },
   ];
   const riskBands = [
-    { label: "Low", value: companies.filter((c) => c.risk === "Low").length, color: "#B0E2CD" },
+    {
+      label: "Low",
+      value: companies.filter((c) => c.risk === "Low").length,
+      color: "var(--success)",
+    },
     {
       label: "Medium",
       value: companies.filter((c) => c.risk === "Medium").length,
-      color: "#FBBF24",
+      color: "var(--warning)",
     },
-    { label: "High", value: companies.filter((c) => c.risk === "High").length, color: "#F87171" },
+    {
+      label: "High",
+      value: companies.filter((c) => c.risk === "High").length,
+      color: "var(--destructive)",
+    },
   ];
 
   return (
@@ -85,7 +93,7 @@ function ReportsPage() {
                 onSuccess: () => toast.success("Register export generated"),
               });
             }}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--brand)] px-3 py-2 text-xs font-medium text-white transition hover:bg-[var(--brand)]/90"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-xs font-medium text-white transition hover:bg-brand/90"
           >
             Generate register export
           </button>
@@ -97,11 +105,15 @@ function ReportsPage() {
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={snapshot} margin={{ left: -20 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F2" vertical={false} />
-                <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#5B6B85" }} />
-                <YAxis tick={{ fontSize: 11, fill: "#5B6B85" }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+                <XAxis dataKey="label" tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
+                <YAxis tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
                 <Tooltip
-                  contentStyle={{ borderRadius: 12, border: "1px solid #E2E8F2", fontSize: 12 }}
+                  contentStyle={{
+                    borderRadius: 12,
+                    border: "1px solid var(--border)",
+                    fontSize: 12,
+                  }}
                 />
                 <Bar dataKey="value" name="Companies" radius={[6, 6, 0, 0]} barSize={28}>
                   {snapshot.map((s) => (
@@ -116,11 +128,15 @@ function ReportsPage() {
           <div className="h-64">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={riskBands} margin={{ left: -20 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F2" vertical={false} />
-                <XAxis dataKey="label" tick={{ fontSize: 11, fill: "#5B6B85" }} />
-                <YAxis tick={{ fontSize: 11, fill: "#5B6B85" }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+                <XAxis dataKey="label" tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
+                <YAxis tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
                 <Tooltip
-                  contentStyle={{ borderRadius: 12, border: "1px solid #E2E8F2", fontSize: 12 }}
+                  contentStyle={{
+                    borderRadius: 12,
+                    border: "1px solid var(--border)",
+                    fontSize: 12,
+                  }}
                 />
                 <Bar dataKey="value" name="Companies" radius={[6, 6, 0, 0]} barSize={28}>
                   {riskBands.map((s) => (
@@ -137,9 +153,9 @@ function ReportsPage() {
         <ul className="divide-y divide-border">
           {(reports.data?.results ?? []).map((r) => (
             <li key={r.id} className="flex flex-wrap items-center gap-3 px-5 py-3.5">
-              <FileSpreadsheet className="h-4 w-4 text-[var(--link)]" />
+              <FileSpreadsheet className="h-4 w-4 text-link" />
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium text-[var(--brand)]">{r.report_type}</p>
+                <p className="text-sm font-medium text-brand">{r.report_type}</p>
                 <p className="text-xs text-muted-foreground">{r.created_at}</p>
               </div>
               <Pill tone="info">CSV</Pill>
@@ -147,7 +163,7 @@ function ReportsPage() {
                 href={apiUrl(reportDownloadUrl(r.id))}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-[var(--brand)] hover:border-[var(--link)]/50"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-brand hover:border-link/50"
               >
                 <Download className="h-3.5 w-3.5" /> Download
               </a>

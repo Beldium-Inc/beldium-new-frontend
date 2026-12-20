@@ -41,20 +41,13 @@ export function NotificationList({ side }: { side: "operator" | "partner" }) {
     <Panel bodyClassName="p-0">
       <ul className="divide-y divide-border">
         {notifications.map((n) => (
-          <li
-            key={n.id}
-            className={"flex gap-3 px-5 py-4 " + (n.read ? "" : "bg-[var(--brand-soft)]/30")}
-          >
-            <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-muted text-[var(--brand)]">
+          <li key={n.id} className={"flex gap-3 px-5 py-4 " + (n.read ? "" : "bg-brand-soft/30")}>
+            <span className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-muted text-brand">
               <Bell className="h-4 w-4" />
             </span>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <p
-                  className={
-                    "text-sm text-[var(--brand)] " + (n.read ? "font-normal" : "font-semibold")
-                  }
-                >
+                <p className={"text-sm text-brand " + (n.read ? "font-normal" : "font-semibold")}>
                   {n.title}
                 </p>
                 <Pill tone={TONE[n.tone]}>{TONE_LABEL[n.tone]}</Pill>
@@ -67,7 +60,7 @@ export function NotificationList({ side }: { side: "operator" | "partner" }) {
               <button
                 type="button"
                 onClick={() => markNotificationRead(n.id)}
-                className="self-start text-xs font-medium text-[var(--link)] hover:underline"
+                className="self-start text-xs font-medium text-link hover:underline"
               >
                 Mark read
               </button>
@@ -88,7 +81,7 @@ function NotificationLink({
   side: "operator" | "partner";
   onOpen: (id: string) => void;
 }) {
-  const className = "mt-1.5 inline-block text-xs font-medium text-[var(--link)] hover:underline";
+  const className = "mt-1.5 inline-block text-xs font-medium text-link hover:underline";
   const open = () => {
     if (!n.read) onOpen(n.id);
   };

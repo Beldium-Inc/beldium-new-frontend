@@ -45,16 +45,16 @@ function RegulatorReports() {
         <ul className="divide-y divide-border">
           {REPORTS.map((r) => (
             <li key={r.name} className="flex flex-wrap items-center gap-3 px-5 py-3.5">
-              <FileSpreadsheet className="h-4 w-4 text-[var(--link)]" />
+              <FileSpreadsheet className="h-4 w-4 text-link" />
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium text-[var(--brand)]">{r.name}</p>
+                <p className="text-sm font-medium text-brand">{r.name}</p>
                 <p className="text-xs text-muted-foreground">{r.scope}</p>
               </div>
               <Pill tone="info">{r.type}</Pill>
               <button
                 type="button"
                 onClick={() => toast.success(`${r.name} exported (read-only)`)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-[var(--brand)] hover:border-[var(--link)]/50"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-brand hover:border-link/50"
               >
                 <Download className="h-3.5 w-3.5" /> Download
               </button>

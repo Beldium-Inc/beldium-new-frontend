@@ -130,7 +130,7 @@ export function RequiredDocumentsPanel() {
             className="flex flex-wrap items-center justify-between gap-3 px-5 py-3"
           >
             <div className="min-w-0">
-              <p className="text-sm font-medium text-[var(--brand)]">{row.title}</p>
+              <p className="text-sm font-medium text-brand">{row.title}</p>
               <p className="text-[11px] text-muted-foreground">
                 {row.required ? "Required" : "Optional"}
                 {row.appliesWhen ? ` · ${row.appliesWhen}` : ""}
@@ -144,7 +144,7 @@ export function RequiredDocumentsPanel() {
                 </Pill>
               ) : null}
               {row.document?.status === "verified" ? null : (
-                <label className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-border px-2 py-1 text-[11px] font-medium text-[var(--brand)] hover:border-[var(--link)]/60">
+                <label className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-border px-2 py-1 text-[11px] font-medium text-brand hover:border-link/60">
                   <input
                     type="file"
                     className="hidden"

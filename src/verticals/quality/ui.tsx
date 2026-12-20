@@ -3,13 +3,7 @@ import { cn } from "@/lib/utils";
 
 export function Surface({ className, children, ...rest }: React.HTMLAttributes<HTMLDivElement>) {
   return (
-    <div
-      {...rest}
-      className={cn(
-        "rounded-[24px] border border-border bg-card shadow-[var(--shadow-card)]",
-        className,
-      )}
-    >
+    <div {...rest} className={cn("rounded-xl border border-border bg-card shadow-card", className)}>
       {children}
     </div>
   );
@@ -38,11 +32,11 @@ export function SectionTitle({
 type Tone = "neutral" | "info" | "success" | "warning" | "danger" | "navy";
 
 const toneClass: Record<Tone, string> = {
-  neutral: "bg-muted text-muted-foreground border-border",
-  info: "bg-pale text-navy border-pale",
-  success: "bg-success text-success-foreground border-transparent",
-  warning: "bg-warning/25 text-warning-foreground border-warning/40",
-  danger: "bg-danger/20 text-danger-foreground border-danger/40",
+  neutral: "bg-secondary text-secondary-foreground border-border",
+  info: "bg-accent text-accent-foreground border-transparent",
+  success: "bg-success-soft text-success-foreground border-transparent",
+  warning: "bg-warning-soft text-warning-foreground border-transparent",
+  danger: "bg-danger-soft text-destructive border-transparent",
   navy: "bg-navy text-navy-foreground border-navy",
 };
 

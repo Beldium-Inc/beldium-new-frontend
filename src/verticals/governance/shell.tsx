@@ -150,7 +150,7 @@ export function GovernanceShell({
           <Link
             key={n.to}
             to={n.to}
-            className="flex items-center gap-3 rounded-md px-3 py-2 text-sm transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+            className="flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
             activeProps={{
               className: "bg-sidebar-accent text-sidebar-accent-foreground font-medium",
             }}
@@ -177,7 +177,7 @@ export function GovernanceShell({
 
   return (
     <div className="flex min-h-screen bg-background">
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-sidebar text-sidebar-foreground lg:flex">
+      <aside className="sticky top-0 hidden h-screen w-72 shrink-0 flex-col bg-sidebar text-sidebar-foreground lg:flex">
         {sidebar}
       </aside>
       {open && (

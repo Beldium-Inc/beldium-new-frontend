@@ -61,7 +61,7 @@ function AuditPage() {
                   <td className="px-5 py-3 text-xs whitespace-nowrap text-muted-foreground">
                     {a.at}
                   </td>
-                  <td className="px-3 py-3 text-xs font-medium text-[var(--brand)]">{a.actor}</td>
+                  <td className="px-3 py-3 text-xs font-medium text-brand">{a.actor}</td>
                   <td className="px-3 py-3 text-xs">
                     <Pill
                       tone={

@@ -62,7 +62,7 @@ function RegulatorExpiring() {
             <tbody className="divide-y divide-border">
               {rows.map((d) => (
                 <tr key={`${d.companyId}-${d.id}`} className="hover:bg-muted/40">
-                  <td className="px-5 py-3 text-sm font-medium text-[var(--brand)]">{d.name}</td>
+                  <td className="px-5 py-3 text-sm font-medium text-brand">{d.name}</td>
                   <td className="px-3 py-3 text-xs">{d.company}</td>
                   <td className="px-3 py-3 text-xs text-muted-foreground">{d.issuer}</td>
                   <td className="px-3 py-3 text-xs">{d.reference}</td>

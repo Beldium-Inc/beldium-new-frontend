@@ -95,8 +95,8 @@ function FleetPage() {
             className={
               "rounded-full border px-3 py-1 text-xs font-medium transition " +
               (filter === f
-                ? "border-[var(--brand)] bg-[var(--brand)] text-white"
-                : "border-border bg-card text-muted-foreground hover:border-[var(--link)]/50")
+                ? "border-brand bg-brand text-white"
+                : "border-border bg-card text-muted-foreground hover:border-link/50")
             }
           >
             {f}
@@ -108,14 +108,12 @@ function FleetPage() {
         {vehicles.map((v) => (
           <Panel key={v.id} bodyClassName="p-4">
             <div className="flex items-start gap-3">
-              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[var(--brand-soft)] text-[var(--brand)]">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-brand-soft text-brand">
                 <Truck className="h-4.5 w-4.5" />
               </span>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
-                  <p className="font-display text-sm font-semibold text-[var(--brand)]">
-                    {v.registration}
-                  </p>
+                  <p className="font-display text-sm font-semibold text-brand">{v.registration}</p>
                   <Pill tone={tone(v.status)}>{v.status}</Pill>
                   <span className="ml-auto text-[11px] text-muted-foreground">
                     {v.reference || v.id}
@@ -143,7 +141,7 @@ function FleetPage() {
               ].map(([k, val]) => (
                 <div key={k}>
                   <dt className="text-[11px] text-muted-foreground">{k}</dt>
-                  <dd className="font-medium text-[var(--brand)]">{val}</dd>
+                  <dd className="font-medium text-brand">{val}</dd>
                 </div>
               ))}
             </dl>
