@@ -131,7 +131,7 @@ function ReadinessPage() {
         description="Every vehicle and driver across applicants, checked on its own. Only an eligible vehicle and driver can be put on a trip."
       />
       {!reviewLive && (
-        <div className="mb-5 rounded-xl border border-[var(--warning)]/60 bg-[var(--warning)]/10 px-4 py-3 text-sm">
+        <div className="mb-5 rounded-xl border border-warning/60 bg-warning/10 px-4 py-3 text-sm">
           Per-vehicle and per-driver decisions switch on when the backend review endpoint is live
           (task BE-L1). Until then this page shows each asset's credential status from its declared
           dates.
@@ -360,7 +360,7 @@ function Declared({ ok, label }: { ok: boolean; label: string }) {
   return (
     <p className="flex items-center gap-1">
       {ok ? (
-        <CheckCircle2 className="size-3.5 text-[var(--success-foreground)]" />
+        <CheckCircle2 className="size-3.5 text-success-foreground" />
       ) : (
         <CircleDashed className="size-3.5 text-muted-foreground" />
       )}

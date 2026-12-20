@@ -7,12 +7,12 @@ import { BeldiumLogo } from "@/components/beldium-logo";
 export function BeldiumMark({ className, dark = false }: { className?: string; dark?: boolean }) {
   return (
     <span className={cn("inline-flex items-center gap-2.5", className)}>
-      <BeldiumLogo className="size-10 rounded-3xl" />
+      <BeldiumLogo className="size-10 rounded-xl" />
       <span className="leading-tight">
         <span
           className={cn(
             "block font-display text-[14px] font-semibold tracking-tight",
-            dark ? "text-white" : "text-[var(--brand)]",
+            dark ? "text-white" : "text-brand",
           )}
         >
           Beldium
@@ -31,11 +31,11 @@ export function BeldiumMark({ className, dark = false }: { className?: string; d
 }
 
 const toneMap: Record<string, string> = {
-  success: "bg-[var(--success)]/60 text-[var(--success-foreground)] border-[var(--success)]",
-  warning: "bg-[var(--warning)]/25 text-[var(--warning-foreground)] border-[var(--warning)]/60",
-  danger: "bg-[var(--danger)]/20 text-[var(--danger-foreground)] border-[var(--danger)]/50",
-  info: "bg-[var(--brand-soft)] text-[var(--brand)] border-[var(--brand)]/30",
-  neutral: "bg-muted text-muted-foreground border-border",
+  success: "bg-success-soft text-success-foreground border-transparent",
+  warning: "bg-warning-soft text-warning-foreground border-transparent",
+  danger: "bg-danger-soft text-destructive border-transparent",
+  info: "bg-accent text-accent-foreground border-transparent",
+  neutral: "bg-secondary text-secondary-foreground border-border",
 };
 
 export function Pill({
@@ -124,11 +124,11 @@ export function StatCard({
   active?: boolean;
 }) {
   const accent = {
-    neutral: "bg-muted text-[var(--brand)]",
-    info: "bg-[var(--brand-soft)] text-[var(--brand)]",
-    success: "bg-[var(--success)]/60 text-[var(--success-foreground)]",
-    warning: "bg-[var(--warning)]/25 text-[var(--warning-foreground)]",
-    danger: "bg-[var(--danger)]/20 text-[var(--danger-foreground)]",
+    neutral: "bg-secondary text-secondary-foreground",
+    info: "bg-accent text-accent-foreground",
+    success: "bg-success-soft text-success-foreground",
+    warning: "bg-warning-soft text-warning-foreground",
+    danger: "bg-danger-soft text-destructive",
   }[tone];
 
   return (
@@ -136,9 +136,9 @@ export function StatCard({
       type="button"
       onClick={onClick}
       className={cn(
-        "flex w-full items-start gap-3 rounded-xl border bg-card p-4 text-left shadow-[0_1px_2px_rgba(16,30,61,0.04)] transition",
-        onClick && "hover:border-[var(--link)]/40 hover:shadow-[0_6px_18px_rgba(16,30,61,0.08)]",
-        active ? "border-[var(--link)] ring-1 ring-[var(--link)]/30" : "border-border",
+        "flex w-full items-start gap-3 rounded-xl border bg-card p-4 text-left shadow-card transition",
+        onClick && "hover:border-link/40 hover:shadow-card",
+        active ? "border-link ring-1 ring-link/30" : "border-border",
       )}
     >
       <span className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-lg", accent)}>
@@ -146,7 +146,7 @@ export function StatCard({
       </span>
       <span className="min-w-0">
         <span className="block text-xs font-medium text-muted-foreground">{label}</span>
-        <span className="mt-0.5 block font-display text-2xl leading-none font-semibold text-[var(--brand)]">
+        <span className="mt-0.5 block font-display text-2xl leading-none font-semibold text-brand">
           {value}
         </span>
         {hint ? <span className="mt-1 block text-[11px] text-muted-foreground">{hint}</span> : null}
@@ -175,7 +175,7 @@ export function ScoreBar({
   return (
     <div>
       <div className="mb-1.5 flex items-center justify-between text-xs">
-        <span className="font-medium text-[var(--brand)]">{label}</span>
+        <span className="font-medium text-brand">{label}</span>
         <span className="text-muted-foreground">
           {value}
           {suffix}
@@ -203,9 +203,7 @@ export function PageHeader({
   return (
     <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="font-display text-2xl font-semibold tracking-tight text-[var(--brand)]">
-          {title}
-        </h1>
+        <h1 className="font-display text-2xl font-semibold tracking-tight text-brand">{title}</h1>
         {description ? (
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">{description}</p>
         ) : null}
@@ -231,16 +229,11 @@ export function Panel({
   bodyClassName?: string;
 }) {
   return (
-    <section
-      className={cn(
-        "rounded-xl border border-border bg-card shadow-[0_1px_2px_rgba(16,30,61,0.04)]",
-        className,
-      )}
-    >
+    <section className={cn("rounded-xl border border-border bg-card shadow-card", className)}>
       {title ? (
         <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-3.5">
           <div>
-            <h2 className="font-display text-sm font-semibold text-[var(--brand)]">{title}</h2>
+            <h2 className="font-display text-sm font-semibold text-brand">{title}</h2>
             {description ? <p className="text-xs text-muted-foreground">{description}</p> : null}
           </div>
           {actions ? <div className="flex items-center gap-2">{actions}</div> : null}
@@ -257,7 +250,7 @@ export function KeyValue({ items }: { items: { label: string; value: React.React
       {items.map((i) => (
         <div key={i.label}>
           <dt className="text-[11px] tracking-wide text-muted-foreground uppercase">{i.label}</dt>
-          <dd className="mt-0.5 text-sm font-medium text-[var(--brand)]">{i.value}</dd>
+          <dd className="mt-0.5 text-sm font-medium text-brand">{i.value}</dd>
         </div>
       ))}
     </dl>
@@ -266,7 +259,7 @@ export function KeyValue({ items }: { items: { label: string; value: React.React
 
 export function ReadOnlyNotice({ text }: { text: string }) {
   return (
-    <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-[var(--brand)]/30 bg-[var(--brand-soft)]/60 px-4 py-3 text-sm text-[var(--brand)]">
+    <div className="mb-5 flex items-start gap-2.5 rounded-xl border border-brand/30 bg-brand-soft/60 px-4 py-3 text-sm text-brand">
       <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />
       <span>{text}</span>
     </div>

@@ -191,7 +191,7 @@ export function MovementList({
                       <Link
                         to={`${basePath}/$movementId`}
                         params={{ movementId: m.id }}
-                        className="font-mono text-xs font-medium text-[var(--link)] hover:underline"
+                        className="font-mono text-xs font-medium text-link hover:underline"
                       >
                         {m.reference}
                       </Link>
@@ -246,7 +246,7 @@ function StageStrip({ status }: { status: MovementStatus }) {
               className={cn(
                 "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium",
                 done
-                  ? "border-[var(--success)] bg-[var(--success)]/40 text-[var(--success-foreground)]"
+                  ? "border-success bg-success/40 text-success-foreground"
                   : "border-border text-muted-foreground",
               )}
             >

@@ -118,7 +118,7 @@ export function MineralScore({
   if (state.score === null) {
     return (
       <div className="flex items-center justify-between text-xs">
-        <span className="font-medium text-[var(--brand)]">{label}</span>
+        <span className="font-medium text-brand">{label}</span>
         <span className="text-muted-foreground">Not applicable</span>
       </div>
     );
@@ -197,7 +197,7 @@ export function MineralDeclarationView({ data }: { data: Record<string, unknown>
   const missingCustody = Object.keys(CUSTODY_LABEL).filter((k) => custody[k] !== true);
   return (
     <div className="mb-3 rounded-lg border border-border bg-card p-3">
-      <p className="mb-2 font-display text-xs font-semibold text-[var(--brand)]">
+      <p className="mb-2 font-display text-xs font-semibold text-brand">
         Mineral haulage declaration
       </p>
       <KeyValue

@@ -100,9 +100,9 @@ function ApplicationPage() {
                     className={
                       "grid h-7 w-7 place-items-center rounded-full text-white " +
                       (s.state === "done"
-                        ? "bg-[var(--brand)]"
+                        ? "bg-brand"
                         : s.state === "active"
-                          ? "bg-[var(--link)]"
+                          ? "bg-link"
                           : "bg-muted text-muted-foreground")
                     }
                   >
@@ -117,7 +117,7 @@ function ApplicationPage() {
                   {i < stages.length - 1 ? <span className="mt-1 w-px flex-1 bg-border" /> : null}
                 </div>
                 <div className="pb-1">
-                  <p className="text-sm font-medium text-[var(--brand)]">{s.name}</p>
+                  <p className="text-sm font-medium text-brand">{s.name}</p>
                   <p className="text-xs text-muted-foreground">{s.detail}</p>
                 </div>
               </li>

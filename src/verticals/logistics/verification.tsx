@@ -106,7 +106,7 @@ export function VerificationRecordView({
       {rows.map(([k, v]) => (
         <div key={k} className="grid grid-cols-[96px_1fr] gap-2">
           <dt className="text-muted-foreground">{k}</dt>
-          <dd className="font-medium break-words text-[var(--brand)]">{v || "-"}</dd>
+          <dd className="font-medium break-words text-brand">{v || "-"}</dd>
         </div>
       ))}
     </dl>

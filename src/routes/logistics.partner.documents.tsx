@@ -69,8 +69,8 @@ function PartnerDocuments() {
               {docs.map((d) => (
                 <tr key={d.id} className="hover:bg-muted/40">
                   <td className="px-5 py-3">
-                    <p className="flex items-center gap-2 text-sm font-medium text-[var(--brand)]">
-                      <FileText className="h-3.5 w-3.5 text-[var(--link)]" /> {d.name}
+                    <p className="flex items-center gap-2 text-sm font-medium text-brand">
+                      <FileText className="h-3.5 w-3.5 text-link" /> {d.name}
                     </p>
                     <p className="text-[11px] text-muted-foreground">
                       {d.size} · uploaded {d.uploadedAt} by {d.uploadedBy}
@@ -88,7 +88,7 @@ function PartnerDocuments() {
                       <button
                         type="button"
                         onClick={() => toast.success(`${d.name} downloaded`)}
-                        className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-1 text-[11px] font-medium text-[var(--brand)] hover:border-[var(--link)]/60"
+                        className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-1 text-[11px] font-medium text-brand hover:border-link/60"
                       >
                         <Download className="h-3 w-3" /> Download
                       </button>
@@ -96,7 +96,7 @@ function PartnerDocuments() {
                         <button
                           type="button"
                           onClick={() => toast.success(`Replacement uploaded for ${d.name}`)}
-                          className="inline-flex items-center gap-1 rounded-md bg-[var(--brand)] px-2 py-1 text-[11px] font-medium text-white hover:bg-[var(--brand)]/90"
+                          className="inline-flex items-center gap-1 rounded-md bg-brand px-2 py-1 text-[11px] font-medium text-white hover:bg-brand/90"
                         >
                           <Upload className="h-3 w-3" /> Re-upload
                         </button>

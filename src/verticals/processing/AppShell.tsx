@@ -290,7 +290,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <div className={cn("flex items-center gap-3 px-2", collapsed && "lg:justify-center")}>
           <BeldiumLogo className="size-10 shrink-0" />
           <div className={cn("leading-tight", collapsed && "lg:hidden")}>
-            <p className="font-heading text-sm font-semibold text-sidebar-accent-foreground">
+            <p className="font-display text-sm font-semibold text-sidebar-accent-foreground">
               Beldium
             </p>
             <p className="text-xs text-sidebar-foreground/70">
@@ -430,7 +430,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <span className="absolute top-2 right-2 size-2 rounded-full bg-destructive" />
                 </Button>
                 {notifOpen ? (
-                  <div className="absolute right-0 z-40 mt-2 w-80 rounded-2xl border border-border bg-popover p-2 text-popover-foreground shadow-md">
+                  <div className="absolute right-0 z-40 mt-2 w-80 rounded-xl border border-border bg-popover p-2 text-popover-foreground shadow-md">
                     <p className="px-3 py-2 text-xs font-semibold text-muted-foreground uppercase">
                       Notifications
                     </p>
@@ -516,7 +516,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     variant="outline"
                     className="h-11 gap-3 rounded-xl border-border pl-2 pr-3"
                   >
-                    <span className="flex size-8 items-center justify-center rounded-lg bg-secondary font-heading text-xs font-semibold text-secondary-foreground">
+                    <span className="flex size-8 items-center justify-center rounded-lg bg-secondary font-display text-xs font-semibold text-secondary-foreground">
                       {user.initials}
                     </span>
                     <span className="hidden text-left leading-tight sm:block">
@@ -525,7 +525,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                     </span>
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-72 rounded-2xl">
+                <DropdownMenuContent align="end" className="w-72 rounded-xl">
                   <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
                     {user.org}
                   </DropdownMenuLabel>

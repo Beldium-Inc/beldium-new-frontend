@@ -191,7 +191,7 @@ export function FindingsScreen() {
                     void closeNonConformity(active.id, false, "Evidence deemed insufficient.");
                     setOpen(null);
                   }}
-                  className="rounded-xl border border-destructive/50 bg-destructive/15 px-4 py-2 text-xs font-medium text-destructive-foreground"
+                  className="rounded-xl border border-destructive/50 bg-destructive/15 px-4 py-2 text-xs font-medium text-destructive"
                 >
                   Insufficient
                 </button>
@@ -275,7 +275,7 @@ function EvidenceForm({
           onChange={(event) => setFile(event.target.files?.[0] ?? null)}
         />
       </label>
-      {failure ? <p className="text-[11px] text-destructive-foreground">{failure}</p> : null}
+      {failure ? <p className="text-[11px] text-destructive">{failure}</p> : null}
       <div className="flex justify-end">
         <button
           onClick={submit}

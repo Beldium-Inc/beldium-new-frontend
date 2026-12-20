@@ -185,7 +185,7 @@ export function CheckField({
     <label className={cn("flex items-start gap-2 text-sm", className)}>
       <input
         type="checkbox"
-        className="mt-1 size-4 accent-[var(--primary)]"
+        className="mt-1 size-4 accent-primary"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
       />

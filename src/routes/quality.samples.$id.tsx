@@ -382,7 +382,7 @@ function SampleDetail() {
                   value={reviewNote}
                   onChange={(e) => setReviewNote(e.target.value)}
                   placeholder="Technical justification for the overall verdict."
-                  className="w-full rounded-2xl border border-border bg-background p-3 text-sm outline-none focus:border-link"
+                  className="w-full rounded-xl border border-border bg-background p-3 text-sm outline-none focus:border-link"
                 />
                 <div className="mt-3 flex flex-wrap gap-2">
                   {(["pass", "conditional", "fail"] as const).map((v) => (

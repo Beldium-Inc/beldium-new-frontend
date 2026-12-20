@@ -222,7 +222,7 @@ export function AppShell({
                     activeOptions={{ exact: item.exact ?? false }}
                     title={isCollapsed ? item.label : undefined}
                     className={cn(
-                      "relative flex items-center gap-2.5 rounded-3xl px-2.5 py-2 text-[13px] font-medium text-sidebar-foreground/85 transition-colors ",
+                      "relative flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13px] font-medium text-sidebar-foreground/85 transition-colors ",
                       isCollapsed && "lg:justify-center",
                     )}
                     activeProps={{
@@ -292,12 +292,12 @@ export function AppShell({
       </aside>
       {open ? (
         <div className="fixed inset-0 z-50 lg:hidden">
-          <div className="absolute inset-0 bg-[var(--brand)]/50" onClick={() => setOpen(false)} />
+          <div className="absolute inset-0 bg-brand/50" onClick={() => setOpen(false)} />
           <div className="absolute inset-y-0 left-0 w-64 max-w-[85vw] lg:max-w-none">
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="absolute top-4 -right-10 rounded-md bg-white/90 p-1.5 text-[var(--brand)]"
+              className="absolute top-4 -right-10 rounded-md bg-card/90 p-1.5 text-brand"
               aria-label="Close navigation"
             >
               <X className="h-4 w-4" />
@@ -321,7 +321,7 @@ export function AppShell({
                     value={search.value}
                     onChange={(e) => search.onChange(e.target.value)}
                     placeholder={search.placeholder}
-                    className="w-full rounded-lg border border-input bg-white py-2 pr-3 pl-9 text-sm outline-none focus:border-[var(--link)] focus:ring-2 focus:ring-[var(--link)]/20"
+                    className="w-full rounded-lg border border-input bg-card py-2 pr-3 pl-9 text-sm outline-none focus:border-link focus:ring-2 focus:ring-link/20"
                   />
                 </div>
               ) : null}
@@ -335,18 +335,18 @@ export function AppShell({
                         ? "/logistics/regulator/notifications"
                         : "/logistics/admin"
                 }
-                className="relative rounded-lg border border-border p-2 text-[var(--brand)] transition hover:border-[var(--link)]/40"
+                className="relative rounded-lg border border-border p-2 text-brand transition hover:border-link/40"
                 aria-label="Notifications"
               >
                 <Bell className="h-4 w-4" />
                 {unread > 0 ? (
-                  <span className="absolute -top-1.5 -right-1.5 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-[var(--danger)] px-1 text-[10px] font-semibold text-white">
+                  <span className="absolute -top-1.5 -right-1.5 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-danger px-1 text-[10px] font-semibold text-white">
                     {unread}
                   </span>
                 ) : null}
               </Link>
               <div className="hidden items-center gap-2 rounded-lg border border-border py-1.5 pr-3 pl-1.5 sm:flex">
-                <span className="grid h-7 w-7 place-items-center rounded-md bg-[var(--brand-soft)] text-xs font-semibold text-[var(--brand)]">
+                <span className="grid h-7 w-7 place-items-center rounded-md bg-brand-soft text-xs font-semibold text-brand">
                   {session.person
                     .split(" ")
                     .map((p) => p[0])
@@ -354,7 +354,7 @@ export function AppShell({
                     .join("")}
                 </span>
                 <span className="text-xs leading-tight">
-                  <span className="block font-medium text-[var(--brand)]">{session.person}</span>
+                  <span className="block font-medium text-brand">{session.person}</span>
                   <span className="block text-muted-foreground">{session.org}</span>
                 </span>
               </div>
@@ -364,7 +364,7 @@ export function AppShell({
                   signOut();
                   navigate({ to: "/signin" });
                 }}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--brand)] px-3 py-2 text-xs font-medium text-white transition hover:bg-[var(--brand)]/90"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-xs font-medium text-white transition hover:bg-brand/90"
               >
                 <LogOut className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">Log out</span>
@@ -372,16 +372,16 @@ export function AppShell({
             </>
           }
         />
-        <div className="flex items-center gap-1.5 overflow-x-auto border-b border-border bg-white/85 px-4 py-2 text-xs text-muted-foreground sm:px-6">
+        <div className="flex items-center gap-1.5 overflow-x-auto border-b border-border bg-card/85 px-4 py-2 text-xs text-muted-foreground sm:px-6">
           {breadcrumbs.map((b, i) => (
             <span key={`${b.label}-${i}`} className="flex items-center gap-1.5 whitespace-nowrap">
               {i > 0 ? <span className="text-border">/</span> : null}
               {b.to ? (
-                <Link to={b.to} className="text-[var(--link)] hover:underline">
+                <Link to={b.to} className="text-link hover:underline">
                   {b.label}
                 </Link>
               ) : (
-                <span className="font-medium text-[var(--brand)]">{b.label}</span>
+                <span className="font-medium text-brand">{b.label}</span>
               )}
             </span>
           ))}
@@ -406,9 +406,9 @@ export function ComplianceBanner({
   body: string;
 }) {
   const styles = {
-    warning: "border-[var(--warning)]/60 bg-[var(--warning)]/15 text-[var(--warning-foreground)]",
-    danger: "border-[var(--danger)]/50 bg-[var(--danger)]/15 text-[var(--danger-foreground)]",
-    info: "border-[#b9d3fb] bg-[var(--brand-soft)]/60 text-[var(--brand)]",
+    warning: "border-warning/60 bg-warning/15 text-warning-foreground",
+    danger: "border-danger/50 bg-danger/15 text-danger-foreground",
+    info: "border-brand-soft bg-brand-soft/60 text-brand",
   }[tone];
   return (
     <div className={cn("mb-6 flex items-start gap-3 rounded-xl border px-4 py-3", styles)}>

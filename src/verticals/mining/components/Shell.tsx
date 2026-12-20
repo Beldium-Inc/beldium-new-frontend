@@ -108,7 +108,7 @@ export function Shell({ children }: { children: ReactNode }) {
           collapsedDesktop && "lg:justify-center lg:px-3",
         )}
       >
-        <BeldiumLogo className="size-10 shrink-0 rounded-3xl" />
+        <BeldiumLogo className="size-10 shrink-0 rounded-xl" />
         <div className={cn("leading-tight", collapsedDesktop && "lg:hidden")}>
           <p className="font-display text-sm font-semibold text-sidebar-accent-foreground">
             Beldium
@@ -145,7 +145,7 @@ export function Shell({ children }: { children: ReactNode }) {
                           onClick={() => setMobileOpen(false)}
                           title={collapsedDesktop ? item.label : undefined}
                           className={cn(
-                            "flex items-center gap-2.5 rounded-3xl px-2.5 py-2 text-[13px] font-medium transition-colors",
+                            "flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13px] font-medium transition-colors",
                             collapsedDesktop && "lg:justify-center",
                             active
                               ? "bg-sidebar-primary text-sidebar-primary-foreground"

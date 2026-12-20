@@ -56,7 +56,7 @@ export function ReasonDialog({
             value={reason}
             onChange={(e) => setReason(e.target.value)}
             disabled={busy}
-            className="w-full rounded-2xl border border-border bg-background p-3 text-sm outline-none focus:border-link"
+            className="w-full rounded-xl border border-border bg-background p-3 text-sm outline-none focus:border-link"
           />
         </label>
         <DialogFooter>

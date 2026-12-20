@@ -149,13 +149,13 @@ function ReportsPage() {
             </button>
 
             {failure ? (
-              <p className="rounded-2xl border border-destructive/50 bg-destructive/10 px-4 py-3 text-[11px] text-destructive-foreground">
+              <p className="rounded-xl border border-destructive/50 bg-destructive/10 px-4 py-3 text-[11px] text-destructive">
                 {failure}
               </p>
             ) : null}
 
             {compiled ? (
-              <div className="rounded-2xl border border-border bg-success/25 px-4 py-3">
+              <div className="rounded-xl border border-border bg-success/25 px-4 py-3">
                 <p className="text-xs font-medium">Report ready</p>
                 <p className="mt-0.5 text-[11px] text-muted-foreground">
                   {compiled.id} · {compiled.title} · {compiled.period} · {compiled.pages}{" "}
@@ -173,7 +173,7 @@ function ReportsPage() {
                 ) : null}
               </div>
             ) : (
-              <p className="rounded-2xl border border-border bg-muted/50 px-4 py-3 text-[11px] text-muted-foreground">
+              <p className="rounded-xl border border-border bg-muted/50 px-4 py-3 text-[11px] text-muted-foreground">
                 A report is a point-in-time extract: its figures are those held when it is compiled,
                 and are not restated afterwards. Generating again produces a new document rather
                 than updating this one.
@@ -244,7 +244,7 @@ function ReportsPage() {
             className="absolute inset-0 bg-primary/45 backdrop-blur-sm"
             onClick={() => setPreview(null)}
           />
-          <div className="relative w-full max-w-lg rounded-3xl border border-border bg-card p-6 shadow-[0_30px_80px_-30px_rgba(16,30,61,0.7)]">
+          <div className="relative w-full max-w-lg rounded-xl border border-border bg-card p-6 shadow-card">
             <div className="mb-4 flex items-start justify-between gap-3">
               <div>
                 <h3 className="text-base font-semibold">{preview.title}</h3>
@@ -256,7 +256,7 @@ function ReportsPage() {
                 <X className="size-4" />
               </button>
             </div>
-            <div className="flex h-56 items-center justify-center rounded-2xl border border-dashed border-border bg-muted/50 text-center">
+            <div className="flex h-56 items-center justify-center rounded-xl border border-dashed border-border bg-muted/50 text-center">
               <div>
                 <FileText className="mx-auto size-8 text-muted-foreground" />
                 <p className="mt-2 text-xs font-medium">Document preview</p>

@@ -47,16 +47,20 @@ function RegulatorCompliance() {
           <div className="h-72">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data} margin={{ left: -20 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F2" vertical={false} />
-                <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#5B6B85" }} />
-                <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: "#5B6B85" }} />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+                <XAxis dataKey="name" tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
+                <YAxis domain={[0, 100]} tick={{ fontSize: 11, fill: "var(--muted-foreground)" }} />
                 <Tooltip
-                  contentStyle={{ borderRadius: 12, border: "1px solid #E2E8F2", fontSize: 12 }}
+                  contentStyle={{
+                    borderRadius: 12,
+                    border: "1px solid var(--border)",
+                    fontSize: 12,
+                  }}
                 />
                 <Bar
                   dataKey="score"
                   name="Compliance score"
-                  fill="#101E3D"
+                  fill="var(--brand)"
                   radius={[6, 6, 0, 0]}
                   barSize={22}
                 />

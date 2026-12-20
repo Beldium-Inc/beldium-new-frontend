@@ -113,7 +113,7 @@ function DriversPage() {
               {drivers.map((d) => (
                 <tr key={d.id} className="hover:bg-muted/40">
                   <td className="px-5 py-3">
-                    <p className="text-sm font-medium text-[var(--brand)]">{d.name}</p>
+                    <p className="text-sm font-medium text-brand">{d.name}</p>
                     <p className="text-[11px] text-muted-foreground">{d.reference || d.id}</p>
                   </td>
                   <td className="px-3 py-3 text-xs">

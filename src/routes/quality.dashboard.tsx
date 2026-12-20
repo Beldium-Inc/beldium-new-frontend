@@ -227,7 +227,7 @@ function DashboardPage() {
                 <Field label="Proficiency" value="Round 2026-A satisfactory" />
                 <Field label="Listing status" value={<StatusPill value="in_review" />} />
               </dl>
-              <div className="mx-6 mb-6 rounded-2xl bg-warning/15 p-4 text-xs text-warning-foreground">
+              <div className="mx-6 mb-6 rounded-xl bg-warning/15 p-4 text-xs text-warning-foreground">
                 <p className="font-semibold">Action required</p>
                 <p className="mt-1">
                   Your 3TG export handling permit has expired. 3TG intake is suspended until renewal

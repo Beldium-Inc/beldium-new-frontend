@@ -99,13 +99,14 @@ function RequestCard({ id }: { id: string }) {
   return (
     <Panel bodyClassName="p-5">
       <div className="flex flex-wrap items-center gap-2">
-        <h3 className="font-display text-sm font-semibold text-[var(--brand)]">{req.reason}</h3>
+        <h3 className="font-display text-sm font-semibold text-brand">{req.reason}</h3>
         <Pill tone={open ? "warning" : req.status === "Responded" ? "info" : "success"}>
           {open ? "Action required" : req.status === "Responded" ? "With the reviewer" : "Closed"}
         </Pill>
         <span
           className={
-            "ml-auto text-xs " + (req.overdue && open ? "text-red-600" : "text-muted-foreground")
+            "ml-auto text-xs " +
+            (req.overdue && open ? "text-destructive" : "text-muted-foreground")
           }
         >
           Raised {req.raisedAt} · due {req.due}
@@ -114,7 +115,7 @@ function RequestCard({ id }: { id: string }) {
       </div>
       <p className="mt-2 text-sm text-muted-foreground">{req.message}</p>
       {open && req.reviewNotes ? (
-        <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900">
+        <p className="mt-2 rounded-lg border border-warning/40 bg-warning/15 px-3 py-2 text-xs text-warning-foreground">
           Sent back by the reviewer: {req.reviewNotes}
         </p>
       ) : null}
@@ -132,8 +133,8 @@ function RequestCard({ id }: { id: string }) {
                   key={item}
                   className="flex items-center gap-2 rounded-lg border border-border bg-muted/50 px-3 py-2"
                 >
-                  <FileText className="h-3.5 w-3.5 shrink-0 text-[var(--warning)]" />
-                  <span className="min-w-0 flex-1 text-xs text-[var(--brand)]">
+                  <FileText className="h-3.5 w-3.5 shrink-0 text-warning" />
+                  <span className="min-w-0 flex-1 text-xs text-brand">
                     {item}
                     {file ? (
                       <span className="block truncate text-[11px] text-muted-foreground">
@@ -147,7 +148,7 @@ function RequestCard({ id }: { id: string }) {
                     </Pill>
                   ) : null}
                   {open ? (
-                    <label className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-border bg-white px-2 py-1 text-[11px] font-medium text-[var(--brand)] hover:border-[var(--link)]/60">
+                    <label className="inline-flex cursor-pointer items-center gap-1 rounded-md border border-border bg-card px-2 py-1 text-[11px] font-medium text-brand hover:border-link/60">
                       <input
                         type="file"
                         className="hidden"
@@ -178,7 +179,7 @@ function RequestCard({ id }: { id: string }) {
             disabled={!open || busy}
             rows={5}
             placeholder="Add context for the compliance reviewer…"
-            className="mt-2 w-full rounded-lg border border-border bg-white px-3 py-2 text-sm outline-none focus:border-[var(--link)] disabled:bg-muted"
+            className="mt-2 w-full rounded-lg border border-border bg-card px-3 py-2 text-sm outline-none focus:border-link disabled:bg-muted"
           />
           {attached.length > 0 ? (
             <ul className="mt-2 flex flex-wrap gap-1.5">
@@ -195,7 +196,7 @@ function RequestCard({ id }: { id: string }) {
             type="button"
             onClick={() => void submit()}
             disabled={!open || busy}
-            className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-[var(--brand)] px-3.5 py-2 text-xs font-medium text-white hover:bg-[var(--brand)]/90 disabled:opacity-50"
+            className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-brand px-3.5 py-2 text-xs font-medium text-white hover:bg-brand/90 disabled:opacity-50"
           >
             {busy ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -208,11 +209,11 @@ function RequestCard({ id }: { id: string }) {
       </div>
 
       {req.response ? (
-        <div className="mt-4 rounded-lg border border-[#b9d3fb] bg-[var(--brand-soft)]/50 px-3 py-2 text-xs">
-          <p className="font-medium text-[var(--brand)]">Your response · {req.response.at}</p>
+        <div className="mt-4 rounded-lg border border-brand-soft bg-brand-soft/50 px-3 py-2 text-xs">
+          <p className="font-medium text-brand">Your response · {req.response.at}</p>
           <p className="mt-0.5 text-muted-foreground">{req.response.message}</p>
           {(req.response.fileNames ?? []).map((f) => (
-            <p key={f.id} className="mt-1 flex items-center gap-1.5 text-[var(--link)]">
+            <p key={f.id} className="mt-1 flex items-center gap-1.5 text-link">
               <Paperclip className="h-3 w-3" /> {f.name}
             </p>
           ))}

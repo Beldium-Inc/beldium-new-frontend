@@ -66,7 +66,7 @@ function RegulatorOperators() {
             <tbody className="divide-y divide-border">
               {rows.map((c) => (
                 <tr key={c.id} className="hover:bg-muted/40">
-                  <td className="px-5 py-3 text-sm font-medium text-[var(--brand)]">{c.name}</td>
+                  <td className="px-5 py-3 text-sm font-medium text-brand">{c.name}</td>
                   <td className="px-3 py-3 text-xs">{c.id}</td>
                   <td className="px-3 py-3 text-xs text-muted-foreground">{c.location}</td>
                   <td className="px-3 py-3 text-xs">{c.fleetSize}</td>

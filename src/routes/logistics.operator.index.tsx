@@ -89,18 +89,26 @@ function OperatorDashboard() {
   const restricted = companies.filter((c) => c.status === "Rejected");
   const criticalDocs = expiringDocuments.filter((d) => d.daysLeft <= 10);
   const snapshot = [
-    { label: "Approved", value: counts.approved, color: "#2563EB" },
-    { label: "Pending", value: counts.pending, color: "#FBBF24" },
-    { label: "Rejected", value: counts.rejected, color: "#F87171" },
+    { label: "Approved", value: counts.approved, color: "var(--link)" },
+    { label: "Pending", value: counts.pending, color: "var(--warning)" },
+    { label: "Rejected", value: counts.rejected, color: "var(--destructive)" },
   ];
   const riskDistribution = [
-    { band: "Low", value: companies.filter((c) => c.risk === "Low").length, color: "#B0E2CD" },
+    {
+      band: "Low",
+      value: companies.filter((c) => c.risk === "Low").length,
+      color: "var(--success)",
+    },
     {
       band: "Medium",
       value: companies.filter((c) => c.risk === "Medium").length,
-      color: "#FBBF24",
+      color: "var(--warning)",
     },
-    { band: "High", value: companies.filter((c) => c.risk === "High").length, color: "#F87171" },
+    {
+      band: "High",
+      value: companies.filter((c) => c.risk === "High").length,
+      color: "var(--destructive)",
+    },
   ];
   const medianScore = companies.length
     ? [...companies].map((c) => c.riskScore).sort((a, b) => a - b)[Math.floor(companies.length / 2)]
@@ -119,7 +127,7 @@ function OperatorDashboard() {
           <>
             <Link
               to="/logistics/operator/applications"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-white px-3 py-2 text-xs font-medium text-[var(--brand)] transition hover:border-[var(--link)]/40"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-2 text-xs font-medium text-brand transition hover:border-link/40"
             >
               <ClipboardList className="h-3.5 w-3.5" /> All applications
             </Link>
@@ -128,7 +136,7 @@ function OperatorDashboard() {
                 to="/logistics/operator/applications/$companyId"
                 params={{ companyId: queue[0].id }}
                 search={{ tab: "overview" as const }}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--brand)] px-3 py-2 text-xs font-medium text-white transition hover:bg-[var(--brand)]/90"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-xs font-medium text-white transition hover:bg-brand/90"
               >
                 Continue active review <ArrowRight className="h-3.5 w-3.5" />
               </Link>
@@ -226,12 +234,23 @@ function OperatorDashboard() {
           <div className="h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={snapshot} margin={{ top: 10, right: 8, left: -18, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F2" vertical={false} />
-                <XAxis dataKey="label" tick={{ fontSize: 12, fill: "#5B6B85" }} stroke="#E2E8F2" />
-                <YAxis tick={{ fontSize: 12, fill: "#5B6B85" }} stroke="#E2E8F2" />
+                <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" vertical={false} />
+                <XAxis
+                  dataKey="label"
+                  tick={{ fontSize: 12, fill: "var(--muted-foreground)" }}
+                  stroke="var(--border)"
+                />
+                <YAxis
+                  tick={{ fontSize: 12, fill: "var(--muted-foreground)" }}
+                  stroke="var(--border)"
+                />
                 <Tooltip
-                  contentStyle={{ borderRadius: 12, border: "1px solid #E2E8F2", fontSize: 12 }}
-                  labelStyle={{ color: "#101E3D", fontWeight: 600 }}
+                  contentStyle={{
+                    borderRadius: 12,
+                    border: "1px solid var(--border)",
+                    fontSize: 12,
+                  }}
+                  labelStyle={{ color: "var(--brand)", fontWeight: 600 }}
                 />
                 <Bar dataKey="value" name="Companies" radius={[6, 6, 0, 0]}>
                   {snapshot.map((s) => (
@@ -264,7 +283,11 @@ function OperatorDashboard() {
                   ))}
                 </Pie>
                 <Tooltip
-                  contentStyle={{ borderRadius: 12, border: "1px solid #E2E8F2", fontSize: 12 }}
+                  contentStyle={{
+                    borderRadius: 12,
+                    border: "1px solid var(--border)",
+                    fontSize: 12,
+                  }}
                 />
                 <Legend wrapperStyle={{ fontSize: 12 }} />
               </PieChart>
@@ -301,7 +324,7 @@ function OperatorDashboard() {
                     to="/logistics/operator/applications/$companyId"
                     params={{ companyId: c.id }}
                     search={{ tab: "overview" as const }}
-                    className="font-display text-sm font-semibold text-[var(--brand)] hover:text-[var(--link)]"
+                    className="font-display text-sm font-semibold text-brand hover:text-link"
                   >
                     {c.name}
                   </Link>
@@ -316,7 +339,7 @@ function OperatorDashboard() {
                   to="/logistics/operator/applications/$companyId"
                   params={{ companyId: c.id }}
                   search={{ tab: "overview" as const }}
-                  className="inline-flex items-center gap-1 text-xs font-medium text-[var(--link)] hover:underline"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-link hover:underline"
                 >
                   Open review <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
@@ -340,7 +363,7 @@ function OperatorDashboard() {
               <li key={d.id} className="px-5 py-3">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <p className="text-sm font-medium text-[var(--brand)]">{d.document}</p>
+                    <p className="text-sm font-medium text-brand">{d.document}</p>
                     <p className="text-xs text-muted-foreground">{d.company}</p>
                   </div>
                   <Pill
@@ -361,7 +384,7 @@ function OperatorDashboard() {
           <div className="border-t border-border px-5 py-3">
             <Link
               to="/logistics/operator/documents"
-              className="inline-flex items-center gap-1 text-xs font-medium text-[var(--link)] hover:underline"
+              className="inline-flex items-center gap-1 text-xs font-medium text-link hover:underline"
             >
               View all expiring documents <ArrowRight className="h-3.5 w-3.5" />
             </Link>

@@ -80,7 +80,7 @@ function ApplicationsList() {
           <select
             value={status}
             onChange={(e) => setStatus(e.target.value)}
-            className="rounded-lg border border-input bg-white px-3 py-1.5 text-xs text-[var(--brand)] outline-none focus:border-[var(--link)]"
+            className="rounded-lg border border-input bg-card px-3 py-1.5 text-xs text-brand outline-none focus:border-link"
           >
             {statuses.map((s) => (
               <option key={s}>{s}</option>
@@ -89,7 +89,7 @@ function ApplicationsList() {
           <select
             value={risk}
             onChange={(e) => setRisk(e.target.value)}
-            className="rounded-lg border border-input bg-white px-3 py-1.5 text-xs text-[var(--brand)] outline-none focus:border-[var(--link)]"
+            className="rounded-lg border border-input bg-card px-3 py-1.5 text-xs text-brand outline-none focus:border-link"
           >
             {["All", "Low", "Medium", "High"].map((s) => (
               <option key={s}>{s} risk</option>
@@ -103,7 +103,7 @@ function ApplicationsList() {
                 setRisk("All");
                 setQuery("");
               }}
-              className="text-xs font-medium text-[var(--link)] hover:underline"
+              className="text-xs font-medium text-link hover:underline"
             >
               Clear
             </button>
@@ -136,7 +136,7 @@ function ApplicationsList() {
                       to="/logistics/operator/applications/$companyId"
                       params={{ companyId: c.id }}
                       search={{ tab: "overview" as const }}
-                      className="font-medium text-[var(--brand)] hover:text-[var(--link)]"
+                      className="font-medium text-brand hover:text-link"
                     >
                       {c.name}
                     </Link>
@@ -165,7 +165,7 @@ function ApplicationsList() {
                         params={{ companyId: c.id }}
                         search={{ tab: "overview" as const }}
                         title="View company"
-                        className="rounded-md border border-border p-1.5 text-[var(--brand)] hover:border-[var(--link)]/50 hover:text-[var(--link)]"
+                        className="rounded-md border border-border p-1.5 text-brand hover:border-link/50 hover:text-link"
                       >
                         <Eye className="h-3.5 w-3.5" />
                       </Link>
@@ -188,7 +188,7 @@ function ApplicationsList() {
                               }),
                             );
                         }}
-                        className="rounded-md border border-border p-1.5 text-[var(--brand)] hover:border-[var(--link)]/50 hover:text-[var(--link)] disabled:cursor-not-allowed disabled:opacity-40"
+                        className="rounded-md border border-border p-1.5 text-brand hover:border-link/50 hover:text-link disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         <UserPlus className="h-3.5 w-3.5" />
                       </button>
@@ -197,7 +197,7 @@ function ApplicationsList() {
                         params={{ companyId: c.id }}
                         search={{ tab: "requests" }}
                         title="Request information"
-                        className="rounded-md border border-border p-1.5 text-[var(--brand)] hover:border-[var(--link)]/50 hover:text-[var(--link)]"
+                        className="rounded-md border border-border p-1.5 text-brand hover:border-link/50 hover:text-link"
                       >
                         <MessageSquareWarning className="h-3.5 w-3.5" />
                       </Link>
@@ -220,7 +220,7 @@ function ApplicationsList() {
                               }),
                             );
                         }}
-                        className="inline-flex items-center gap-1 rounded-md bg-[var(--brand)] px-2 py-1.5 text-[11px] font-medium text-white hover:bg-[var(--brand)]/90 disabled:cursor-not-allowed disabled:opacity-40"
+                        className="inline-flex items-center gap-1 rounded-md bg-brand px-2 py-1.5 text-[11px] font-medium text-white hover:bg-brand/90 disabled:cursor-not-allowed disabled:opacity-40"
                       >
                         <PlayCircle className="h-3.5 w-3.5" /> Review
                       </button>

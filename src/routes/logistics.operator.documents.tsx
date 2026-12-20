@@ -94,7 +94,7 @@ function ExpiringDocs() {
             <button
               type="button"
               onClick={() => setSeverity("All")}
-              className="text-xs font-medium text-[var(--link)] hover:underline"
+              className="text-xs font-medium text-link hover:underline"
             >
               Clear filter
             </button>
@@ -116,13 +116,13 @@ function ExpiringDocs() {
             <tbody className="divide-y divide-border">
               {rows.map((d) => (
                 <tr key={d.id} className="hover:bg-muted/40">
-                  <td className="px-5 py-3 font-medium text-[var(--brand)]">{d.document}</td>
+                  <td className="px-5 py-3 font-medium text-brand">{d.document}</td>
                   <td className="px-3 py-3 text-xs">
                     <Link
                       to="/logistics/operator/applications/$companyId"
                       params={{ companyId: d.companyId }}
                       search={{ tab: "overview" as const }}
-                      className="text-[var(--link)] hover:underline"
+                      className="text-link hover:underline"
                     >
                       {d.company}
                     </Link>
@@ -146,7 +146,7 @@ function ExpiringDocs() {
                     <button
                       type="button"
                       onClick={() => toast.success(`Renewal reminder sent to ${d.company}`)}
-                      className="rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-[var(--brand)] hover:border-[var(--link)]/50"
+                      className="rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-brand hover:border-link/50"
                     >
                       Send reminder
                     </button>

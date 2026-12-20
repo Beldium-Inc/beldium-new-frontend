@@ -83,7 +83,7 @@ function CompanyPage() {
         <ul className="divide-y divide-border">
           {c.operatingLocations.map((l) => (
             <li key={l.name} className="flex flex-wrap items-center gap-3 px-5 py-3.5">
-              <span className="grid h-8 w-8 place-items-center rounded-lg bg-[var(--brand-soft)] text-[var(--brand)]">
+              <span className="grid h-8 w-8 place-items-center rounded-lg bg-brand-soft text-brand">
                 {l.type === "Head Office" ? (
                   <Building2 className="h-4 w-4" />
                 ) : (
@@ -91,7 +91,7 @@ function CompanyPage() {
                 )}
               </span>
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium text-[var(--brand)]">{l.name}</p>
+                <p className="text-sm font-medium text-brand">{l.name}</p>
                 <p className="text-xs text-muted-foreground">{l.address}</p>
               </div>
               <Pill tone="neutral">{l.type}</Pill>

@@ -116,7 +116,7 @@ function EnvironmentalPage() {
                 </p>
               </div>
               <div className="text-right">
-                <p className="text-sm font-semibold text-destructive-foreground">{a.reading}</p>
+                <p className="text-sm font-semibold text-destructive">{a.reading}</p>
                 <p className="text-[11px] text-muted-foreground">limit {a.threshold}</p>
               </div>
             </button>
@@ -130,7 +130,7 @@ function EnvironmentalPage() {
             className="absolute inset-0 bg-primary/45 backdrop-blur-sm"
             onClick={() => setDetail(null)}
           />
-          <div className="relative w-full max-w-lg rounded-3xl border border-border bg-card p-6 shadow-[0_30px_80px_-30px_rgba(16,30,61,0.7)]">
+          <div className="relative w-full max-w-lg rounded-xl border border-border bg-card p-6 shadow-card">
             <div className="mb-4 flex items-start justify-between gap-3">
               <div>
                 <h3 className="text-base font-semibold">{detail.parameter}</h3>

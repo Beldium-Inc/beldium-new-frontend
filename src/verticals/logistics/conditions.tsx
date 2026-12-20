@@ -70,7 +70,7 @@ async function openProtected(doc: ComplianceDocument) {
 }
 
 const field =
-  "rounded-lg border border-input bg-white px-3 py-2 text-xs outline-none focus:border-[var(--link)] focus:ring-2 focus:ring-[var(--link)]/20";
+  "rounded-lg border border-input bg-card px-3 py-2 text-xs outline-none focus:border-link focus:ring-2 focus:ring-link/20";
 const button =
   "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold disabled:opacity-40";
 
@@ -83,7 +83,7 @@ function EvidenceRow({
 }) {
   return (
     <li className="flex flex-wrap items-center gap-2 px-3 py-2 text-xs">
-      <span className="font-medium text-[var(--brand)]">{doc.name}</span>
+      <span className="font-medium text-brand">{doc.name}</span>
       <span className="text-muted-foreground">
         v{doc.version ?? 1} · {doc.uploadedAt}
       </span>
@@ -96,7 +96,7 @@ function EvidenceRow({
         <button
           type="button"
           onClick={() => void openProtected(doc)}
-          className="ml-auto inline-flex items-center gap-1 text-[var(--link)] hover:underline"
+          className="ml-auto inline-flex items-center gap-1 text-link hover:underline"
         >
           <Download className="h-3.5 w-3.5" /> Download
         </button>
@@ -185,7 +185,7 @@ function ReviewerActions({
                 "Document linked to the condition",
               )
             }
-            className={cn(button, "border border-border text-[var(--brand)]")}
+            className={cn(button, "border border-border text-brand")}
           >
             {busy === "link" ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -226,7 +226,7 @@ function ReviewerActions({
                       "Evidence accepted. Resolve the condition when you are satisfied.",
                     )
                   }
-                  className={cn(button, "bg-[var(--success)] text-[var(--success-foreground)]")}
+                  className={cn(button, "bg-success text-success-foreground")}
                 >
                   <CheckCircle2 className="h-3.5 w-3.5" /> Accept evidence
                 </button>
@@ -243,7 +243,7 @@ function ReviewerActions({
                       "Resubmission requested",
                     )
                   }
-                  className={cn(button, "bg-[var(--danger)] text-white")}
+                  className={cn(button, "bg-danger text-white")}
                 >
                   <RotateCcw className="h-3.5 w-3.5" /> Request resubmission
                 </button>
@@ -264,7 +264,7 @@ function ReviewerActions({
                   `${condition.title}: resolved`,
                 )
               }
-              className={cn(button, "bg-[var(--brand)] text-white")}
+              className={cn(button, "bg-brand text-white")}
             >
               <ShieldCheck className="h-3.5 w-3.5" />
               {busy === "resolve" ? "Resolving…" : "Mark as resolved"}
@@ -373,7 +373,7 @@ function ApplicantUpload({ condition }: { condition: CompanyCondition }) {
         type="button"
         disabled={busy}
         onClick={() => void submit()}
-        className={cn(button, "justify-center bg-[var(--brand)] text-white")}
+        className={cn(button, "justify-center bg-brand text-white")}
       >
         {busy ? (
           <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -405,9 +405,7 @@ export function ConditionCard({
     <article className="rounded-lg border border-border bg-card p-4">
       <div className="flex flex-wrap items-start gap-2">
         <div className="min-w-0 flex-1">
-          <p className="font-display text-sm font-semibold text-[var(--brand)]">
-            {condition.title}
-          </p>
+          <p className="font-display text-sm font-semibold text-brand">{condition.title}</p>
           <p className="mt-0.5 text-xs text-muted-foreground">{condition.description}</p>
         </div>
         <ConditionStatusPill condition={condition} />
@@ -416,25 +414,18 @@ export function ConditionCard({
         {condition.requestedType ? (
           <div>
             <dt className="inline text-muted-foreground">Requested document: </dt>
-            <dd className="inline text-[var(--brand)]">
-              {documentTypeTitle(condition.requestedType)}
-            </dd>
+            <dd className="inline text-brand">{documentTypeTitle(condition.requestedType)}</dd>
           </div>
         ) : null}
         {condition.section ? (
           <div>
             <dt className="inline text-muted-foreground">Compliance section: </dt>
-            <dd className="inline text-[var(--brand)]">{condition.section}</dd>
+            <dd className="inline text-brand">{condition.section}</dd>
           </div>
         ) : null}
         <div>
           <dt className="inline text-muted-foreground">Due: </dt>
-          <dd
-            className={cn(
-              "inline",
-              condition.overdue ? "text-[var(--danger)]" : "text-[var(--brand)]",
-            )}
-          >
+          <dd className={cn("inline", condition.overdue ? "text-danger" : "text-brand")}>
             {condition.due}
             {condition.overdue ? " (overdue)" : ""}
           </dd>
@@ -442,18 +433,18 @@ export function ConditionCard({
         {condition.scope ? (
           <div>
             <dt className="inline text-muted-foreground">Service restricted: </dt>
-            <dd className="inline text-[var(--brand)]">{condition.scope}</dd>
+            <dd className="inline text-brand">{condition.scope}</dd>
           </div>
         ) : null}
       </dl>
       {condition.instructions ? (
-        <p className="mt-2 rounded-md bg-[var(--brand-soft)] px-3 py-2 text-xs text-[var(--brand)]">
+        <p className="mt-2 rounded-md bg-brand-soft px-3 py-2 text-xs text-brand">
           {condition.instructions}
         </p>
       ) : null}
 
       <div className="mt-3">
-        <p className="mb-1 text-xs font-medium text-[var(--brand)]">Evidence</p>
+        <p className="mb-1 text-xs font-medium text-brand">Evidence</p>
         {current.length === 0 ? (
           <p className="text-xs text-muted-foreground">
             {mode === "applicant"
@@ -470,7 +461,7 @@ export function ConditionCard({
       </div>
 
       {status === "resolved" ? (
-        <p className="mt-3 rounded-md bg-[var(--success)]/10 px-3 py-2 text-xs text-[var(--brand)]">
+        <p className="mt-3 rounded-md bg-success/10 px-3 py-2 text-xs text-brand">
           Resolved {condition.resolvedAt}
           {condition.resolvedBy ? ` by ${condition.resolvedBy}` : ""}
           {condition.resolvedVersion ? ` on evidence v${condition.resolvedVersion}` : ""}
@@ -491,7 +482,7 @@ export function ConditionCard({
       <button
         type="button"
         onClick={() => setShowHistory((v) => !v)}
-        className="mt-3 inline-flex items-center gap-1 text-xs text-[var(--link)] hover:underline"
+        className="mt-3 inline-flex items-center gap-1 text-xs text-link hover:underline"
       >
         <History className="h-3.5 w-3.5" /> {showHistory ? "Hide history" : "History"}
       </button>

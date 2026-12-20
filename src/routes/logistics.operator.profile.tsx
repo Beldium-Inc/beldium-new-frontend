@@ -81,7 +81,7 @@ function ProfilePage() {
               signOut();
               navigate({ to: "/" });
             }}
-            className="mt-6 inline-flex items-center gap-1.5 rounded-lg bg-[var(--brand)] px-3.5 py-2 text-xs font-medium text-white hover:bg-[var(--brand)]/90"
+            className="mt-6 inline-flex items-center gap-1.5 rounded-lg bg-brand px-3.5 py-2 text-xs font-medium text-white hover:bg-brand/90"
           >
             <LogOut className="h-3.5 w-3.5" /> Log out of Beldium
           </button>
@@ -104,7 +104,7 @@ function ProfilePage() {
             </div>
           </Panel>
           <Panel title="Notification preferences">
-            <ul className="space-y-2 text-xs text-[var(--brand)]">
+            <ul className="space-y-2 text-xs text-brand">
               {[
                 "Critical expiry alerts",
                 "New application assignments",
@@ -116,7 +116,7 @@ function ProfilePage() {
                   className="flex items-center justify-between gap-2 rounded-lg bg-muted px-3 py-2"
                 >
                   <span className="flex items-center gap-1.5">
-                    <Mail className="h-3.5 w-3.5 text-[var(--link)]" /> {p}
+                    <Mail className="h-3.5 w-3.5 text-link" /> {p}
                   </span>
                   <Pill tone="success">On</Pill>
                 </li>

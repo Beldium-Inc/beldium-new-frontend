@@ -59,23 +59,31 @@ function RiskPage() {
         <div className="h-96">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data} layout="vertical" margin={{ left: 90, right: 24 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F2" horizontal={false} />
-              <XAxis type="number" domain={[0, 100]} tick={{ fontSize: 11, fill: "#5B6B85" }} />
+              <CartesianGrid strokeDasharray="3 3" stroke="var(--border)" horizontal={false} />
+              <XAxis
+                type="number"
+                domain={[0, 100]}
+                tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
+              />
               <YAxis
                 type="category"
                 dataKey="name"
                 width={190}
-                tick={{ fontSize: 11, fill: "#5B6B85" }}
+                tick={{ fontSize: 11, fill: "var(--muted-foreground)" }}
               />
               <Tooltip
-                contentStyle={{ borderRadius: 12, border: "1px solid #E2E8F2", fontSize: 12 }}
+                contentStyle={{ borderRadius: 12, border: "1px solid var(--border)", fontSize: 12 }}
               />
               <Bar dataKey="score" radius={[0, 6, 6, 0]} barSize={16}>
                 {data.map((d) => (
                   <Cell
                     key={d.name}
                     fill={
-                      d.risk === "Low" ? "#B0E2CD" : d.risk === "Medium" ? "#FBBF24" : "#F87171"
+                      d.risk === "Low"
+                        ? "var(--success)"
+                        : d.risk === "Medium"
+                          ? "var(--warning)"
+                          : "var(--destructive)"
                     }
                   />
                 ))}
@@ -106,7 +114,7 @@ function RiskPage() {
                 to="/logistics/operator/applications/$companyId"
                 params={{ companyId: c.id }}
                 search={{ tab: "risk" }}
-                className="text-xs font-medium text-[var(--link)] hover:underline"
+                className="text-xs font-medium text-link hover:underline"
               >
                 Open risk detail
               </Link>

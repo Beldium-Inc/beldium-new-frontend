@@ -624,7 +624,7 @@ function ApplicationDetail() {
                       onChange={(e) => setNote(e.target.value)}
                       rows={4}
                       placeholder="Summarise the evidence relied upon, outstanding conditions and the scope granted."
-                      className="mt-2 w-full rounded-2xl border border-border bg-background p-3 text-sm outline-none focus:border-link"
+                      className="mt-2 w-full rounded-xl border border-border bg-background p-3 text-sm outline-none focus:border-link"
                     />
                     <div className="mt-4 flex flex-wrap gap-2">
                       <button
@@ -660,7 +660,7 @@ function ApplicationDetail() {
                   </div>
                 )}
                 {app.decisionNote ? (
-                  <div className="mx-6 mb-6 rounded-2xl bg-pale/60 p-4 text-sm text-navy">
+                  <div className="mx-6 mb-6 rounded-xl bg-pale/60 p-4 text-sm text-navy">
                     <p className="text-xs font-semibold tracking-wide uppercase">
                       Last recorded rationale
                     </p>

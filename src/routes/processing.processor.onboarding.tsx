@@ -296,7 +296,7 @@ function OnboardingPage() {
 
       {failure ? (
         <Panel className="mt-4 border-destructive/50">
-          <p className="flex items-center gap-2 px-5 py-4 text-xs text-destructive-foreground">
+          <p className="flex items-center gap-2 px-5 py-4 text-xs text-destructive">
             <AlertTriangle className="size-4" /> {failure}
           </p>
         </Panel>
