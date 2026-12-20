@@ -3,7 +3,13 @@ import { useEffect } from "react";
 
 import { StoreProvider } from "@/verticals/export/store";
 import type { Role } from "@/verticals/export/mock-data";
-import { goToComplianceHost, goToExportHost, isExportHost, isOtherBeldiumHost } from "@/lib/hosts";
+import {
+  goToComplianceHost,
+  goToExportHost,
+  isExportHost,
+  isOtherBeldiumHost,
+  keepSideOnItsSite,
+} from "@/lib/hosts";
 import { useSession } from "@/lib/session";
 import { useSignOut } from "@/lib/sign-out";
 import { homeFor, roleIn } from "@/lib/verticals";
@@ -39,6 +45,13 @@ function ExportLayout() {
   const navigate = useNavigate();
 
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+
+  // Exporter pages live on export.beldium.com, desk and regulator pages on the
+  // compliance site, for everyone.
+  useEffect(() => {
+    const userSide = EXPORTER_ONLY.test(pathname) ? true : DESK_ONLY.test(pathname) ? false : null;
+    keepSideOnItsSite(userSide, isExportHost(), goToExportHost);
+  }, [pathname]);
 
   const role = session?.vertical === "export" ? session.role : null;
   const valid = role !== null && roleIn("export", role) !== undefined;

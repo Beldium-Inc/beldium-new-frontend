@@ -6,7 +6,6 @@ import {
   ClipboardList,
   Cog,
   Factory,
-  Lock,
   PackageOpen,
   ShieldCheck,
   Truck,
@@ -15,7 +14,6 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { BeldiumLogo } from "@/components/beldium-logo";
-import { complianceUrl } from "@/lib/hosts";
 import { useSession } from "@/lib/session";
 import { homeFor } from "@/lib/verticals";
 
@@ -107,12 +105,11 @@ export function ProcessingLanding() {
             Verified mineral processing. Traceable industrial value.
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground">
-            A connected environment for mineral processing operators and authorised compliance
-            professionals supporting transparent, accountable and verifiable mineral beneficiation
-            across the supply chain.
+            A connected environment for mineral processing operators supporting transparent,
+            accountable and verifiable mineral beneficiation across the supply chain.
           </p>
 
-          <div className="mt-8 grid gap-4 lg:grid-cols-2">
+          <div className="mt-8 max-w-2xl">
             <div className="rounded-[18px] border border-border bg-card p-6">
               <Factory className="size-6 text-brand" />
               <h2 className="mt-3 font-display text-lg font-semibold">
@@ -140,32 +137,6 @@ export function ProcessingLanding() {
                   Join your company&apos;s processing team
                 </span>{" "}
                 and enter the code your administrator gave you.
-              </p>
-            </div>
-
-            <div className="rounded-[18px] border border-border bg-card p-6">
-              <Lock className="size-6 text-brand" />
-              <h2 className="mt-3 font-display text-lg font-semibold">
-                Processing Compliance Verification
-              </h2>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                Restricted access for authorised professionals responsible for verifying processing
-                companies, facilities, registrations, documentary evidence and applicable compliance
-                requirements. They work on the compliance site.
-              </p>
-              <div className="mt-5 flex flex-wrap gap-3">
-                <Button asChild variant="outline">
-                  <a href={complianceUrl("/signin")}>
-                    Compliance sign in
-                    <ArrowRight />
-                  </a>
-                </Button>
-                <Button asChild variant="ghost">
-                  <a href={complianceUrl("/onboarding/sector")}>Join with an invitation</a>
-                </Button>
-              </div>
-              <p className="mt-4 text-xs text-muted-foreground">
-                Compliance verification access is restricted to authorised personnel.
               </p>
             </div>
           </div>
@@ -221,16 +192,6 @@ export function ProcessingLanding() {
             </div>
           </div>
         </section>
-
-        <p className="mt-10 text-center text-sm text-muted-foreground">
-          A regulator following processing oversight?{" "}
-          <a
-            href={complianceUrl("/signin")}
-            className="inline-flex items-center gap-1 font-semibold text-brand underline"
-          >
-            Go to the compliance site <ArrowRight className="size-3.5" />
-          </a>
-        </p>
       </main>
     </div>
   );

@@ -15,7 +15,6 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { BeldiumLogo } from "@/components/beldium-logo";
-import { complianceUrl } from "@/lib/hosts";
 import { useSession } from "@/lib/session";
 import { homeFor } from "@/lib/verticals";
 
@@ -63,8 +62,8 @@ const STEPS = [
 /**
  * The front door of warehousing.beldium.com: for operators of mineral
  * warehouses, depots and bonded stores. The compliance partners and
- * regulators who review them use the compliance site, so their access card
- * links there.
+ * regulators who review them have their own sign in and invitation pages on
+ * the compliance site only, so nothing here points them there.
  */
 export function WarehouseLanding() {
   const { session, hydrated } = useSession();
@@ -108,11 +107,11 @@ export function WarehouseLanding() {
             Welcome to Beldium Warehousing
           </h1>
           <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground">
-            A connected environment for warehouse operators and authorized compliance professionals
-            supporting accountable mineral storage across the supply chain.
+            A connected environment for warehouse operators supporting accountable mineral storage
+            across the supply chain.
           </p>
 
-          <div className="mt-8 grid gap-4 lg:grid-cols-2">
+          <div className="mt-8 max-w-2xl">
             <div className="rounded-[18px] border border-border bg-card p-6">
               <Warehouse className="size-6 text-brand" />
               <h2 className="mt-3 font-display text-lg font-semibold">Warehouse Operator Access</h2>
@@ -138,34 +137,6 @@ export function WarehouseLanding() {
                   Join your company&apos;s warehouse team
                 </span>{" "}
                 and enter the code your administrator gave you.
-              </p>
-            </div>
-            <div className="rounded-[18px] border border-border bg-card p-6">
-              <ShieldCheck className="size-6 text-brand" />
-              <h2 className="mt-3 font-display text-lg font-semibold">
-                Compliance Verification Access
-              </h2>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                Authorized access for compliance professionals responsible for reviewing warehouse
-                operators, facilities, registrations, documentary evidence and verification status.
-                Reviewers work on the compliance site.
-              </p>
-              <div className="mt-5 flex flex-wrap gap-3">
-                <Button asChild variant="outline">
-                  <a href={complianceUrl("/signin")}>
-                    Compliance sign in
-                    <ArrowRight />
-                  </a>
-                </Button>
-                <Button asChild variant="ghost">
-                  <a href={complianceUrl("/warehousing/partner/activate")}>
-                    Activate invited account
-                  </a>
-                </Button>
-              </div>
-              <p className="mt-4 text-xs text-muted-foreground">
-                Compliance access is restricted to authorized personnel. Regulatory oversight
-                accounts also sign in on the compliance site.
               </p>
             </div>
           </div>
@@ -221,13 +192,6 @@ export function WarehouseLanding() {
             </div>
           </div>
         </section>
-
-        <p className="mt-10 text-center text-sm text-muted-foreground">
-          A compliance firm or regulator reviewing warehouses?{" "}
-          <a href={complianceUrl("/signin")} className="font-semibold text-brand underline">
-            Go to the compliance site
-          </a>
-        </p>
       </main>
     </div>
   );

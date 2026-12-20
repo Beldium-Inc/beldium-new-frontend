@@ -8,6 +8,7 @@ import {
   goToProcessingHost,
   isOtherBeldiumHost,
   isProcessingHost,
+  keepSideOnItsSite,
 } from "@/lib/hosts";
 import { useSession } from "@/lib/session";
 import { useSignOut } from "@/lib/sign-out";
@@ -40,6 +41,14 @@ function ProcessingLayout() {
   const navigate = useNavigate();
 
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+
+  // Processor pages live on processing.beldium.com, desk, regulator and
+  // reviewer activation pages on the compliance site, for everyone.
+  useEffect(() => {
+    const userSide =
+      pathname === "/processing" || pathname === "/processing/" ? null : onProcessorSide(pathname);
+    keepSideOnItsSite(userSide, isProcessingHost(), goToProcessingHost);
+  }, [pathname]);
 
   const role = session?.vertical === "processing" ? session.role : null;
   const valid = role !== null && roleIn("processing", role) !== undefined;
