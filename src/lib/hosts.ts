@@ -25,12 +25,17 @@ export const EXPORT_HOST = "export.beldium.com";
 // Financing institutions (banks, DFIs, credit funds) work on the Finance Hub.
 // The compliance partners who verify them stay on compliance.
 export const FINANCE_HOST = "finance.beldium.com";
+// Insurance institutions (insurers, reinsurers, brokers, agents, adjusters)
+// work on the Insurance Hub. The insurance compliance reviewers and the
+// regulators who read along stay on compliance.
+export const INSURANCE_HOST = "insurance.beldium.com";
 
 const QC_PREFIXES = ["qualitycontrol.", "qac."];
 const WAREHOUSE_PREFIXES = ["warehouse.", "warehousing."];
 const PROCESSING_PREFIXES = ["processing."];
 const EXPORT_PREFIXES = ["export."];
 const FINANCE_PREFIXES = ["finance."];
+const INSURANCE_PREFIXES = ["insurance."];
 
 function hostname(): string | null {
   return typeof window === "undefined" ? null : window.location.hostname;
@@ -94,9 +99,20 @@ export function isFinanceHost(): boolean {
   return host !== null && isFinanceHostname(host);
 }
 
+/** True when the given hostname is the Insurance Hub for insurance institutions. */
+export function isInsuranceHostname(host: string): boolean {
+  return INSURANCE_PREFIXES.some((p) => host.startsWith(p));
+}
+
+/** True on insurance.beldium.com, insurance.localhost and their staging hosts. */
+export function isInsuranceHost(): boolean {
+  const host = hostname();
+  return host !== null && isInsuranceHostname(host);
+}
+
 /**
  * True on a deployed Beldium host other than the Quality & Control, warehouse
- * operator, processing company, Export Hub and Finance Hub ones. False on
+ * operator, processing company, Export Hub, Finance Hub and Insurance Hub ones. False on
  * localhost and preview URLs, so local work and previews never bounce away.
  */
 export function isOtherBeldiumHost(): boolean {
@@ -107,7 +123,8 @@ export function isOtherBeldiumHost(): boolean {
     isWarehouseHost() ||
     isProcessingHost() ||
     isExportHost() ||
-    isFinanceHost()
+    isFinanceHost() ||
+    isInsuranceHost()
   ) {
     return false;
   }
@@ -234,6 +251,27 @@ export function financeUrl(path: string): string {
 /** Sends the browser to the Finance Hub, keeping the given path. */
 export function goToFinanceHost(path: string): void {
   window.location.replace(financeUrl(path));
+}
+
+/**
+ * Full URL of a path on the Insurance Hub. Locally that is insurance.localhost
+ * on the same port.
+ */
+export function insuranceUrl(path: string): string {
+  const configured = import.meta.env["VITE_INSURANCE_SITE_URL"] as string | undefined;
+  if (configured) return `${configured.replace(/\/$/, "")}${path}`;
+  if (typeof window !== "undefined") {
+    const { protocol, hostname, port } = window.location;
+    if (hostname === "localhost" || hostname === "127.0.0.1" || hostname.endsWith(".localhost")) {
+      return `${protocol}//insurance.localhost${port ? `:${port}` : ""}${path}`;
+    }
+  }
+  return `https://${INSURANCE_HOST}${path}`;
+}
+
+/** Sends the browser to the Insurance Hub, keeping the given path. */
+export function goToInsuranceHost(path: string): void {
+  window.location.replace(insuranceUrl(path));
 }
 
 /** Sends the browser to the warehouse operators' site, keeping the given path. */

@@ -16,6 +16,7 @@ export type VerticalSlug =
   | "quality"
   | "warehousing"
   | "finance"
+  | "insurance"
   | "governance";
 
 export type VerticalRole = {
@@ -252,6 +253,38 @@ export const VERTICALS: Vertical[] = [
         id: "regulator",
         label: "Regulatory Oversight",
         blurb: "Read-only oversight of the institution register, conditions and audit history.",
+        home: "/regulator",
+      },
+    ],
+  },
+  {
+    slug: "insurance",
+    name: "Insurance Compliance",
+    tagline: "Insurance institution eligibility, underwriting, coverage and claims.",
+    roles: [
+      {
+        // Not called "Compliance Partner": that label opens the shared
+        // compliance application on sign-in (needsComplianceSetup). Insurance
+        // reviewers are appointed by invitation, not through that application.
+        id: "partner",
+        label: "Insurance Compliance Reviewer",
+        blurb:
+          "Reviews insurance institution applications, records evidence and specialist findings, and issues eligibility decisions.",
+        home: "/partner",
+      },
+      {
+        id: "operator",
+        label: "Insurance Institution",
+        blurb:
+          "Insurers, reinsurers, brokers, agents and insurance professionals: application, underwriting, policies and claims.",
+        home: "/operator",
+        // Insurance institutions sign in on their own site (insurance.beldium.com).
+        hiddenOnSignIn: true,
+      },
+      {
+        id: "regulator",
+        label: "Regulatory Oversight",
+        blurb: "Read-only oversight of the eligibility register, monitoring and audit history.",
         home: "/regulator",
       },
     ],
