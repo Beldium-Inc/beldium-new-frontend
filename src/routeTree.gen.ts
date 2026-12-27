@@ -138,10 +138,21 @@ import { Route as ExportShipmentsIndexRouteImport } from './routes/export.shipme
 import { Route as ExportShipmentsIdRouteImport } from './routes/export.shipments.$id'
 import { Route as ExportShipmentsNewRouteImport } from './routes/export.shipments.new'
 import { Route as FinanceOperatorIndexRouteImport } from './routes/finance.operator.index'
+import { Route as FinanceOperatorComplianceRouteImport } from './routes/finance.operator.compliance'
+import { Route as FinanceOperatorMarketplaceRouteImport } from './routes/finance.operator.marketplace'
 import { Route as FinanceOperatorOnboardingRouteImport } from './routes/finance.operator.onboarding'
+import { Route as FinanceOperatorPortfolioRouteImport } from './routes/finance.operator.portfolio'
+import { Route as FinanceOperatorSettingsRouteImport } from './routes/finance.operator.settings'
 import { Route as FinancePartnerIndexRouteImport } from './routes/finance.partner.index'
+import { Route as FinancePartnerApplicationsRouteImport } from './routes/finance.partner.applications'
+import { Route as FinancePartnerAssessmentsRouteImport } from './routes/finance.partner.assessments'
+import { Route as FinancePartnerInstitutionsRouteImport } from './routes/finance.partner.institutions'
+import { Route as FinancePartnerMonitoringRouteImport } from './routes/finance.partner.monitoring'
 import { Route as FinancePartnerOnboardingRouteImport } from './routes/finance.partner.onboarding'
+import { Route as FinancePartnerSettingsRouteImport } from './routes/finance.partner.settings'
 import { Route as FinanceRegulatorIndexRouteImport } from './routes/finance.regulator.index'
+import { Route as FinanceRegulatorApplicationsRouteImport } from './routes/finance.regulator.applications'
+import { Route as FinanceRegulatorMonitoringRouteImport } from './routes/finance.regulator.monitoring'
 import { Route as LogisticsAdminIndexRouteImport } from './routes/logistics.admin.index'
 import { Route as LogisticsOperatorIndexRouteImport } from './routes/logistics.operator.index'
 import { Route as LogisticsOperatorApplicationsRouteImport } from './routes/logistics.operator.applications'
@@ -234,6 +245,10 @@ import { Route as WarehousingRegulatorReportsRouteImport } from './routes/wareho
 import { Route as ExportExporterShipmentsIndexRouteImport } from './routes/export.exporter.shipments.index'
 import { Route as ExportExporterShipmentsShipmentIdRouteImport } from './routes/export.exporter.shipments.$shipmentId'
 import { Route as ExportExporterShipmentsNewRouteImport } from './routes/export.exporter.shipments.new'
+import { Route as FinanceOperatorTransactionsIndexRouteImport } from './routes/finance.operator.transactions.index'
+import { Route as FinanceOperatorTransactionsIdRouteImport } from './routes/finance.operator.transactions.$id'
+import { Route as FinancePartnerCasesIdRouteImport } from './routes/finance.partner.cases.$id'
+import { Route as FinanceRegulatorCasesIdRouteImport } from './routes/finance.regulator.cases.$id'
 import { Route as LogisticsOperatorApplicationsCompanyIdRouteImport } from './routes/logistics.operator.applications.$companyId'
 import { Route as LogisticsOperatorTransportIndexRouteImport } from './routes/logistics.operator.transport.index'
 import { Route as LogisticsOperatorTransportMovementIdRouteImport } from './routes/logistics.operator.transport.$movementId'
@@ -894,28 +909,92 @@ const FinanceOperatorIndexRoute = FinanceOperatorIndexRouteImport.update({
   path: '/operator/',
   getParentRoute: () => FinanceRoute,
 } as any)
+const FinanceOperatorComplianceRoute =
+  FinanceOperatorComplianceRouteImport.update({
+    id: '/operator/compliance',
+    path: '/operator/compliance',
+    getParentRoute: () => FinanceRoute,
+  } as any)
+const FinanceOperatorMarketplaceRoute =
+  FinanceOperatorMarketplaceRouteImport.update({
+    id: '/operator/marketplace',
+    path: '/operator/marketplace',
+    getParentRoute: () => FinanceRoute,
+  } as any)
 const FinanceOperatorOnboardingRoute =
   FinanceOperatorOnboardingRouteImport.update({
     id: '/operator/onboarding',
     path: '/operator/onboarding',
     getParentRoute: () => FinanceRoute,
   } as any)
+const FinanceOperatorPortfolioRoute =
+  FinanceOperatorPortfolioRouteImport.update({
+    id: '/operator/portfolio',
+    path: '/operator/portfolio',
+    getParentRoute: () => FinanceRoute,
+  } as any)
+const FinanceOperatorSettingsRoute = FinanceOperatorSettingsRouteImport.update({
+  id: '/operator/settings',
+  path: '/operator/settings',
+  getParentRoute: () => FinanceRoute,
+} as any)
 const FinancePartnerIndexRoute = FinancePartnerIndexRouteImport.update({
   id: '/partner/',
   path: '/partner/',
   getParentRoute: () => FinanceRoute,
 } as any)
+const FinancePartnerApplicationsRoute =
+  FinancePartnerApplicationsRouteImport.update({
+    id: '/partner/applications',
+    path: '/partner/applications',
+    getParentRoute: () => FinanceRoute,
+  } as any)
+const FinancePartnerAssessmentsRoute =
+  FinancePartnerAssessmentsRouteImport.update({
+    id: '/partner/assessments',
+    path: '/partner/assessments',
+    getParentRoute: () => FinanceRoute,
+  } as any)
+const FinancePartnerInstitutionsRoute =
+  FinancePartnerInstitutionsRouteImport.update({
+    id: '/partner/institutions',
+    path: '/partner/institutions',
+    getParentRoute: () => FinanceRoute,
+  } as any)
+const FinancePartnerMonitoringRoute =
+  FinancePartnerMonitoringRouteImport.update({
+    id: '/partner/monitoring',
+    path: '/partner/monitoring',
+    getParentRoute: () => FinanceRoute,
+  } as any)
 const FinancePartnerOnboardingRoute =
   FinancePartnerOnboardingRouteImport.update({
     id: '/partner/onboarding',
     path: '/partner/onboarding',
     getParentRoute: () => FinanceRoute,
   } as any)
+const FinancePartnerSettingsRoute = FinancePartnerSettingsRouteImport.update({
+  id: '/partner/settings',
+  path: '/partner/settings',
+  getParentRoute: () => FinanceRoute,
+} as any)
 const FinanceRegulatorIndexRoute = FinanceRegulatorIndexRouteImport.update({
   id: '/regulator/',
   path: '/regulator/',
   getParentRoute: () => FinanceRoute,
 } as any)
+const FinanceRegulatorApplicationsRoute =
+  FinanceRegulatorApplicationsRouteImport.update({
+    id: '/regulator/applications',
+    path: '/regulator/applications',
+    getParentRoute: () => FinanceRoute,
+  } as any)
+const FinanceRegulatorMonitoringRoute =
+  FinanceRegulatorMonitoringRouteImport.update({
+    id: '/regulator/monitoring',
+    path: '/regulator/monitoring',
+    getParentRoute: () => FinanceRoute,
+  } as any)
 const LogisticsAdminIndexRoute = LogisticsAdminIndexRouteImport.update({
   id: '/admin/',
   path: '/admin/',
@@ -1445,6 +1524,28 @@ const ExportExporterShipmentsNewRoute =
     path: '/exporter/shipments/new',
     getParentRoute: () => ExportRoute,
   } as any)
+const FinanceOperatorTransactionsIndexRoute =
+  FinanceOperatorTransactionsIndexRouteImport.update({
+    id: '/operator/transactions/',
+    path: '/operator/transactions/',
+    getParentRoute: () => FinanceRoute,
+  } as any)
+const FinanceOperatorTransactionsIdRoute =
+  FinanceOperatorTransactionsIdRouteImport.update({
+    id: '/operator/transactions/$id',
+    path: '/operator/transactions/$id',
+    getParentRoute: () => FinanceRoute,
+  } as any)
+const FinancePartnerCasesIdRoute = FinancePartnerCasesIdRouteImport.update({
+  id: '/partner/cases/$id',
+  path: '/partner/cases/$id',
+  getParentRoute: () => FinanceRoute,
+} as any)
+const FinanceRegulatorCasesIdRoute = FinanceRegulatorCasesIdRouteImport.update({
+  id: '/regulator/cases/$id',
+  path: '/regulator/cases/$id',
+  getParentRoute: () => FinanceRoute,
+} as any)
 const LogisticsOperatorApplicationsCompanyIdRoute =
   LogisticsOperatorApplicationsCompanyIdRouteImport.update({
     id: '/$companyId',
@@ -1626,8 +1727,19 @@ export interface FileRoutesByFullPath {
   '/export/exporters/$id': typeof ExportExportersIdRoute
   '/export/shipments/$id': typeof ExportShipmentsIdRoute
   '/export/shipments/new': typeof ExportShipmentsNewRoute
+  '/finance/operator/compliance': typeof FinanceOperatorComplianceRoute
+  '/finance/operator/marketplace': typeof FinanceOperatorMarketplaceRoute
   '/finance/operator/onboarding': typeof FinanceOperatorOnboardingRoute
+  '/finance/operator/portfolio': typeof FinanceOperatorPortfolioRoute
+  '/finance/operator/settings': typeof FinanceOperatorSettingsRoute
+  '/finance/partner/applications': typeof FinancePartnerApplicationsRoute
+  '/finance/partner/assessments': typeof FinancePartnerAssessmentsRoute
+  '/finance/partner/institutions': typeof FinancePartnerInstitutionsRoute
+  '/finance/partner/monitoring': typeof FinancePartnerMonitoringRoute
   '/finance/partner/onboarding': typeof FinancePartnerOnboardingRoute
+  '/finance/partner/settings': typeof FinancePartnerSettingsRoute
+  '/finance/regulator/applications': typeof FinanceRegulatorApplicationsRoute
+  '/finance/regulator/monitoring': typeof FinanceRegulatorMonitoringRoute
   '/logistics/operator/applications': typeof LogisticsOperatorApplicationsRouteWithChildren
   '/logistics/operator/audit': typeof LogisticsOperatorAuditRoute
   '/logistics/operator/documents': typeof LogisticsOperatorDocumentsRoute
@@ -1725,12 +1837,16 @@ export interface FileRoutesByFullPath {
   '/warehousing/regulator/': typeof WarehousingRegulatorIndexRoute
   '/export/exporter/shipments/$shipmentId': typeof ExportExporterShipmentsShipmentIdRoute
   '/export/exporter/shipments/new': typeof ExportExporterShipmentsNewRoute
+  '/finance/operator/transactions/$id': typeof FinanceOperatorTransactionsIdRoute
+  '/finance/partner/cases/$id': typeof FinancePartnerCasesIdRoute
+  '/finance/regulator/cases/$id': typeof FinanceRegulatorCasesIdRoute
   '/logistics/operator/applications/$companyId': typeof LogisticsOperatorApplicationsCompanyIdRoute
   '/logistics/operator/transport/$movementId': typeof LogisticsOperatorTransportMovementIdRoute
   '/logistics/regulator/transport/$movementId': typeof LogisticsRegulatorTransportMovementIdRoute
   '/warehousing/partner/applications/$id': typeof WarehousingPartnerApplicationsIdRoute
   '/warehousing/partner/verification/$id': typeof WarehousingPartnerVerificationIdRoute
   '/export/exporter/shipments/': typeof ExportExporterShipmentsIndexRoute
+  '/finance/operator/transactions/': typeof FinanceOperatorTransactionsIndexRoute
   '/logistics/operator/transport/': typeof LogisticsOperatorTransportIndexRoute
   '/logistics/regulator/transport/': typeof LogisticsRegulatorTransportIndexRoute
   '/warehousing/partner/applications/': typeof WarehousingPartnerApplicationsIndexRoute
@@ -1852,8 +1968,19 @@ export interface FileRoutesByTo {
   '/export/exporters/$id': typeof ExportExportersIdRoute
   '/export/shipments/$id': typeof ExportShipmentsIdRoute
   '/export/shipments/new': typeof ExportShipmentsNewRoute
+  '/finance/operator/compliance': typeof FinanceOperatorComplianceRoute
+  '/finance/operator/marketplace': typeof FinanceOperatorMarketplaceRoute
   '/finance/operator/onboarding': typeof FinanceOperatorOnboardingRoute
+  '/finance/operator/portfolio': typeof FinanceOperatorPortfolioRoute
+  '/finance/operator/settings': typeof FinanceOperatorSettingsRoute
+  '/finance/partner/applications': typeof FinancePartnerApplicationsRoute
+  '/finance/partner/assessments': typeof FinancePartnerAssessmentsRoute
+  '/finance/partner/institutions': typeof FinancePartnerInstitutionsRoute
+  '/finance/partner/monitoring': typeof FinancePartnerMonitoringRoute
   '/finance/partner/onboarding': typeof FinancePartnerOnboardingRoute
+  '/finance/partner/settings': typeof FinancePartnerSettingsRoute
+  '/finance/regulator/applications': typeof FinanceRegulatorApplicationsRoute
+  '/finance/regulator/monitoring': typeof FinanceRegulatorMonitoringRoute
   '/logistics/operator/applications': typeof LogisticsOperatorApplicationsRouteWithChildren
   '/logistics/operator/audit': typeof LogisticsOperatorAuditRoute
   '/logistics/operator/documents': typeof LogisticsOperatorDocumentsRoute
@@ -1951,12 +2078,16 @@ export interface FileRoutesByTo {
   '/warehousing/regulator': typeof WarehousingRegulatorIndexRoute
   '/export/exporter/shipments/$shipmentId': typeof ExportExporterShipmentsShipmentIdRoute
   '/export/exporter/shipments/new': typeof ExportExporterShipmentsNewRoute
+  '/finance/operator/transactions/$id': typeof FinanceOperatorTransactionsIdRoute
+  '/finance/partner/cases/$id': typeof FinancePartnerCasesIdRoute
+  '/finance/regulator/cases/$id': typeof FinanceRegulatorCasesIdRoute
   '/logistics/operator/applications/$companyId': typeof LogisticsOperatorApplicationsCompanyIdRoute
   '/logistics/operator/transport/$movementId': typeof LogisticsOperatorTransportMovementIdRoute
   '/logistics/regulator/transport/$movementId': typeof LogisticsRegulatorTransportMovementIdRoute
   '/warehousing/partner/applications/$id': typeof WarehousingPartnerApplicationsIdRoute
   '/warehousing/partner/verification/$id': typeof WarehousingPartnerVerificationIdRoute
   '/export/exporter/shipments': typeof ExportExporterShipmentsIndexRoute
+  '/finance/operator/transactions': typeof FinanceOperatorTransactionsIndexRoute
   '/logistics/operator/transport': typeof LogisticsOperatorTransportIndexRoute
   '/logistics/regulator/transport': typeof LogisticsRegulatorTransportIndexRoute
   '/warehousing/partner/applications': typeof WarehousingPartnerApplicationsIndexRoute
@@ -2089,8 +2220,19 @@ export interface FileRoutesById {
   '/export/exporters/$id': typeof ExportExportersIdRoute
   '/export/shipments/$id': typeof ExportShipmentsIdRoute
   '/export/shipments/new': typeof ExportShipmentsNewRoute
+  '/finance/operator/compliance': typeof FinanceOperatorComplianceRoute
+  '/finance/operator/marketplace': typeof FinanceOperatorMarketplaceRoute
   '/finance/operator/onboarding': typeof FinanceOperatorOnboardingRoute
+  '/finance/operator/portfolio': typeof FinanceOperatorPortfolioRoute
+  '/finance/operator/settings': typeof FinanceOperatorSettingsRoute
+  '/finance/partner/applications': typeof FinancePartnerApplicationsRoute
+  '/finance/partner/assessments': typeof FinancePartnerAssessmentsRoute
+  '/finance/partner/institutions': typeof FinancePartnerInstitutionsRoute
+  '/finance/partner/monitoring': typeof FinancePartnerMonitoringRoute
   '/finance/partner/onboarding': typeof FinancePartnerOnboardingRoute
+  '/finance/partner/settings': typeof FinancePartnerSettingsRoute
+  '/finance/regulator/applications': typeof FinanceRegulatorApplicationsRoute
+  '/finance/regulator/monitoring': typeof FinanceRegulatorMonitoringRoute
   '/logistics/operator/applications': typeof LogisticsOperatorApplicationsRouteWithChildren
   '/logistics/operator/audit': typeof LogisticsOperatorAuditRoute
   '/logistics/operator/documents': typeof LogisticsOperatorDocumentsRoute
@@ -2188,12 +2330,16 @@ export interface FileRoutesById {
   '/warehousing/regulator/': typeof WarehousingRegulatorIndexRoute
   '/export/exporter/shipments/$shipmentId': typeof ExportExporterShipmentsShipmentIdRoute
   '/export/exporter/shipments/new': typeof ExportExporterShipmentsNewRoute
+  '/finance/operator/transactions/$id': typeof FinanceOperatorTransactionsIdRoute
+  '/finance/partner/cases/$id': typeof FinancePartnerCasesIdRoute
+  '/finance/regulator/cases/$id': typeof FinanceRegulatorCasesIdRoute
   '/logistics/operator/applications/$companyId': typeof LogisticsOperatorApplicationsCompanyIdRoute
   '/logistics/operator/transport/$movementId': typeof LogisticsOperatorTransportMovementIdRoute
   '/logistics/regulator/transport/$movementId': typeof LogisticsRegulatorTransportMovementIdRoute
   '/warehousing/partner/applications/$id': typeof WarehousingPartnerApplicationsIdRoute
   '/warehousing/partner/verification/$id': typeof WarehousingPartnerVerificationIdRoute
   '/export/exporter/shipments/': typeof ExportExporterShipmentsIndexRoute
+  '/finance/operator/transactions/': typeof FinanceOperatorTransactionsIndexRoute
   '/logistics/operator/transport/': typeof LogisticsOperatorTransportIndexRoute
   '/logistics/regulator/transport/': typeof LogisticsRegulatorTransportIndexRoute
   '/warehousing/partner/applications/': typeof WarehousingPartnerApplicationsIndexRoute
@@ -2327,8 +2473,19 @@ export interface FileRouteTypes {
     | '/export/exporters/$id'
     | '/export/shipments/$id'
     | '/export/shipments/new'
+    | '/finance/operator/compliance'
+    | '/finance/operator/marketplace'
     | '/finance/operator/onboarding'
+    | '/finance/operator/portfolio'
+    | '/finance/operator/settings'
+    | '/finance/partner/applications'
+    | '/finance/partner/assessments'
+    | '/finance/partner/institutions'
+    | '/finance/partner/monitoring'
     | '/finance/partner/onboarding'
+    | '/finance/partner/settings'
+    | '/finance/regulator/applications'
+    | '/finance/regulator/monitoring'
     | '/logistics/operator/applications'
     | '/logistics/operator/audit'
     | '/logistics/operator/documents'
@@ -2426,12 +2583,16 @@ export interface FileRouteTypes {
     | '/warehousing/regulator/'
     | '/export/exporter/shipments/$shipmentId'
     | '/export/exporter/shipments/new'
+    | '/finance/operator/transactions/$id'
+    | '/finance/partner/cases/$id'
+    | '/finance/regulator/cases/$id'
     | '/logistics/operator/applications/$companyId'
     | '/logistics/operator/transport/$movementId'
     | '/logistics/regulator/transport/$movementId'
     | '/warehousing/partner/applications/$id'
     | '/warehousing/partner/verification/$id'
     | '/export/exporter/shipments/'
+    | '/finance/operator/transactions/'
     | '/logistics/operator/transport/'
     | '/logistics/regulator/transport/'
     | '/warehousing/partner/applications/'
@@ -2553,8 +2714,19 @@ export interface FileRouteTypes {
     | '/export/exporters/$id'
     | '/export/shipments/$id'
     | '/export/shipments/new'
+    | '/finance/operator/compliance'
+    | '/finance/operator/marketplace'
     | '/finance/operator/onboarding'
+    | '/finance/operator/portfolio'
+    | '/finance/operator/settings'
+    | '/finance/partner/applications'
+    | '/finance/partner/assessments'
+    | '/finance/partner/institutions'
+    | '/finance/partner/monitoring'
     | '/finance/partner/onboarding'
+    | '/finance/partner/settings'
+    | '/finance/regulator/applications'
+    | '/finance/regulator/monitoring'
     | '/logistics/operator/applications'
     | '/logistics/operator/audit'
     | '/logistics/operator/documents'
@@ -2652,12 +2824,16 @@ export interface FileRouteTypes {
     | '/warehousing/regulator'
     | '/export/exporter/shipments/$shipmentId'
     | '/export/exporter/shipments/new'
+    | '/finance/operator/transactions/$id'
+    | '/finance/partner/cases/$id'
+    | '/finance/regulator/cases/$id'
     | '/logistics/operator/applications/$companyId'
     | '/logistics/operator/transport/$movementId'
     | '/logistics/regulator/transport/$movementId'
     | '/warehousing/partner/applications/$id'
     | '/warehousing/partner/verification/$id'
     | '/export/exporter/shipments'
+    | '/finance/operator/transactions'
     | '/logistics/operator/transport'
     | '/logistics/regulator/transport'
     | '/warehousing/partner/applications'
@@ -2789,8 +2965,19 @@ export interface FileRouteTypes {
     | '/export/exporters/$id'
     | '/export/shipments/$id'
     | '/export/shipments/new'
+    | '/finance/operator/compliance'
+    | '/finance/operator/marketplace'
     | '/finance/operator/onboarding'
+    | '/finance/operator/portfolio'
+    | '/finance/operator/settings'
+    | '/finance/partner/applications'
+    | '/finance/partner/assessments'
+    | '/finance/partner/institutions'
+    | '/finance/partner/monitoring'
     | '/finance/partner/onboarding'
+    | '/finance/partner/settings'
+    | '/finance/regulator/applications'
+    | '/finance/regulator/monitoring'
     | '/logistics/operator/applications'
     | '/logistics/operator/audit'
     | '/logistics/operator/documents'
@@ -2888,12 +3075,16 @@ export interface FileRouteTypes {
     | '/warehousing/regulator/'
     | '/export/exporter/shipments/$shipmentId'
     | '/export/exporter/shipments/new'
+    | '/finance/operator/transactions/$id'
+    | '/finance/partner/cases/$id'
+    | '/finance/regulator/cases/$id'
     | '/logistics/operator/applications/$companyId'
     | '/logistics/operator/transport/$movementId'
     | '/logistics/regulator/transport/$movementId'
     | '/warehousing/partner/applications/$id'
     | '/warehousing/partner/verification/$id'
     | '/export/exporter/shipments/'
+    | '/finance/operator/transactions/'
     | '/logistics/operator/transport/'
     | '/logistics/regulator/transport/'
     | '/warehousing/partner/applications/'
@@ -3825,11 +4016,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FinanceOperatorIndexRouteImport
       parentRoute: typeof FinanceRoute
     }
+    '/finance/operator/compliance': {
+      id: '/finance/operator/compliance'
+      path: '/operator/compliance'
+      fullPath: '/finance/operator/compliance'
+      preLoaderRoute: typeof FinanceOperatorComplianceRouteImport
+      parentRoute: typeof FinanceRoute
+    }
+    '/finance/operator/marketplace': {
+      id: '/finance/operator/marketplace'
+      path: '/operator/marketplace'
+      fullPath: '/finance/operator/marketplace'
+      preLoaderRoute: typeof FinanceOperatorMarketplaceRouteImport
+      parentRoute: typeof FinanceRoute
+    }
     '/finance/operator/onboarding': {
       id: '/finance/operator/onboarding'
       path: '/operator/onboarding'
       fullPath: '/finance/operator/onboarding'
       preLoaderRoute: typeof FinanceOperatorOnboardingRouteImport
+      parentRoute: typeof FinanceRoute
+    }
+    '/finance/operator/portfolio': {
+      id: '/finance/operator/portfolio'
+      path: '/operator/portfolio'
+      fullPath: '/finance/operator/portfolio'
+      preLoaderRoute: typeof FinanceOperatorPortfolioRouteImport
+      parentRoute: typeof FinanceRoute
+    }
+    '/finance/operator/settings': {
+      id: '/finance/operator/settings'
+      path: '/operator/settings'
+      fullPath: '/finance/operator/settings'
+      preLoaderRoute: typeof FinanceOperatorSettingsRouteImport
       parentRoute: typeof FinanceRoute
     }
     '/finance/partner/': {
@@ -3839,6 +4058,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FinancePartnerIndexRouteImport
       parentRoute: typeof FinanceRoute
     }
+    '/finance/partner/applications': {
+      id: '/finance/partner/applications'
+      path: '/partner/applications'
+      fullPath: '/finance/partner/applications'
+      preLoaderRoute: typeof FinancePartnerApplicationsRouteImport
+      parentRoute: typeof FinanceRoute
+    }
+    '/finance/partner/assessments': {
+      id: '/finance/partner/assessments'
+      path: '/partner/assessments'
+      fullPath: '/finance/partner/assessments'
+      preLoaderRoute: typeof FinancePartnerAssessmentsRouteImport
+      parentRoute: typeof FinanceRoute
+    }
+    '/finance/partner/institutions': {
+      id: '/finance/partner/institutions'
+      path: '/partner/institutions'
+      fullPath: '/finance/partner/institutions'
+      preLoaderRoute: typeof FinancePartnerInstitutionsRouteImport
+      parentRoute: typeof FinanceRoute
+    }
+    '/finance/partner/monitoring': {
+      id: '/finance/partner/monitoring'
+      path: '/partner/monitoring'
+      fullPath: '/finance/partner/monitoring'
+      preLoaderRoute: typeof FinancePartnerMonitoringRouteImport
+      parentRoute: typeof FinanceRoute
+    }
     '/finance/partner/onboarding': {
       id: '/finance/partner/onboarding'
       path: '/partner/onboarding'
@@ -3846,11 +4093,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FinancePartnerOnboardingRouteImport
       parentRoute: typeof FinanceRoute
     }
+    '/finance/partner/settings': {
+      id: '/finance/partner/settings'
+      path: '/partner/settings'
+      fullPath: '/finance/partner/settings'
+      preLoaderRoute: typeof FinancePartnerSettingsRouteImport
+      parentRoute: typeof FinanceRoute
+    }
     '/finance/regulator/': {
       id: '/finance/regulator/'
       path: '/regulator'
       fullPath: '/finance/regulator/'
       preLoaderRoute: typeof FinanceRegulatorIndexRouteImport
+      parentRoute: typeof FinanceRoute
+    }
+    '/finance/regulator/applications': {
+      id: '/finance/regulator/applications'
+      path: '/regulator/applications'
+      fullPath: '/finance/regulator/applications'
+      preLoaderRoute: typeof FinanceRegulatorApplicationsRouteImport
+      parentRoute: typeof FinanceRoute
+    }
+    '/finance/regulator/monitoring': {
+      id: '/finance/regulator/monitoring'
+      path: '/regulator/monitoring'
+      fullPath: '/finance/regulator/monitoring'
+      preLoaderRoute: typeof FinanceRegulatorMonitoringRouteImport
       parentRoute: typeof FinanceRoute
     }
     '/logistics/admin/': {
@@ -4497,6 +4765,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ExportExporterShipmentsNewRouteImport
       parentRoute: typeof ExportRoute
     }
+    '/finance/operator/transactions/': {
+      id: '/finance/operator/transactions/'
+      path: '/operator/transactions'
+      fullPath: '/finance/operator/transactions/'
+      preLoaderRoute: typeof FinanceOperatorTransactionsIndexRouteImport
+      parentRoute: typeof FinanceRoute
+    }
+    '/finance/operator/transactions/$id': {
+      id: '/finance/operator/transactions/$id'
+      path: '/operator/transactions/$id'
+      fullPath: '/finance/operator/transactions/$id'
+      preLoaderRoute: typeof FinanceOperatorTransactionsIdRouteImport
+      parentRoute: typeof FinanceRoute
+    }
+    '/finance/partner/cases/$id': {
+      id: '/finance/partner/cases/$id'
+      path: '/partner/cases/$id'
+      fullPath: '/finance/partner/cases/$id'
+      preLoaderRoute: typeof FinancePartnerCasesIdRouteImport
+      parentRoute: typeof FinanceRoute
+    }
+    '/finance/regulator/cases/$id': {
+      id: '/finance/regulator/cases/$id'
+      path: '/regulator/cases/$id'
+      fullPath: '/finance/regulator/cases/$id'
+      preLoaderRoute: typeof FinanceRegulatorCasesIdRouteImport
+      parentRoute: typeof FinanceRoute
+    }
     '/logistics/operator/applications/$companyId': {
       id: '/logistics/operator/applications/$companyId'
       path: '/$companyId'
@@ -4612,21 +4908,51 @@ const ExportRouteWithChildren =
 interface FinanceRouteChildren {
   FinanceSecurityRoute: typeof FinanceSecurityRoute
   FinanceIndexRoute: typeof FinanceIndexRoute
+  FinanceOperatorComplianceRoute: typeof FinanceOperatorComplianceRoute
+  FinanceOperatorMarketplaceRoute: typeof FinanceOperatorMarketplaceRoute
   FinanceOperatorOnboardingRoute: typeof FinanceOperatorOnboardingRoute
+  FinanceOperatorPortfolioRoute: typeof FinanceOperatorPortfolioRoute
+  FinanceOperatorSettingsRoute: typeof FinanceOperatorSettingsRoute
+  FinancePartnerApplicationsRoute: typeof FinancePartnerApplicationsRoute
+  FinancePartnerAssessmentsRoute: typeof FinancePartnerAssessmentsRoute
+  FinancePartnerInstitutionsRoute: typeof FinancePartnerInstitutionsRoute
+  FinancePartnerMonitoringRoute: typeof FinancePartnerMonitoringRoute
   FinancePartnerOnboardingRoute: typeof FinancePartnerOnboardingRoute
+  FinancePartnerSettingsRoute: typeof FinancePartnerSettingsRoute
+  FinanceRegulatorApplicationsRoute: typeof FinanceRegulatorApplicationsRoute
+  FinanceRegulatorMonitoringRoute: typeof FinanceRegulatorMonitoringRoute
   FinanceOperatorIndexRoute: typeof FinanceOperatorIndexRoute
   FinancePartnerIndexRoute: typeof FinancePartnerIndexRoute
   FinanceRegulatorIndexRoute: typeof FinanceRegulatorIndexRoute
+  FinanceOperatorTransactionsIdRoute: typeof FinanceOperatorTransactionsIdRoute
+  FinancePartnerCasesIdRoute: typeof FinancePartnerCasesIdRoute
+  FinanceRegulatorCasesIdRoute: typeof FinanceRegulatorCasesIdRoute
+  FinanceOperatorTransactionsIndexRoute: typeof FinanceOperatorTransactionsIndexRoute
 }
 
 const FinanceRouteChildren: FinanceRouteChildren = {
   FinanceSecurityRoute: FinanceSecurityRoute,
   FinanceIndexRoute: FinanceIndexRoute,
+  FinanceOperatorComplianceRoute: FinanceOperatorComplianceRoute,
+  FinanceOperatorMarketplaceRoute: FinanceOperatorMarketplaceRoute,
   FinanceOperatorOnboardingRoute: FinanceOperatorOnboardingRoute,
+  FinanceOperatorPortfolioRoute: FinanceOperatorPortfolioRoute,
+  FinanceOperatorSettingsRoute: FinanceOperatorSettingsRoute,
+  FinancePartnerApplicationsRoute: FinancePartnerApplicationsRoute,
+  FinancePartnerAssessmentsRoute: FinancePartnerAssessmentsRoute,
+  FinancePartnerInstitutionsRoute: FinancePartnerInstitutionsRoute,
+  FinancePartnerMonitoringRoute: FinancePartnerMonitoringRoute,
   FinancePartnerOnboardingRoute: FinancePartnerOnboardingRoute,
+  FinancePartnerSettingsRoute: FinancePartnerSettingsRoute,
+  FinanceRegulatorApplicationsRoute: FinanceRegulatorApplicationsRoute,
+  FinanceRegulatorMonitoringRoute: FinanceRegulatorMonitoringRoute,
   FinanceOperatorIndexRoute: FinanceOperatorIndexRoute,
   FinancePartnerIndexRoute: FinancePartnerIndexRoute,
   FinanceRegulatorIndexRoute: FinanceRegulatorIndexRoute,
+  FinanceOperatorTransactionsIdRoute: FinanceOperatorTransactionsIdRoute,
+  FinancePartnerCasesIdRoute: FinancePartnerCasesIdRoute,
+  FinanceRegulatorCasesIdRoute: FinanceRegulatorCasesIdRoute,
+  FinanceOperatorTransactionsIndexRoute: FinanceOperatorTransactionsIndexRoute,
 }
 
 const FinanceRouteWithChildren =
