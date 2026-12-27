@@ -17,8 +17,7 @@ export const Route = createFileRoute("/insurance")({
       { title: "Beldium Insurance" },
       {
         name: "description",
-        content:
-          "Insurance institution eligibility, underwriting, coverage and claims on Beldium.",
+        content: "Insurance institution eligibility, underwriting, coverage and claims on Beldium.",
       },
     ],
   }),
