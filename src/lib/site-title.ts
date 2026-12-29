@@ -5,6 +5,7 @@ import {
   isExportHostname,
   isFinanceHostname,
   isInsuranceHostname,
+  isMarketplaceHostname,
   isProcessingHostname,
   isQcHostname,
   isWarehouseHostname,
@@ -23,6 +24,7 @@ const PROCESSING = "Beldium Processing";
 const EXPORT_HUB = "Beldium Export Hub";
 const FINANCE = "Beldium Finance Hub";
 const INSURANCE = "Beldium Insurance Hub";
+const MARKETPLACE = "Beldium Marketplace";
 
 /**
  * A page title for the site the person is on. The pages shared by both sites
@@ -38,5 +40,7 @@ export function siteTitle(title: string): string {
   if (isExportHostname(host)) return title.replace(/Beldium Compliance( Platform)?/, EXPORT_HUB);
   if (isFinanceHostname(host)) return title.replace(/Beldium Compliance( Platform)?/, FINANCE);
   if (isInsuranceHostname(host)) return title.replace(/Beldium Compliance( Platform)?/, INSURANCE);
+  if (isMarketplaceHostname(host))
+    return title.replace(/Beldium Compliance( Platform)?/, MARKETPLACE);
   return title;
 }
