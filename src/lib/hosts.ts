@@ -124,6 +124,7 @@ export const processingUrl = (path: string): string => siteUrl("processing", pat
 export const exportUrl = (path: string): string => siteUrl("export", path);
 export const financeUrl = (path: string): string => siteUrl("finance", path);
 export const insuranceUrl = (path: string): string => siteUrl("insurance", path);
+export const marketplaceUrl = (path: string): string => siteUrl("marketplace", path);
 export const manufacturingUrl = (path: string): string => siteUrl("manufacturing", path);
 
 /** These send the browser to another site, keeping the given path. */
@@ -141,6 +142,8 @@ export const goToFinanceHost = (path: string): void =>
   window.location.replace(siteUrl("finance", path));
 export const goToInsuranceHost = (path: string): void =>
   window.location.replace(siteUrl("insurance", path));
+export const goToMarketplaceHost = (path: string): void =>
+  window.location.replace(siteUrl("marketplace", path));
 export const goToManufacturingHost = (path: string): void =>
   window.location.replace(siteUrl("manufacturing", path));
 

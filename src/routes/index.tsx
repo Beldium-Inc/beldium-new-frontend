@@ -9,6 +9,7 @@ import {
   financeUrl,
   insuranceUrl,
   manufacturingUrl,
+  marketplaceUrl,
   isExportHost,
   isFinanceHost,
   isInsuranceHost,
@@ -27,6 +28,7 @@ import { ExportLanding } from "@/verticals/export/landing";
 import { FinanceLanding } from "@/verticals/finance/landing";
 import { InsuranceLanding } from "@/verticals/insurance/landing";
 import { ManufacturingLanding } from "@/verticals/manufacturing/hub/landing";
+import { MarketplaceLanding } from "@/verticals/marketplace/hub/landing";
 import { WarehouseLanding } from "@/verticals/warehousing/landing";
 import { readStoredSession, useSession } from "@/lib/session";
 import { COMPLIANCE_SITE_VERTICALS, homeFor } from "@/lib/verticals";
@@ -39,12 +41,10 @@ export const Route = createFileRoute("/")({
   // beforeLoad runs in the browser), straight to where the person belongs, so
   // the compliance landing page never flashes up first.
   beforeLoad: () => {
-    // The marketplace has no landing page of its own yet, so it does the same.
-    const slug = isQcHost() ? "quality" : isMarketplaceHost() ? "marketplace" : null;
-    if (!slug) return;
+    if (!isQcHost()) return;
     const session = readStoredSession();
     throw redirect({
-      to: session?.vertical === slug ? `/${slug}/dashboard` : "/signin",
+      to: session?.vertical === "quality" ? "/quality/dashboard" : "/signin",
       replace: true,
     });
   },
@@ -97,6 +97,7 @@ function EntryPage() {
   if (HUBS && isProcessingHost()) return <ProcessingLanding />;
   if (HUBS && isExportHost()) return <ExportLanding />;
   if (HUBS && isManufacturingHost()) return <ManufacturingLanding />;
+  if (HUBS && isMarketplaceHost()) return <MarketplaceLanding />;
   if (MONEY && isFinanceHost()) return <FinanceLanding />;
   if (MONEY && isInsuranceHost()) return <InsuranceLanding />;
   return <ComplianceEntryPage />;
@@ -218,6 +219,14 @@ function ComplianceEntryPage() {
               Go to the Manufacturing Hub
             </a>{" "}
             Manufacturing institutions apply and work on their own site.
+          </p>
+
+          <p className="mt-2 text-sm text-muted-foreground">
+            An industrial buyer sourcing minerals?{" "}
+            <a href={marketplaceUrl("/")} className="font-semibold text-brand underline">
+              Go to the Marketplace
+            </a>{" "}
+            Buyer institutions apply and procure on their own site.
           </p>
 
           <div className="mt-12 grid gap-4 sm:grid-cols-3">

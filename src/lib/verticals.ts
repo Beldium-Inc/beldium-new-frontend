@@ -336,7 +336,7 @@ export const VERTICALS: Vertical[] = [
         id: "operator",
         label: "Compliance Operator",
         blurb: "Verifies participants and owns the compliance decision record.",
-        home: "/dashboard",
+        home: "/desk",
       },
       {
         id: "buyer",
@@ -355,6 +355,22 @@ export const VERTICALS: Vertical[] = [
         label: "OEM",
         blurb: "Trace material provenance into the manufacturing supply chain.",
         home: "/dashboard",
+      },
+      {
+        id: "assessor",
+        label: "Financial Institution Assessor",
+        blurb:
+          "Eligible banks assess the purchasing capacity of buyer institutions that Beldium refers to them.",
+        home: "/desk",
+      },
+      {
+        id: "institution",
+        label: "Buyer Institution",
+        blurb:
+          "Industrial buyers source verified minerals and sector services through coordinated RFQs.",
+        home: "/hub",
+        // Buyer institutions sign in on their own site (marketplace.beldium.com).
+        hiddenOnSignIn: true,
       },
     ],
   },

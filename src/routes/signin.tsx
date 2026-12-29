@@ -41,6 +41,7 @@ import {
   financeUrl,
   insuranceUrl,
   manufacturingUrl,
+  marketplaceUrl,
   isExportHost,
   isFinanceHost,
   isInsuranceHost,
@@ -117,14 +118,16 @@ const ON_FINANCE_HOST = typeof window !== "undefined" && isFinanceHost();
 // insurance.beldium.com only signs insurance institutions in. The insurance
 // compliance reviewers and regulators sign in on the compliance site.
 const ON_INSURANCE_HOST = typeof window !== "undefined" && isInsuranceHost();
+// marketplace.beldium.com only signs buyer institutions in. Marketplace
+// compliance personnel and financial institution assessors sign in on the
+// compliance site.
+const ON_MARKETPLACE_HOST = typeof window !== "undefined" && isMarketplaceHost();
 // manufacturing.beldium.com only signs manufacturing institutions in. The
 // manufacturing compliance professionals and regulators sign in on the compliance site.
 const ON_MANUFACTURING_HOST = typeof window !== "undefined" && isManufacturingHost();
-// marketplace.beldium.com signs buyers, offtakers and OEMs in. Marketplace
-// compliance operators sign in on the compliance site.
-const ON_MARKETPLACE_HOST = typeof window !== "undefined" && isMarketplaceHost();
 // Institution hubs: one sector, institutions only.
-const ON_INSTITUTION_HUB = ON_FINANCE_HOST || ON_INSURANCE_HOST || ON_MANUFACTURING_HOST;
+const ON_INSTITUTION_HUB =
+  ON_FINANCE_HOST || ON_INSURANCE_HOST || ON_MANUFACTURING_HOST || ON_MARKETPLACE_HOST;
 // A site with one sector opens straight on it, with no sector chooser.
 const SINGLE_SECTOR_SITE =
   ON_QC_HOST ||
@@ -157,11 +160,12 @@ const SITE_VERTICAL = SINGLE_SECTOR_SITE ? (COMPLIANCE_VERTICALS[0] ?? null) : n
 
 /** The roles this site signs people in to for a sector. */
 function siteRoles(vertical: Vertical) {
+  // The Marketplace Hub's institution seat is `institution`, not `operator`.
+  if (ON_MARKETPLACE_HOST) return vertical.roles.filter((r) => r.id === "institution");
   if (ON_WAREHOUSE_HOST || ON_INSTITUTION_HUB)
     return vertical.roles.filter((r) => r.id === "operator");
   if (ON_PROCESSING_HOST) return vertical.roles.filter((r) => r.id === "processor");
   if (ON_EXPORT_HOST) return vertical.roles.filter((r) => r.id === "exporter");
-  if (ON_MARKETPLACE_HOST) return vertical.roles.filter((r) => r.id !== "operator");
   return signInRoles(vertical);
 }
 
@@ -562,7 +566,9 @@ function SignInPage() {
                           ? "Insurance for verified mineral risk, from pit to port"
                           : ON_MANUFACTURING_HOST
                             ? "Verified minerals into qualified industrial production"
-                            : "Compliance assurance across the minerals value chain"}
+                            : ON_MARKETPLACE_HOST
+                              ? "Coordinated mineral procurement across Africa's supply chain"
+                              : "Compliance assurance across the minerals value chain"}
             </h1>
             <p className="max-w-lg text-sm leading-relaxed text-primary-foreground/75">
               {ON_QC_HOST
@@ -579,7 +585,9 @@ function SignInPage() {
                           ? "Insurers, reinsurers, brokers and insurance professionals underwrite verified mineral cargo, stock and plant risk, issue cover and settle claims, once Beldium's independent insurance compliance desk confirms their eligibility."
                           : ON_MANUFACTURING_HOST
                             ? "Lithium chemical, battery, metallurgical and industrial materials manufacturers and institutional mineral buyers procure verified mineral feedstock, run production, release qualified output and dispatch it with a material passport, once Beldium's independent manufacturing compliance desk confirms their eligibility."
-                            : "Beldium verifies operators, interrogates evidence section by section, and issues an independent compliance verification record at every stage, from pit to port."}
+                            : ON_MARKETPLACE_HOST
+                              ? "Industrial buyers and manufacturers source verified minerals and sector services through one RFQ, once Beldium confirms their institutional eligibility and an eligible bank sets their purchasing capacity."
+                              : "Beldium verifies operators, interrogates evidence section by section, and issues an independent compliance verification record at every stage, from pit to port."}
             </p>
           </div>
 
@@ -826,6 +834,14 @@ function SignInPage() {
                   </a>
                 </p>
               )}
+              {!SINGLE_SECTOR_SITE && (
+                <p className="mt-2 text-center text-xs text-muted-foreground">
+                  An industrial buyer sourcing minerals?{" "}
+                  <a href={marketplaceUrl("/signin")} className="font-medium text-brand underline">
+                    Sign in on the Marketplace
+                  </a>
+                </p>
+              )}
 
               <p className="mt-7 text-center text-xs text-muted-foreground">
                 New to Beldium?{" "}
@@ -863,7 +879,9 @@ function SignInPage() {
                             ? "Insurance institution sign in"
                             : ON_MANUFACTURING_HOST
                               ? "Manufacturing institution sign in"
-                              : picked.name}
+                              : ON_MARKETPLACE_HOST
+                                ? "Buyer institution sign in"
+                                : picked.name}
               </h2>
               <p className="mt-1 text-sm text-muted-foreground">
                 {serverRoles

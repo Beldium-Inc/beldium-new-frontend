@@ -7,6 +7,7 @@ import {
   financeUrl,
   insuranceUrl,
   manufacturingUrl,
+  marketplaceUrl,
   isExportHost,
   isFinanceHost,
   isInsuranceHost,
@@ -162,6 +163,15 @@ function SectorPage() {
           className="font-semibold text-brand underline"
         >
           Apply on the Manufacturing Hub
+        </a>
+      </p>
+      <p className="mt-2 text-sm text-muted-foreground">
+        Registering an industrial buyer sourcing minerals?{" "}
+        <a
+          href={marketplaceUrl("/onboarding/sector")}
+          className="font-semibold text-brand underline"
+        >
+          Apply on the Marketplace
         </a>
       </p>
     </AuthShell>

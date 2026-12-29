@@ -206,8 +206,11 @@ export const SECTIONS: readonly Section[] = [
   },
   { name: "warehousing", pattern: under("/warehousing"), sites: ["warehouse", "compliance"] },
 
-  // Regulators above Quality & Control, and the marketplace compliance
-  // operators, use the same pages on the compliance site.
+  // Buyer institutions work in the marketplace hub, compliance personnel and
+  // assessors at the desk. The earlier marketplace workspace is on both sites,
+  // and so is Quality & Control, for the regulators above it.
+  { name: "marketplace hub", pattern: under("/marketplace/hub"), sites: ["marketplace"] },
+  { name: "marketplace desk", pattern: under("/marketplace/desk"), sites: ["compliance"] },
   { name: "quality", pattern: under("/quality"), sites: ["qualitycontrol", "compliance"] },
   { name: "marketplace", pattern: under("/marketplace"), sites: ["marketplace", "compliance"] },
 ];
@@ -235,6 +238,8 @@ export const CODE_OWNERS: Readonly<Record<string, Group>> = {
   "src/verticals/finance/onboarding": "compliance",
   "src/verticals/insurance": "money",
   "src/verticals/insurance/desk": "compliance",
+  "src/verticals/marketplace/hub": "hubs",
+  "src/verticals/marketplace/desk": "compliance",
   "src/verticals/governance": "compliance",
   "src/verticals/logistics": "compliance",
   "src/verticals/mining": "compliance",
