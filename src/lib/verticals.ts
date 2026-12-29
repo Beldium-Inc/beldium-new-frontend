@@ -291,9 +291,9 @@ export const VERTICALS: Vertical[] = [
     ],
   },
   {
-    // Manufacturing compliance only, for now. The Manufacturing Hub (the
-    // manufacturers' own site) comes later and will add an "operator" seat
-    // here, hidden on the compliance sign-in page like finance's and insurance's.
+    // Manufacturing compliance professionals and regulators work on the
+    // compliance site; manufacturing institutions work on the Manufacturing
+    // Hub (manufacturing.beldium.com) on the hidden "operator" seat.
     slug: "manufacturing",
     name: "Manufacturing Compliance",
     tagline: "Industrial facility, capacity and professional assurance for mineral manufacturing.",
@@ -308,6 +308,15 @@ export const VERTICALS: Vertical[] = [
         blurb:
           "Reviews manufacturing applications, inspects facilities, assesses capacity and issues independent eligibility decisions.",
         home: "/partner",
+      },
+      {
+        id: "operator",
+        label: "Manufacturing Institution",
+        blurb:
+          "Manufacturers and institutional mineral buyers: application, procurement, production, quality release and dispatch.",
+        home: "/operator",
+        // Manufacturing institutions sign in on their own site (manufacturing.beldium.com).
+        hiddenOnSignIn: true,
       },
       {
         id: "regulator",

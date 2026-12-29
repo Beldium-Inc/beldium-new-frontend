@@ -8,9 +8,11 @@ import {
   exportUrl,
   financeUrl,
   insuranceUrl,
+  manufacturingUrl,
   isExportHost,
   isFinanceHost,
   isInsuranceHost,
+  isManufacturingHost,
   isProcessingHost,
   isQcHost,
   isWarehouseHost,
@@ -23,6 +25,7 @@ import { ProcessingLanding } from "@/verticals/processing/landing";
 import { ExportLanding } from "@/verticals/export/landing";
 import { FinanceLanding } from "@/verticals/finance/landing";
 import { InsuranceLanding } from "@/verticals/insurance/landing";
+import { ManufacturingLanding } from "@/verticals/manufacturing/hub/landing";
 import { WarehouseLanding } from "@/verticals/warehousing/landing";
 import { readStoredSession, useSession } from "@/lib/session";
 import { COMPLIANCE_SITE_VERTICALS, homeFor } from "@/lib/verticals";
@@ -90,6 +93,8 @@ function EntryPage() {
   if (isFinanceHost()) return <FinanceLanding />;
   // insurance.beldium.com is the insurance institutions' own front door.
   if (isInsuranceHost()) return <InsuranceLanding />;
+  // manufacturing.beldium.com is the manufacturing institutions' own front door.
+  if (isManufacturingHost()) return <ManufacturingLanding />;
   return <ComplianceEntryPage />;
 }
 
@@ -201,6 +206,14 @@ function ComplianceEntryPage() {
               Go to the Insurance Hub
             </a>{" "}
             Insurance institutions apply and work on their own site.
+          </p>
+
+          <p className="mt-2 text-sm text-muted-foreground">
+            A manufacturer or institutional mineral buyer?{" "}
+            <a href={manufacturingUrl("/")} className="font-semibold text-brand underline">
+              Go to the Manufacturing Hub
+            </a>{" "}
+            Manufacturing institutions apply and work on their own site.
           </p>
 
           <div className="mt-12 grid gap-4 sm:grid-cols-3">
