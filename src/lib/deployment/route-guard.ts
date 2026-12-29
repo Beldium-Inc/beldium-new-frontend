@@ -1,9 +1,10 @@
-import { notFound } from "@tanstack/react-router";
+import { notFound, redirect } from "@tanstack/react-router";
 import { createIsomorphicFn } from "@tanstack/react-start";
 import { getRequestHeader } from "@tanstack/react-start/server";
 
 import { judge } from "./guard";
-import { hostnameOf } from "./map";
+import { siteUrl } from "../hosts";
+import { hostnameOf, sectionFor } from "./map";
 import { DEPLOY_ENV, DEPLOY_TARGET } from "./target";
 
 /**
@@ -27,3 +28,29 @@ export function requireServedHere({ location }: { location: { pathname: string }
   });
   if (verdict.kind === "not-found" || verdict.kind === "refuse") throw notFound();
 }
+
+type Visited = { location: { pathname: string; href: string } };
+
+/**
+ * `beforeLoad` for the root route.
+ *
+ * Server: the same refusal as the section layouts. Pages that render only in
+ * the browser (`ssr: false`) skip their own check on the server, so this is
+ * what covers them there. A typed address gets a 404, never a redirect.
+ *
+ * Browser: a link followed inside the app to a page this address does not
+ * have, but another Beldium site does, leaves by full address.
+ */
+export const guardEveryPage = createIsomorphicFn()
+  .server((visited: Visited): void => requireServedHere(visited))
+  .client(({ location }: Visited): void => {
+    const verdict = judge({
+      host: currentHostname(),
+      pathname: location.pathname,
+      target: DEPLOY_TARGET,
+      env: DEPLOY_ENV,
+    });
+    const owner =
+      verdict.kind === "not-found" ? sectionFor(location.pathname)?.sites[0] : undefined;
+    if (owner) throw redirect({ href: siteUrl(owner, location.href), reloadDocument: true });
+  });

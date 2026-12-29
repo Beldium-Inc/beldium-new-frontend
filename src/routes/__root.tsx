@@ -16,6 +16,7 @@ import { SessionProvider } from "../lib/session";
 import { SessionTimeout } from "../components/session-timeout";
 import { Toaster } from "../components/ui/sonner";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { guardEveryPage } from "@/lib/deployment/route-guard";
 import { siteTitle } from "@/lib/site-title";
 
 function NotFoundComponent() {
@@ -79,6 +80,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  beforeLoad: guardEveryPage,
   head: () => ({
     meta: [
       { charSet: "utf-8" },
