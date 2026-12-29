@@ -1,5 +1,5 @@
 import { cn } from "@/lib/utils";
-import type { AppStatus } from "@/verticals/marketplace/demo-data";
+import type { AppStatus } from "@/shared/sectors/marketplace/demo-data";
 
 const MAP: Record<AppStatus | string, { label: string; className: string }> = {
   pending: { label: "Pending", className: "bg-secondary text-secondary-foreground" },

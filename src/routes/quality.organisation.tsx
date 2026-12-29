@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { OrganisationProfile } from "@/components/organisation/OrganisationProfile";
-import { AppShell } from "@/verticals/quality/shell";
+import { AppShell } from "@/shared/sectors/quality/shell";
 
 export const Route = createFileRoute("/quality/organisation")({ component: OrganisationPage });
 

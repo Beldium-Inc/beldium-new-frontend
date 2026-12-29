@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AlertTriangle, ArrowUpRight, CheckCircle2, Clock } from "lucide-react";
-import { AppShell } from "@/verticals/quality/shell";
+import { AppShell } from "@/shared/sectors/quality/shell";
 import {
   EmptyState,
   Field,
@@ -10,9 +10,9 @@ import {
   Stat,
   StatusPill,
   Surface,
-} from "@/verticals/quality/ui";
-import { useBeldium } from "@/verticals/quality/store";
-import { roleMeta } from "@/verticals/quality/data";
+} from "@/shared/sectors/quality/ui";
+import { useBeldium } from "@/shared/sectors/quality/store";
+import { roleMeta } from "@/shared/sectors/quality/data";
 
 export const Route = createFileRoute("/quality/dashboard")({
   head: () => ({

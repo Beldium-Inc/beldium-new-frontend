@@ -2,8 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import * as React from "react";
 import { toast } from "sonner";
 import { CheckCircle2, XCircle } from "lucide-react";
-import { AppShell } from "@/verticals/export/AppShell";
-import { useStore } from "@/verticals/export/store";
+import { AppShell } from "@/shared/sectors/export/AppShell";
+import { useStore } from "@/shared/sectors/export/store";
 import {
   ApplicationStatusPill,
   DisclaimerNote,
@@ -11,7 +11,7 @@ import {
   Panel,
   Pill,
   ScoreBar,
-} from "@/verticals/export/ui-kit";
+} from "@/shared/sectors/export/ui-kit";
 import { Button } from "@/components/ui/button";
 import { EXPORT_DOMAIN_LABELS, type ExportDomainStatus } from "@/lib/api/export";
 

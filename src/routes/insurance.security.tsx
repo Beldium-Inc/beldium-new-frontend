@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SecurityWorkspace } from "@/components/security/SecurityWorkspace";
 import { useSession } from "@/lib/session";
-import { AppShell, type InsuranceRoleId } from "@/verticals/insurance/app-shell";
+import { AppShell, type InsuranceRoleId } from "@/shared/sectors/insurance/app-shell";
 
 export const Route = createFileRoute("/insurance/security")({ component: SecurityPage });
 

@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { AppShell } from "@/verticals/warehousing/app-shell";
+import { AppShell } from "@/shared/sectors/warehousing/app-shell";
 import { PersonnelWorkspace } from "@/verticals/warehousing/practice/operator-status";
-import { SELF, usePracticeDb } from "@/verticals/warehousing/practice/store";
-import { useDemo } from "@/verticals/warehousing/store";
+import { SELF, usePracticeDb } from "@/shared/sectors/warehousing/practice/store";
+import { useDemo } from "@/shared/sectors/warehousing/store";
 
 export const Route = createFileRoute("/warehousing/operator/personnel")({
   head: () => ({

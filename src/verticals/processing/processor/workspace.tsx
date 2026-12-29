@@ -1,13 +1,13 @@
 import { Link } from "@tanstack/react-router";
 
 import { Button } from "@/components/ui/button";
-import { PageHeader } from "@/verticals/processing/bpc";
+import { PageHeader } from "@/shared/sectors/processing/bpc";
 import {
   SAMPLE_ASSIGNMENTS,
   allMethods,
   applicableRequirements,
   statusFor,
-} from "@/verticals/processing/practice/data";
+} from "@/shared/sectors/processing/practice/data";
 import { usePracticeOperator } from "@/verticals/processing/practice/operator";
 import {
   DataTable,
@@ -15,7 +15,7 @@ import {
   NamedRef,
   PracticeBanner,
   StatusPill,
-} from "@/verticals/processing/practice/ui";
+} from "@/shared/sectors/processing/practice/ui";
 
 // The processing company's registered plant: facilities, equipment, capacity
 // and incoming assignments. Read from the practice operator application.

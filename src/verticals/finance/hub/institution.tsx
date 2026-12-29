@@ -14,7 +14,7 @@ import {
   refuse,
   today,
   useFormDialog,
-} from "../kit";
+} from "@/shared/sectors/finance/kit";
 import { INSTITUTION_ROLES, INSTRUMENTS, may, type InstitutionRole, type Product } from "./domain";
 import { HubPracticeBanner } from "./overview";
 import { actorOf, change, resetHub, stamp, useHub } from "./store";

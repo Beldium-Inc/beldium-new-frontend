@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AppShell } from "@/verticals/manufacturing/app-shell";
+import { AppShell } from "@/shared/sectors/manufacturing/app-shell";
 import { DeskSettings } from "@/verticals/manufacturing/desk";
 
 export const Route = createFileRoute("/manufacturing/partner/settings")({

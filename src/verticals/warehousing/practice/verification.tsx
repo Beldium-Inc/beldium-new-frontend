@@ -14,7 +14,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { Panel, StatCard, StatusPill } from "@/verticals/warehousing/compliance-ui";
+import { Panel, StatCard, StatusPill } from "@/shared/sectors/warehousing/compliance-ui";
 import {
   DECISIONS,
   VERIFICATION_METHODS,
@@ -28,12 +28,22 @@ import {
   latestVerification,
   type Decision,
   type PracticeDb,
-} from "./data";
-import { raiseRequest, recordDecision, recordVerification, resetPractice } from "./store";
+} from "@/shared/sectors/warehousing/practice/data";
+import {
+  raiseRequest,
+  recordDecision,
+  recordVerification,
+  resetPractice,
+} from "@/shared/sectors/warehousing/practice/store";
 import { NeedsOnboarding, ReviewerBar } from "./reviewer";
 import { useReviewer } from "./use-reviewer";
-import { attempt } from "./attempt";
-import { DecisionHistory, Detail, PracticeBanner, RequestList } from "./ui";
+import { attempt } from "@/shared/sectors/warehousing/practice/attempt";
+import {
+  DecisionHistory,
+  Detail,
+  PracticeBanner,
+  RequestList,
+} from "@/shared/sectors/warehousing/practice/ui";
 
 export type QueueSurface = "applications" | "operators" | "facilities" | "requests";
 

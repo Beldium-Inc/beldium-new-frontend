@@ -2,11 +2,11 @@ import * as React from "react";
 import { useNavigate } from "@tanstack/react-router";
 
 import { Button } from "@/components/ui/button";
-import { PageHeader, Panel } from "@/verticals/processing/bpc";
-import { INVITATIONS, type Invitation } from "@/verticals/processing/practice/data";
-import { audit, mutate, readDb } from "@/verticals/processing/practice/store";
-import { CheckField, PracticeBanner, TextField } from "@/verticals/processing/practice/ui";
-import { useAppState } from "@/verticals/processing/store";
+import { PageHeader, Panel } from "@/shared/sectors/processing/bpc";
+import { INVITATIONS, type Invitation } from "@/shared/sectors/processing/practice/data";
+import { audit, mutate, readDb } from "@/shared/sectors/processing/practice/store";
+import { CheckField, PracticeBanner, TextField } from "@/shared/sectors/processing/practice/ui";
+import { useAppState } from "@/shared/sectors/processing/store";
 
 const ACKNOWLEDGEMENTS = [
   ["identity", "I confirm the identity details above are mine."],

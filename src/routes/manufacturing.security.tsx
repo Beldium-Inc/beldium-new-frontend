@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SecurityWorkspace } from "@/components/security/SecurityWorkspace";
 import { useSession } from "@/lib/session";
-import { AppShell, type ManufacturingRoleId } from "@/verticals/manufacturing/app-shell";
+import { AppShell, type ManufacturingRoleId } from "@/shared/sectors/manufacturing/app-shell";
 
 export const Route = createFileRoute("/manufacturing/security")({ component: SecurityPage });
 

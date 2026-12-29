@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 
-import { PageHeader } from "@/verticals/processing/bpc";
+import { PageHeader } from "@/shared/sectors/processing/bpc";
 import {
   allMethods,
   applicableRequirements,
@@ -9,15 +9,15 @@ import {
   statusFor,
   type OperatorApplication,
   type PracticeDb,
-} from "@/verticals/processing/practice/data";
-import { usePracticeDb } from "@/verticals/processing/practice/store";
+} from "@/shared/sectors/processing/practice/data";
+import { usePracticeDb } from "@/shared/sectors/processing/practice/store";
 import {
   DataTable,
   Loading,
   NamedRef,
   PracticeBanner,
   StatusPill,
-} from "@/verticals/processing/practice/ui";
+} from "@/shared/sectors/processing/practice/ui";
 
 // Read-only registers over the practice operator applications, for the
 // compliance desk and regulators: operators, facilities, documents and

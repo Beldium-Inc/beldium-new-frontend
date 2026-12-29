@@ -4,7 +4,7 @@ import { Lock } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { PageHeader, Panel } from "@/verticals/processing/bpc";
+import { PageHeader, Panel } from "@/shared/sectors/processing/bpc";
 import {
   DECISIONS,
   EVIDENCE_GROUPS,
@@ -19,8 +19,8 @@ import {
   type DecisionScope,
   type PracticeDb,
   type VerificationRecord,
-} from "@/verticals/processing/practice/data";
-import { audit, mutate } from "@/verticals/processing/practice/store";
+} from "@/shared/sectors/processing/practice/data";
+import { audit, mutate } from "@/shared/sectors/processing/practice/store";
 import {
   DataTable,
   Loading,
@@ -30,7 +30,7 @@ import {
   StatusPill,
   TextAreaField,
   TextField,
-} from "@/verticals/processing/practice/ui";
+} from "@/shared/sectors/processing/practice/ui";
 import { useReviewer, type ReviewerContext } from "./reviewer";
 import { ReviewerSwitcher } from "./reviewer-switcher";
 

@@ -18,7 +18,7 @@ import {
   X,
   KeyRound,
 } from "lucide-react";
-import { ROLE_LABEL, ROLE_PERSONA, useDemo } from "@/verticals/marketplace/store";
+import { ROLE_LABEL, ROLE_PERSONA, useDemo } from "@/shared/sectors/marketplace/store";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { BeldiumLogo } from "@/components/beldium-logo";

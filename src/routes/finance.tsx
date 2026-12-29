@@ -2,8 +2,8 @@ import { requireServedHere } from "@/lib/deployment/route-guard";
 import { createFileRoute, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
 
-import { BeldiumProvider } from "@/verticals/finance/store";
-import { BeldiumWorkspaceProvider } from "@/verticals/finance/workspace";
+import { BeldiumProvider } from "@/shared/sectors/finance/store";
+import { BeldiumWorkspaceProvider } from "@/shared/sectors/finance/workspace";
 import {
   goToComplianceHost,
   goToFinanceHost,

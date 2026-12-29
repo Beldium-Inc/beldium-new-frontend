@@ -7,9 +7,9 @@ import {
   StatCard,
   statusTone,
   RegisterState,
-} from "@/verticals/processing/bpc";
-import { useAppState } from "@/verticals/processing/store";
-import { type Incident } from "@/verticals/processing/domain";
+} from "@/shared/sectors/processing/bpc";
+import { useAppState } from "@/shared/sectors/processing/store";
+import { type Incident } from "@/shared/sectors/processing/domain";
 import { cn } from "@/lib/utils";
 
 const FILTERS = ["All", "Reported", "Under Investigation", "Closed"] as const;

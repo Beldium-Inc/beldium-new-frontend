@@ -1,10 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { AppShell } from "@/verticals/warehousing/app-shell";
-import { Panel, StatCard, StatusPill, toneForStatus } from "@/verticals/warehousing/compliance-ui";
-import { labelStatus } from "@/verticals/warehousing/data";
-import { useDemo } from "@/verticals/warehousing/store";
-import { decisionFor } from "@/verticals/warehousing/practice/data";
-import { SELF, usePracticeDb } from "@/verticals/warehousing/practice/store";
+import { AppShell } from "@/shared/sectors/warehousing/app-shell";
+import {
+  Panel,
+  StatCard,
+  StatusPill,
+  toneForStatus,
+} from "@/shared/sectors/warehousing/compliance-ui";
+import { labelStatus } from "@/shared/sectors/warehousing/data";
+import { useDemo } from "@/shared/sectors/warehousing/store";
+import { decisionFor } from "@/shared/sectors/warehousing/practice/data";
+import { SELF, usePracticeDb } from "@/shared/sectors/warehousing/practice/store";
 import { Button } from "@/components/ui/button";
 import {
   Table,

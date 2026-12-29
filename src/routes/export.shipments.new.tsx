@@ -1,9 +1,9 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import * as React from "react";
 import { toast } from "sonner";
-import { AppShell } from "@/verticals/export/AppShell";
-import { useStore } from "@/verticals/export/store";
-import { DisclaimerNote, Panel } from "@/verticals/export/ui-kit";
+import { AppShell } from "@/shared/sectors/export/AppShell";
+import { useStore } from "@/shared/sectors/export/store";
+import { DisclaimerNote, Panel } from "@/shared/sectors/export/ui-kit";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";

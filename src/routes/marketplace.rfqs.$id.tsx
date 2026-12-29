@@ -2,10 +2,16 @@ import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-ro
 import { useState } from "react";
 import { toast } from "sonner";
 import { ArrowLeft, Bell, CheckCheck, Mail, MessageSquareText, Radio, Send } from "lucide-react";
-import { AppShell, Button, DemoNote, Metric, SectionCard } from "@/verticals/marketplace/AppShell";
-import { StatusBadge } from "@/verticals/marketplace/StatusBadge";
+import {
+  AppShell,
+  Button,
+  DemoNote,
+  Metric,
+  SectionCard,
+} from "@/shared/sectors/marketplace/AppShell";
+import { StatusBadge } from "@/shared/sectors/marketplace/StatusBadge";
 import { Input } from "@/components/ui/input";
-import { fmtDateTime, fmtTonnes, fmtUsd, useDemo } from "@/verticals/marketplace/store";
+import { fmtDateTime, fmtTonnes, fmtUsd, useDemo } from "@/shared/sectors/marketplace/store";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/marketplace/rfqs/$id")({

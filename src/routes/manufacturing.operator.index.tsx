@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AppShell } from "@/verticals/manufacturing/app-shell";
+import { AppShell } from "@/shared/sectors/manufacturing/app-shell";
 import { HubOverview } from "@/verticals/manufacturing/hub/hub";
 
 export const Route = createFileRoute("/manufacturing/operator/")({

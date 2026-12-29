@@ -1,9 +1,15 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { AppShell, Button, DemoNote, Metric, SectionCard } from "@/verticals/marketplace/AppShell";
-import { StatusBadge } from "@/verticals/marketplace/StatusBadge";
-import { fmtUsd, useDemo } from "@/verticals/marketplace/store";
-import type { FinancePackage } from "@/verticals/marketplace/demo-data";
+import {
+  AppShell,
+  Button,
+  DemoNote,
+  Metric,
+  SectionCard,
+} from "@/shared/sectors/marketplace/AppShell";
+import { StatusBadge } from "@/shared/sectors/marketplace/StatusBadge";
+import { fmtUsd, useDemo } from "@/shared/sectors/marketplace/store";
+import type { FinancePackage } from "@/shared/sectors/marketplace/demo-data";
 
 export const Route = createFileRoute("/marketplace/finance")({
   head: () => ({

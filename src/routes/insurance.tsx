@@ -72,7 +72,7 @@ function InsuranceLayout() {
 
   return (
     // data-vertical scopes this dashboard's theme tokens (see src/styles.css).
-    // Practice data lives in src/verticals/insurance/store.ts until the API exists.
+    // Practice data lives in src/shared/sectors/insurance/store.ts until the API exists.
     <div data-vertical="insurance">
       <Outlet />
     </div>

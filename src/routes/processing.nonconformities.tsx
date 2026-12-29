@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { FindingsScreen } from "@/verticals/processing/screens/nonconformities";
+import { FindingsScreen } from "@/shared/sectors/processing/screens/nonconformities";
 
 export const Route = createFileRoute("/processing/nonconformities")({
   /** `?ref=` deep-links a single record, so the notification bell can open it. */

@@ -2,8 +2,8 @@ import { requireServedHere } from "@/lib/deployment/route-guard";
 import { createFileRoute, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
 
-import { AppShell } from "@/verticals/processing/AppShell";
-import { AppStateProvider, type Role } from "@/verticals/processing/store";
+import { AppShell } from "@/shared/sectors/processing/AppShell";
+import { AppStateProvider, type Role } from "@/shared/sectors/processing/store";
 import {
   goToComplianceHost,
   goToProcessingHost,

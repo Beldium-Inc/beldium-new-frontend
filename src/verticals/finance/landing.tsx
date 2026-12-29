@@ -10,7 +10,7 @@ import { homeFor } from "@/lib/verticals";
 import {
   FINANCING_PRODUCT_CATEGORIES,
   INSTITUTION_CLASSIFICATIONS,
-} from "@/verticals/finance/data";
+} from "@/shared/sectors/finance/data";
 
 const STEPS = [
   "Create your account and verify your email.",

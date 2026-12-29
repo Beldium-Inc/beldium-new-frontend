@@ -1,10 +1,10 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { Search } from "lucide-react";
-import { AppShell, Button, SectionCard } from "@/verticals/marketplace/AppShell";
-import { StatusBadge } from "@/verticals/marketplace/StatusBadge";
+import { AppShell, Button, SectionCard } from "@/shared/sectors/marketplace/AppShell";
+import { StatusBadge } from "@/shared/sectors/marketplace/StatusBadge";
 import { Input } from "@/components/ui/input";
-import { fmtTonnes, useDemo } from "@/verticals/marketplace/store";
+import { fmtTonnes, useDemo } from "@/shared/sectors/marketplace/store";
 
 export const Route = createFileRoute("/marketplace/marketplace")({
   head: () => ({

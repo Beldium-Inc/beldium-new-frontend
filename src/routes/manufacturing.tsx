@@ -93,7 +93,7 @@ function ManufacturingLayout() {
 
   return (
     // data-vertical scopes this dashboard's theme tokens (see src/styles.css).
-    // Practice data lives in src/verticals/manufacturing/store.ts and
+    // Practice data lives in src/shared/sectors/manufacturing/store.ts and
     // src/verticals/manufacturing/hub/store.ts until the API exists.
     <div data-vertical="manufacturing">
       <Outlet />

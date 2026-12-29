@@ -1,6 +1,6 @@
 import * as React from "react";
 import { cn } from "@/lib/utils";
-import { DISCLAIMER } from "@/verticals/export/mock-data";
+import { DISCLAIMER } from "@/shared/sectors/export/mock-data";
 import type { ExportApplicationStatus, ExportEvidenceStatus } from "@/lib/api/export";
 import { FlaskConical, ShieldAlert } from "lucide-react";
 

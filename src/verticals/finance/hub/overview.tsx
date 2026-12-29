@@ -21,7 +21,7 @@ import {
   StatGrid,
   StatTile,
   money,
-} from "../kit";
+} from "@/shared/sectors/finance/kit";
 import {
   ROLE_PRIORITIES,
   STAGES,

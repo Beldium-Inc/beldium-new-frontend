@@ -1,10 +1,10 @@
-import { useAppState } from "@/verticals/processing/store";
+import { useAppState } from "@/shared/sectors/processing/store";
 import {
   DECISION_AUTHORITY,
   type PracticeDb,
   type ReviewerProfile,
-} from "@/verticals/processing/practice/data";
-import { usePracticeDb } from "@/verticals/processing/practice/store";
+} from "@/shared/sectors/processing/practice/data";
+import { usePracticeDb } from "@/shared/sectors/processing/practice/store";
 
 export type ReviewerContext = {
   db: PracticeDb;

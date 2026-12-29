@@ -4,7 +4,7 @@ import { ArrowLeft } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { AppShell } from "@/verticals/export/AppShell";
+import { AppShell } from "@/shared/sectors/export/AppShell";
 import {
   SHIPMENT_REQUIRED,
   SHIPMENT_REQUIREMENTS,
@@ -13,8 +13,8 @@ import {
   type ShipmentFieldKey,
   useExportHub,
 } from "@/verticals/export/hub";
-import { useStore } from "@/verticals/export/store";
-import { EmptyState, Panel, Pill, PracticeDataNote, Stat } from "@/verticals/export/ui-kit";
+import { useStore } from "@/shared/sectors/export/store";
+import { EmptyState, Panel, Pill, PracticeDataNote, Stat } from "@/shared/sectors/export/ui-kit";
 
 export const Route = createFileRoute("/export/exporter/shipments/$shipmentId")({
   head: () => ({

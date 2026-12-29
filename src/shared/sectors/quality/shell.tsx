@@ -18,12 +18,12 @@ import {
   Building2,
 } from "lucide-react";
 import type { QualityAction, QualityRecordType } from "@/lib/api/quality";
-import { useBeldium } from "@/verticals/quality/store";
-import { roleMeta } from "@/verticals/quality/data";
-import type { Role } from "@/verticals/quality/types";
+import { useBeldium } from "@/shared/sectors/quality/store";
+import { roleMeta } from "@/shared/sectors/quality/data";
+import type { Role } from "@/shared/sectors/quality/types";
 import { cn } from "@/lib/utils";
 import { BeldiumLogo } from "@/components/beldium-logo";
-import { QualityNotificationBell } from "@/verticals/quality/bell";
+import { QualityNotificationBell } from "@/shared/sectors/quality/bell";
 import { DashboardHeader } from "@/components/dashboard-header";
 
 type AppPath =

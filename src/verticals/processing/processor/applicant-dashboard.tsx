@@ -8,8 +8,8 @@ import {
   RegisterState,
   StatCard,
   statusTone,
-} from "@/verticals/processing/bpc";
-import { useAppState } from "@/verticals/processing/store";
+} from "@/shared/sectors/processing/bpc";
+import { useAppState } from "@/shared/sectors/processing/store";
 
 /**
  * The applicant's own position: how far their submission has got, what is

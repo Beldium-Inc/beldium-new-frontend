@@ -25,7 +25,7 @@ import {
   money,
   num,
   toCsv,
-} from "../kit";
+} from "@/shared/sectors/finance/kit";
 import { STAGES, STATUS_FILTERS, metrics, totals, type Tx, stageOf } from "./domain";
 import { HubPracticeBanner } from "./overview";
 import { useHub } from "./store";

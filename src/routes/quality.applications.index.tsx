@@ -1,7 +1,7 @@
 import * as React from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Search } from "lucide-react";
-import { AppShell } from "@/verticals/quality/shell";
+import { AppShell } from "@/shared/sectors/quality/shell";
 import {
   EmptyState,
   PageHeader,
@@ -10,10 +10,10 @@ import {
   Stat,
   StatusPill,
   Surface,
-} from "@/verticals/quality/ui";
-import { ProfessionalApplications } from "@/verticals/quality/professional-applications";
-import { useBeldium } from "@/verticals/quality/store";
-import type { ApplicationStatus } from "@/verticals/quality/types";
+} from "@/shared/sectors/quality/ui";
+import { ProfessionalApplications } from "@/shared/sectors/quality/professional-applications";
+import { useBeldium } from "@/shared/sectors/quality/store";
+import type { ApplicationStatus } from "@/shared/sectors/quality/types";
 
 export const Route = createFileRoute("/quality/applications/")({
   head: () => ({

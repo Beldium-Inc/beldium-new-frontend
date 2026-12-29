@@ -2,7 +2,7 @@ import * as React from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { PackagePlus } from "lucide-react";
-import { AppShell } from "@/verticals/quality/shell";
+import { AppShell } from "@/shared/sectors/quality/shell";
 import {
   EmptyState,
   PageHeader,
@@ -11,8 +11,8 @@ import {
   Stat,
   StatusPill,
   Surface,
-} from "@/verticals/quality/ui";
-import { useBeldium, useBuyerSpecList } from "@/verticals/quality/store";
+} from "@/shared/sectors/quality/ui";
+import { useBeldium, useBuyerSpecList } from "@/shared/sectors/quality/store";
 
 export const Route = createFileRoute("/quality/samples/")({
   head: () => ({

@@ -1,9 +1,15 @@
 import * as React from "react";
 import { Link, useSearch } from "@tanstack/react-router";
 import { AlertTriangle, Eye, FileText, X } from "lucide-react";
-import { Panel, PageHeader, Pill, statusTone, RegisterState } from "@/verticals/processing/bpc";
-import { useAppState } from "@/verticals/processing/store";
-import { sectionLabel } from "@/verticals/processing/domain";
+import {
+  Panel,
+  PageHeader,
+  Pill,
+  statusTone,
+  RegisterState,
+} from "@/shared/sectors/processing/bpc";
+import { useAppState } from "@/shared/sectors/processing/store";
+import { sectionLabel } from "@/shared/sectors/processing/domain";
 import { cn } from "@/lib/utils";
 
 export function FindingsScreen() {

@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { useCurrentUser } from "@/lib/api/queries";
 import { cn } from "@/lib/utils";
-import { AppShell } from "@/verticals/export/AppShell";
+import { AppShell } from "@/shared/sectors/export/AppShell";
 import {
   emptyApplication,
   missingFields,
@@ -21,8 +21,8 @@ import {
   type HubApplication,
   useExportHub,
 } from "@/verticals/export/hub";
-import { useStore } from "@/verticals/export/store";
-import { Panel, PracticeDataNote } from "@/verticals/export/ui-kit";
+import { useStore } from "@/shared/sectors/export/store";
+import { Panel, PracticeDataNote } from "@/shared/sectors/export/ui-kit";
 
 export const Route = createFileRoute("/export/exporter/onboarding")({
   head: () => ({

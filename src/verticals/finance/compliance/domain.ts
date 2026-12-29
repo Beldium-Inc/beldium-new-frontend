@@ -1,4 +1,9 @@
-import { CATALOG_CLASSES, requirements, type Requirement, type ReviewKind } from "../evidence";
+import {
+  CATALOG_CLASSES,
+  requirements,
+  type Requirement,
+  type ReviewKind,
+} from "@/shared/sectors/finance/evidence";
 
 // The Finance Compliance desk's rules, ported from the Finance Compliance Hub
 // v8 prototype (dist/domain.js and dist/onboarding-v4.js). Back end list items

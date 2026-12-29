@@ -2,8 +2,8 @@ import { requireServedHere } from "@/lib/deployment/route-guard";
 import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 
-import { DemoProvider } from "@/verticals/marketplace/store";
-import type { Role } from "@/verticals/marketplace/demo-data";
+import { DemoProvider } from "@/shared/sectors/marketplace/store";
+import type { Role } from "@/shared/sectors/marketplace/demo-data";
 import { useSession } from "@/lib/session";
 import { useSignOut } from "@/lib/sign-out";
 import { roleIn } from "@/lib/verticals";

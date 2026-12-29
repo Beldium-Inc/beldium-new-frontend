@@ -11,7 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Panel, StatCard, StatusPill } from "@/verticals/warehousing/compliance-ui";
+import { Panel, StatCard, StatusPill } from "@/shared/sectors/warehousing/compliance-ui";
 import {
   PERSONNEL_ROLES,
   currentEvidence,
@@ -20,10 +20,18 @@ import {
   formatTime,
   type Application,
   type PracticeDb,
-} from "./data";
-import { addPersonnel, requestReassessment, SELF } from "./store";
-import { attempt } from "./attempt";
-import { DecisionHistory, PracticeBanner, RequestList } from "./ui";
+} from "@/shared/sectors/warehousing/practice/data";
+import {
+  addPersonnel,
+  requestReassessment,
+  SELF,
+} from "@/shared/sectors/warehousing/practice/store";
+import { attempt } from "@/shared/sectors/warehousing/practice/attempt";
+import {
+  DecisionHistory,
+  PracticeBanner,
+  RequestList,
+} from "@/shared/sectors/warehousing/practice/ui";
 
 /**
  * The operator's view of a submitted application: status, evidence readiness,

@@ -12,7 +12,15 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
-import { DataTable, Definitions, Notice, PageTitle, Panel, StatusPill, report } from "../ui";
+import {
+  DataTable,
+  Definitions,
+  Notice,
+  PageTitle,
+  Panel,
+  StatusPill,
+  report,
+} from "@/shared/sectors/manufacturing/ui";
 import {
   ACCESS_PATHS,
   INSTITUTION_STAGES,

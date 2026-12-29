@@ -1,9 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
-import { AppShell, Button, DemoNote, SectionCard } from "@/verticals/marketplace/AppShell";
-import { StatusBadge } from "@/verticals/marketplace/StatusBadge";
-import { fmtDate, fmtTonnes, fmtUsd, useDemo } from "@/verticals/marketplace/store";
+import { AppShell, Button, DemoNote, SectionCard } from "@/shared/sectors/marketplace/AppShell";
+import { StatusBadge } from "@/shared/sectors/marketplace/StatusBadge";
+import { fmtDate, fmtTonnes, fmtUsd, useDemo } from "@/shared/sectors/marketplace/store";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/marketplace/orders")({

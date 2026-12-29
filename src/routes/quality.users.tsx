@@ -17,9 +17,9 @@ import { ServerPager } from "@/components/shared/server-pager";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { AppShell } from "@/verticals/quality/shell";
-import { ReasonDialog } from "@/verticals/quality/reason-dialog";
-import { useBeldium } from "@/verticals/quality/store";
+import { AppShell } from "@/shared/sectors/quality/shell";
+import { ReasonDialog } from "@/shared/sectors/quality/reason-dialog";
+import { useBeldium } from "@/shared/sectors/quality/store";
 import {
   EmptyState,
   PageHeader,
@@ -27,7 +27,7 @@ import {
   SectionTitle,
   StatusPill,
   Surface,
-} from "@/verticals/quality/ui";
+} from "@/shared/sectors/quality/ui";
 
 export const Route = createFileRoute("/quality/users")({
   head: () => ({ meta: [{ title: "Users and roles | Beldium Quality & Control" }] }),

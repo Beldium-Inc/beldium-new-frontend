@@ -8,10 +8,15 @@ import {
   ShieldCheck,
   Warehouse,
 } from "lucide-react";
-import { AppShell } from "@/verticals/warehousing/app-shell";
-import { Panel, StatCard, StatusPill, toneForStatus } from "@/verticals/warehousing/compliance-ui";
-import { labelStatus } from "@/verticals/warehousing/data";
-import { useDemo } from "@/verticals/warehousing/store";
+import { AppShell } from "@/shared/sectors/warehousing/app-shell";
+import {
+  Panel,
+  StatCard,
+  StatusPill,
+  toneForStatus,
+} from "@/shared/sectors/warehousing/compliance-ui";
+import { labelStatus } from "@/shared/sectors/warehousing/data";
+import { useDemo } from "@/shared/sectors/warehousing/store";
 import { Button } from "@/components/ui/button";
 import {
   Table,

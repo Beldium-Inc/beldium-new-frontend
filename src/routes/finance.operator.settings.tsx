@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AppShell } from "@/verticals/finance/app-shell";
+import { AppShell } from "@/shared/sectors/finance/app-shell";
 import { RoleSwitch } from "@/verticals/finance/hub/overview";
 import { HubSettings, SETTINGS_TABS, type SettingsTab } from "@/verticals/finance/hub/institution";
 

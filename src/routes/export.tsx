@@ -2,8 +2,8 @@ import { requireServedHere } from "@/lib/deployment/route-guard";
 import { createFileRoute, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
 
-import { StoreProvider } from "@/verticals/export/store";
-import type { Role } from "@/verticals/export/mock-data";
+import { StoreProvider } from "@/shared/sectors/export/store";
+import type { Role } from "@/shared/sectors/export/mock-data";
 import {
   goToComplianceHost,
   goToExportHost,

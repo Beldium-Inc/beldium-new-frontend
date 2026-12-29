@@ -13,7 +13,7 @@ import {
   clearGovernanceInvitation,
   governanceSeat,
   rememberGovernanceInvitation,
-} from "@/verticals/governance/access";
+} from "@/shared/sectors/governance/access";
 import { LoadError, errorMessage, formatDate } from "@/verticals/governance/ui";
 
 export const Route = createFileRoute("/governance/invitation")({

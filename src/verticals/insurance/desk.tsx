@@ -3,7 +3,7 @@ import * as React from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { downloadJson } from "@/verticals/finance/workspace";
+import { downloadJson } from "@/shared/sectors/finance/workspace";
 import {
   ALERT_STATUSES,
   ALERT_TYPES,
@@ -29,7 +29,7 @@ import {
   type EvidenceStatus,
   type Finding,
   type Outcome,
-} from "./compliance-domain";
+} from "@/shared/sectors/insurance/compliance-domain";
 import {
   assignCase,
   createAlert,
@@ -45,7 +45,7 @@ import {
   updateAlert,
   useDesk,
   viewEvidence,
-} from "./store";
+} from "@/shared/sectors/insurance/store";
 import {
   ActionDialog,
   DataTable,
@@ -57,7 +57,7 @@ import {
   TabBar,
   WorkingAs,
   report,
-} from "./ui";
+} from "@/shared/sectors/insurance/ui";
 
 // The insurance compliance desk on the compliance site, ported from the
 // Insurance Compliance Hub v4 prototype (dist/app.js). Regulators see the same

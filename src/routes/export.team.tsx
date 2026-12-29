@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { TeamWorkspace } from "@/components/team/TeamWorkspace";
-import { AppShell } from "@/verticals/export/AppShell";
+import { AppShell } from "@/shared/sectors/export/AppShell";
 
 export const Route = createFileRoute("/export/team")({ component: TeamPage });
 

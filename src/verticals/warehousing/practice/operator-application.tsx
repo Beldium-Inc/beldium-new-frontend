@@ -5,7 +5,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
-import { Panel } from "@/verticals/warehousing/compliance-ui";
+import { Panel } from "@/shared/sectors/warehousing/compliance-ui";
 import {
   EVIDENCE_FIELDS,
   EVIDENCE_STEP,
@@ -27,9 +27,17 @@ import {
   type Evidence,
   type Facility,
   type Values,
-} from "./data";
-import { saveOwnApplication, submitOwnApplication } from "./store";
-import { Detail, ErrorList, FormFields, PracticeBanner } from "./ui";
+} from "@/shared/sectors/warehousing/practice/data";
+import {
+  saveOwnApplication,
+  submitOwnApplication,
+} from "@/shared/sectors/warehousing/practice/store";
+import {
+  Detail,
+  ErrorList,
+  FormFields,
+  PracticeBanner,
+} from "@/shared/sectors/warehousing/practice/ui";
 
 const SUBMIT_DECLARATIONS = ["accuracy", "authority", "notApproval"];
 

@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { TraceabilityScreen } from "@/verticals/processing/screens/traceability";
+import { TraceabilityScreen } from "@/shared/sectors/processing/screens/traceability";
 
 export const Route = createFileRoute("/processing/processor/traceability")({
   head: () => ({

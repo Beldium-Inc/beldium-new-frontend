@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { VaultWorkspace } from "@/components/vault/VaultWorkspace";
-import { AppShell } from "@/verticals/quality/shell";
+import { AppShell } from "@/shared/sectors/quality/shell";
 
 export const Route = createFileRoute("/quality/vault")({
   head: () => ({

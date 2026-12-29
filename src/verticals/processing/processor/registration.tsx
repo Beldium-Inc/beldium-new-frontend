@@ -4,7 +4,7 @@ import { AlertCircle, Check, Plus, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { PageHeader, Panel } from "@/verticals/processing/bpc";
+import { PageHeader, Panel } from "@/shared/sectors/processing/bpc";
 import {
   EQUIPMENT_CATEGORIES,
   EVIDENCE_GROUPS,
@@ -25,12 +25,12 @@ import {
   type Facility,
   type OperatorApplication,
   type Services,
-} from "@/verticals/processing/practice/data";
+} from "@/shared/sectors/processing/practice/data";
 import {
   usePracticeOperator,
   type PracticeOperator,
 } from "@/verticals/processing/practice/operator";
-import { audit, mutate, SELF_ID } from "@/verticals/processing/practice/store";
+import { audit, mutate, SELF_ID } from "@/shared/sectors/processing/practice/store";
 import {
   CheckField,
   Loading,
@@ -41,7 +41,7 @@ import {
   StatusPill,
   TextAreaField,
   TextField,
-} from "@/verticals/processing/practice/ui";
+} from "@/shared/sectors/processing/practice/ui";
 
 const STEPS = [
   "Organization identity",

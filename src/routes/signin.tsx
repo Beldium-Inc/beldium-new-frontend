@@ -34,7 +34,7 @@ import {
 import { rememberOnboardingSector } from "@/lib/onboarding/store";
 import { fetchOnboardingMe } from "@/lib/api/onboarding";
 import { pendingInvitation } from "@/lib/onboarding/invite";
-import { governanceSeat, pendingGovernanceInvitation } from "@/verticals/governance/access";
+import { governanceSeat, pendingGovernanceInvitation } from "@/shared/sectors/governance/access";
 import {
   complianceUrl,
   exportUrl,

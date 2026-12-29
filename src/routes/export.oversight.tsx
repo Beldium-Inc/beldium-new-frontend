@@ -1,13 +1,13 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { AppShell } from "@/verticals/export/AppShell";
-import { useStore } from "@/verticals/export/store";
+import { AppShell } from "@/shared/sectors/export/AppShell";
+import { useStore } from "@/shared/sectors/export/store";
 import {
   ApplicationStatusPill,
   DisclaimerNote,
   Panel,
   Pill,
   Stat,
-} from "@/verticals/export/ui-kit";
+} from "@/shared/sectors/export/ui-kit";
 
 export const Route = createFileRoute("/export/oversight")({
   head: () => ({

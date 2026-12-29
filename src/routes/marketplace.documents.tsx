@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AppShell, SectionCard } from "@/verticals/marketplace/AppShell";
-import { StatusBadge } from "@/verticals/marketplace/StatusBadge";
-import { fmtDate, useDemo } from "@/verticals/marketplace/store";
+import { AppShell, SectionCard } from "@/shared/sectors/marketplace/AppShell";
+import { StatusBadge } from "@/shared/sectors/marketplace/StatusBadge";
+import { fmtDate, useDemo } from "@/shared/sectors/marketplace/store";
 
 export const Route = createFileRoute("/marketplace/documents")({
   head: () => ({

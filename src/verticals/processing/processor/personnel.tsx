@@ -2,10 +2,10 @@ import * as React from "react";
 import { Link } from "@tanstack/react-router";
 
 import { Button } from "@/components/ui/button";
-import { PageHeader, Panel } from "@/verticals/processing/bpc";
-import { PERSONNEL_ROLES, rid } from "@/verticals/processing/practice/data";
+import { PageHeader, Panel } from "@/shared/sectors/processing/bpc";
+import { PERSONNEL_ROLES, rid } from "@/shared/sectors/processing/practice/data";
 import { usePracticeOperator } from "@/verticals/processing/practice/operator";
-import { audit, mutate, SELF_ID } from "@/verticals/processing/practice/store";
+import { audit, mutate, SELF_ID } from "@/shared/sectors/processing/practice/store";
 import {
   DataTable,
   Loading,
@@ -14,7 +14,7 @@ import {
   SelectField,
   StatusPill,
   TextField,
-} from "@/verticals/processing/practice/ui";
+} from "@/shared/sectors/processing/practice/ui";
 
 /**
  * Plant personnel and the facilities each may see. Real sign-in access for

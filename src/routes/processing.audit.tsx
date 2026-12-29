@@ -1,8 +1,8 @@
 import * as React from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { History, Search } from "lucide-react";
-import { Panel, PageHeader, Pill, RegisterState } from "@/verticals/processing/bpc";
-import { useAppState } from "@/verticals/processing/store";
+import { Panel, PageHeader, Pill, RegisterState } from "@/shared/sectors/processing/bpc";
+import { useAppState } from "@/shared/sectors/processing/store";
 
 export const Route = createFileRoute("/processing/audit")({
   head: () => ({

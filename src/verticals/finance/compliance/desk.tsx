@@ -12,7 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { CATALOG_CLASSES, requirements } from "../evidence";
+import { CATALOG_CLASSES, requirements } from "@/shared/sectors/finance/evidence";
 import {
   DataTable,
   Facts,
@@ -30,7 +30,7 @@ import {
   toCsv,
   today,
   useFormDialog,
-} from "../kit";
+} from "@/shared/sectors/finance/kit";
 import {
   CATS,
   DECISIONS,

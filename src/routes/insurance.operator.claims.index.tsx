@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AppShell } from "@/verticals/insurance/app-shell";
+import { AppShell } from "@/shared/sectors/insurance/app-shell";
 import { CLAIM_TABS, Claims } from "@/verticals/insurance/hub";
 
 export const Route = createFileRoute("/insurance/operator/claims/")({
