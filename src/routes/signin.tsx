@@ -143,6 +143,7 @@ const VERTICAL_ICON: Record<VerticalSlug, React.ElementType> = {
   quality: FlaskConical,
   warehousing: Warehouse,
   finance: Landmark,
+  manufacturing: Factory,
   logistics: Truck,
   marketplace: Store,
   governance: Scale,

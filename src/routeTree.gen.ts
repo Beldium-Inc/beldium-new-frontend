@@ -15,6 +15,7 @@ import { Route as FinanceRouteImport } from './routes/finance'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as GovernanceRouteImport } from './routes/governance'
 import { Route as LogisticsRouteImport } from './routes/logistics'
+import { Route as ManufacturingRouteImport } from './routes/manufacturing'
 import { Route as MarketplaceRouteImport } from './routes/marketplace'
 import { Route as MiningRouteImport } from './routes/mining'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
@@ -50,6 +51,8 @@ import { Route as GovernanceStakeholdersRouteImport } from './routes/governance.
 import { Route as LogisticsIndexRouteImport } from './routes/logistics.index'
 import { Route as LogisticsSecurityRouteImport } from './routes/logistics.security'
 import { Route as LogisticsTeamRouteImport } from './routes/logistics.team'
+import { Route as ManufacturingIndexRouteImport } from './routes/manufacturing.index'
+import { Route as ManufacturingSecurityRouteImport } from './routes/manufacturing.security'
 import { Route as MarketplaceIndexRouteImport } from './routes/marketplace.index'
 import { Route as MarketplaceDashboardRouteImport } from './routes/marketplace.dashboard'
 import { Route as MarketplaceDocumentsRouteImport } from './routes/marketplace.documents'
@@ -169,6 +172,17 @@ import { Route as LogisticsRegulatorNotificationsRouteImport } from './routes/lo
 import { Route as LogisticsRegulatorOperatorsRouteImport } from './routes/logistics.regulator.operators'
 import { Route as LogisticsRegulatorReportsRouteImport } from './routes/logistics.regulator.reports'
 import { Route as LogisticsRegulatorVerificationsRouteImport } from './routes/logistics.regulator.verifications'
+import { Route as ManufacturingPartnerIndexRouteImport } from './routes/manufacturing.partner.index'
+import { Route as ManufacturingPartnerAccessRouteImport } from './routes/manufacturing.partner.access'
+import { Route as ManufacturingPartnerApplicationsRouteImport } from './routes/manufacturing.partner.applications'
+import { Route as ManufacturingPartnerAssessmentsRouteImport } from './routes/manufacturing.partner.assessments'
+import { Route as ManufacturingPartnerInstitutionsRouteImport } from './routes/manufacturing.partner.institutions'
+import { Route as ManufacturingPartnerMonitoringRouteImport } from './routes/manufacturing.partner.monitoring'
+import { Route as ManufacturingPartnerProfessionalRouteImport } from './routes/manufacturing.partner.professional'
+import { Route as ManufacturingPartnerSettingsRouteImport } from './routes/manufacturing.partner.settings'
+import { Route as ManufacturingRegulatorIndexRouteImport } from './routes/manufacturing.regulator.index'
+import { Route as ManufacturingRegulatorInstitutionsRouteImport } from './routes/manufacturing.regulator.institutions'
+import { Route as ManufacturingRegulatorMonitoringRouteImport } from './routes/manufacturing.regulator.monitoring'
 import { Route as MarketplaceComplianceIndexRouteImport } from './routes/marketplace.compliance.index'
 import { Route as MarketplaceComplianceIdRouteImport } from './routes/marketplace.compliance.$id'
 import { Route as MarketplaceRfqsIndexRouteImport } from './routes/marketplace.rfqs.index'
@@ -272,6 +286,11 @@ const GovernanceRoute = GovernanceRouteImport.update({
 const LogisticsRoute = LogisticsRouteImport.update({
   id: '/logistics',
   path: '/logistics',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ManufacturingRoute = ManufacturingRouteImport.update({
+  id: '/manufacturing',
+  path: '/manufacturing',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MarketplaceRoute = MarketplaceRouteImport.update({
@@ -448,6 +467,16 @@ const LogisticsTeamRoute = LogisticsTeamRouteImport.update({
   id: '/team',
   path: '/team',
   getParentRoute: () => LogisticsRoute,
+} as any)
+const ManufacturingIndexRoute = ManufacturingIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => ManufacturingRoute,
+} as any)
+const ManufacturingSecurityRoute = ManufacturingSecurityRouteImport.update({
+  id: '/security',
+  path: '/security',
+  getParentRoute: () => ManufacturingRoute,
 } as any)
 const MarketplaceIndexRoute = MarketplaceIndexRouteImport.update({
   id: '/',
@@ -1069,6 +1098,72 @@ const LogisticsRegulatorVerificationsRoute =
     path: '/regulator/verifications',
     getParentRoute: () => LogisticsRoute,
   } as any)
+const ManufacturingPartnerIndexRoute =
+  ManufacturingPartnerIndexRouteImport.update({
+    id: '/partner/',
+    path: '/partner/',
+    getParentRoute: () => ManufacturingRoute,
+  } as any)
+const ManufacturingPartnerAccessRoute =
+  ManufacturingPartnerAccessRouteImport.update({
+    id: '/partner/access',
+    path: '/partner/access',
+    getParentRoute: () => ManufacturingRoute,
+  } as any)
+const ManufacturingPartnerApplicationsRoute =
+  ManufacturingPartnerApplicationsRouteImport.update({
+    id: '/partner/applications',
+    path: '/partner/applications',
+    getParentRoute: () => ManufacturingRoute,
+  } as any)
+const ManufacturingPartnerAssessmentsRoute =
+  ManufacturingPartnerAssessmentsRouteImport.update({
+    id: '/partner/assessments',
+    path: '/partner/assessments',
+    getParentRoute: () => ManufacturingRoute,
+  } as any)
+const ManufacturingPartnerInstitutionsRoute =
+  ManufacturingPartnerInstitutionsRouteImport.update({
+    id: '/partner/institutions',
+    path: '/partner/institutions',
+    getParentRoute: () => ManufacturingRoute,
+  } as any)
+const ManufacturingPartnerMonitoringRoute =
+  ManufacturingPartnerMonitoringRouteImport.update({
+    id: '/partner/monitoring',
+    path: '/partner/monitoring',
+    getParentRoute: () => ManufacturingRoute,
+  } as any)
+const ManufacturingPartnerProfessionalRoute =
+  ManufacturingPartnerProfessionalRouteImport.update({
+    id: '/partner/professional',
+    path: '/partner/professional',
+    getParentRoute: () => ManufacturingRoute,
+  } as any)
+const ManufacturingPartnerSettingsRoute =
+  ManufacturingPartnerSettingsRouteImport.update({
+    id: '/partner/settings',
+    path: '/partner/settings',
+    getParentRoute: () => ManufacturingRoute,
+  } as any)
+const ManufacturingRegulatorIndexRoute =
+  ManufacturingRegulatorIndexRouteImport.update({
+    id: '/regulator/',
+    path: '/regulator/',
+    getParentRoute: () => ManufacturingRoute,
+  } as any)
+const ManufacturingRegulatorInstitutionsRoute =
+  ManufacturingRegulatorInstitutionsRouteImport.update({
+    id: '/regulator/institutions',
+    path: '/regulator/institutions',
+    getParentRoute: () => ManufacturingRoute,
+  } as any)
+const ManufacturingRegulatorMonitoringRoute =
+  ManufacturingRegulatorMonitoringRouteImport.update({
+    id: '/regulator/monitoring',
+    path: '/regulator/monitoring',
+    getParentRoute: () => ManufacturingRoute,
+  } as any)
 const MarketplaceComplianceIndexRoute =
   MarketplaceComplianceIndexRouteImport.update({
     id: '/compliance/',
@@ -1507,6 +1602,7 @@ export interface FileRoutesByFullPath {
   '/forgot-password': typeof ForgotPasswordRoute
   '/governance': typeof GovernanceRouteWithChildren
   '/logistics': typeof LogisticsRouteWithChildren
+  '/manufacturing': typeof ManufacturingRouteWithChildren
   '/marketplace': typeof MarketplaceRouteWithChildren
   '/mining': typeof MiningRouteWithChildren
   '/onboarding': typeof OnboardingRouteWithChildren
@@ -1538,6 +1634,7 @@ export interface FileRoutesByFullPath {
   '/governance/stakeholders': typeof GovernanceStakeholdersRoute
   '/logistics/security': typeof LogisticsSecurityRoute
   '/logistics/team': typeof LogisticsTeamRoute
+  '/manufacturing/security': typeof ManufacturingSecurityRoute
   '/marketplace/dashboard': typeof MarketplaceDashboardRoute
   '/marketplace/documents': typeof MarketplaceDocumentsRoute
   '/marketplace/finance': typeof MarketplaceFinanceRoute
@@ -1615,6 +1712,7 @@ export interface FileRoutesByFullPath {
   '/finance/': typeof FinanceIndexRoute
   '/governance/': typeof GovernanceIndexRoute
   '/logistics/': typeof LogisticsIndexRoute
+  '/manufacturing/': typeof ManufacturingIndexRoute
   '/marketplace/': typeof MarketplaceIndexRoute
   '/mining/': typeof MiningIndexRoute
   '/onboarding/': typeof OnboardingIndexRoute
@@ -1651,6 +1749,15 @@ export interface FileRoutesByFullPath {
   '/logistics/regulator/operators': typeof LogisticsRegulatorOperatorsRoute
   '/logistics/regulator/reports': typeof LogisticsRegulatorReportsRoute
   '/logistics/regulator/verifications': typeof LogisticsRegulatorVerificationsRoute
+  '/manufacturing/partner/access': typeof ManufacturingPartnerAccessRoute
+  '/manufacturing/partner/applications': typeof ManufacturingPartnerApplicationsRoute
+  '/manufacturing/partner/assessments': typeof ManufacturingPartnerAssessmentsRoute
+  '/manufacturing/partner/institutions': typeof ManufacturingPartnerInstitutionsRoute
+  '/manufacturing/partner/monitoring': typeof ManufacturingPartnerMonitoringRoute
+  '/manufacturing/partner/professional': typeof ManufacturingPartnerProfessionalRoute
+  '/manufacturing/partner/settings': typeof ManufacturingPartnerSettingsRoute
+  '/manufacturing/regulator/institutions': typeof ManufacturingRegulatorInstitutionsRoute
+  '/manufacturing/regulator/monitoring': typeof ManufacturingRegulatorMonitoringRoute
   '/marketplace/compliance/$id': typeof MarketplaceComplianceIdRoute
   '/marketplace/rfqs/$id': typeof MarketplaceRfqsIdRoute
   '/mining/applications/$applicationId': typeof MiningApplicationsApplicationIdRoute
@@ -1712,6 +1819,8 @@ export interface FileRoutesByFullPath {
   '/logistics/operator/': typeof LogisticsOperatorIndexRoute
   '/logistics/partner/': typeof LogisticsPartnerIndexRoute
   '/logistics/regulator/': typeof LogisticsRegulatorIndexRoute
+  '/manufacturing/partner/': typeof ManufacturingPartnerIndexRoute
+  '/manufacturing/regulator/': typeof ManufacturingRegulatorIndexRoute
   '/marketplace/compliance/': typeof MarketplaceComplianceIndexRoute
   '/marketplace/rfqs/': typeof MarketplaceRfqsIndexRoute
   '/mining/applications/': typeof MiningApplicationsIndexRoute
@@ -1764,6 +1873,7 @@ export interface FileRoutesByTo {
   '/governance/stakeholders': typeof GovernanceStakeholdersRoute
   '/logistics/security': typeof LogisticsSecurityRoute
   '/logistics/team': typeof LogisticsTeamRoute
+  '/manufacturing/security': typeof ManufacturingSecurityRoute
   '/marketplace/dashboard': typeof MarketplaceDashboardRoute
   '/marketplace/documents': typeof MarketplaceDocumentsRoute
   '/marketplace/finance': typeof MarketplaceFinanceRoute
@@ -1841,6 +1951,7 @@ export interface FileRoutesByTo {
   '/finance': typeof FinanceIndexRoute
   '/governance': typeof GovernanceIndexRoute
   '/logistics': typeof LogisticsIndexRoute
+  '/manufacturing': typeof ManufacturingIndexRoute
   '/marketplace': typeof MarketplaceIndexRoute
   '/mining': typeof MiningIndexRoute
   '/onboarding': typeof OnboardingIndexRoute
@@ -1877,6 +1988,15 @@ export interface FileRoutesByTo {
   '/logistics/regulator/operators': typeof LogisticsRegulatorOperatorsRoute
   '/logistics/regulator/reports': typeof LogisticsRegulatorReportsRoute
   '/logistics/regulator/verifications': typeof LogisticsRegulatorVerificationsRoute
+  '/manufacturing/partner/access': typeof ManufacturingPartnerAccessRoute
+  '/manufacturing/partner/applications': typeof ManufacturingPartnerApplicationsRoute
+  '/manufacturing/partner/assessments': typeof ManufacturingPartnerAssessmentsRoute
+  '/manufacturing/partner/institutions': typeof ManufacturingPartnerInstitutionsRoute
+  '/manufacturing/partner/monitoring': typeof ManufacturingPartnerMonitoringRoute
+  '/manufacturing/partner/professional': typeof ManufacturingPartnerProfessionalRoute
+  '/manufacturing/partner/settings': typeof ManufacturingPartnerSettingsRoute
+  '/manufacturing/regulator/institutions': typeof ManufacturingRegulatorInstitutionsRoute
+  '/manufacturing/regulator/monitoring': typeof ManufacturingRegulatorMonitoringRoute
   '/marketplace/compliance/$id': typeof MarketplaceComplianceIdRoute
   '/marketplace/rfqs/$id': typeof MarketplaceRfqsIdRoute
   '/mining/applications/$applicationId': typeof MiningApplicationsApplicationIdRoute
@@ -1938,6 +2058,8 @@ export interface FileRoutesByTo {
   '/logistics/operator': typeof LogisticsOperatorIndexRoute
   '/logistics/partner': typeof LogisticsPartnerIndexRoute
   '/logistics/regulator': typeof LogisticsRegulatorIndexRoute
+  '/manufacturing/partner': typeof ManufacturingPartnerIndexRoute
+  '/manufacturing/regulator': typeof ManufacturingRegulatorIndexRoute
   '/marketplace/compliance': typeof MarketplaceComplianceIndexRoute
   '/marketplace/rfqs': typeof MarketplaceRfqsIndexRoute
   '/mining/applications': typeof MiningApplicationsIndexRoute
@@ -1970,6 +2092,7 @@ export interface FileRoutesById {
   '/forgot-password': typeof ForgotPasswordRoute
   '/governance': typeof GovernanceRouteWithChildren
   '/logistics': typeof LogisticsRouteWithChildren
+  '/manufacturing': typeof ManufacturingRouteWithChildren
   '/marketplace': typeof MarketplaceRouteWithChildren
   '/mining': typeof MiningRouteWithChildren
   '/onboarding': typeof OnboardingRouteWithChildren
@@ -2001,6 +2124,7 @@ export interface FileRoutesById {
   '/governance/stakeholders': typeof GovernanceStakeholdersRoute
   '/logistics/security': typeof LogisticsSecurityRoute
   '/logistics/team': typeof LogisticsTeamRoute
+  '/manufacturing/security': typeof ManufacturingSecurityRoute
   '/marketplace/dashboard': typeof MarketplaceDashboardRoute
   '/marketplace/documents': typeof MarketplaceDocumentsRoute
   '/marketplace/finance': typeof MarketplaceFinanceRoute
@@ -2078,6 +2202,7 @@ export interface FileRoutesById {
   '/finance/': typeof FinanceIndexRoute
   '/governance/': typeof GovernanceIndexRoute
   '/logistics/': typeof LogisticsIndexRoute
+  '/manufacturing/': typeof ManufacturingIndexRoute
   '/marketplace/': typeof MarketplaceIndexRoute
   '/mining/': typeof MiningIndexRoute
   '/onboarding/': typeof OnboardingIndexRoute
@@ -2114,6 +2239,15 @@ export interface FileRoutesById {
   '/logistics/regulator/operators': typeof LogisticsRegulatorOperatorsRoute
   '/logistics/regulator/reports': typeof LogisticsRegulatorReportsRoute
   '/logistics/regulator/verifications': typeof LogisticsRegulatorVerificationsRoute
+  '/manufacturing/partner/access': typeof ManufacturingPartnerAccessRoute
+  '/manufacturing/partner/applications': typeof ManufacturingPartnerApplicationsRoute
+  '/manufacturing/partner/assessments': typeof ManufacturingPartnerAssessmentsRoute
+  '/manufacturing/partner/institutions': typeof ManufacturingPartnerInstitutionsRoute
+  '/manufacturing/partner/monitoring': typeof ManufacturingPartnerMonitoringRoute
+  '/manufacturing/partner/professional': typeof ManufacturingPartnerProfessionalRoute
+  '/manufacturing/partner/settings': typeof ManufacturingPartnerSettingsRoute
+  '/manufacturing/regulator/institutions': typeof ManufacturingRegulatorInstitutionsRoute
+  '/manufacturing/regulator/monitoring': typeof ManufacturingRegulatorMonitoringRoute
   '/marketplace/compliance/$id': typeof MarketplaceComplianceIdRoute
   '/marketplace/rfqs/$id': typeof MarketplaceRfqsIdRoute
   '/mining/applications/$applicationId': typeof MiningApplicationsApplicationIdRoute
@@ -2175,6 +2309,8 @@ export interface FileRoutesById {
   '/logistics/operator/': typeof LogisticsOperatorIndexRoute
   '/logistics/partner/': typeof LogisticsPartnerIndexRoute
   '/logistics/regulator/': typeof LogisticsRegulatorIndexRoute
+  '/manufacturing/partner/': typeof ManufacturingPartnerIndexRoute
+  '/manufacturing/regulator/': typeof ManufacturingRegulatorIndexRoute
   '/marketplace/compliance/': typeof MarketplaceComplianceIndexRoute
   '/marketplace/rfqs/': typeof MarketplaceRfqsIndexRoute
   '/mining/applications/': typeof MiningApplicationsIndexRoute
@@ -2208,6 +2344,7 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/governance'
     | '/logistics'
+    | '/manufacturing'
     | '/marketplace'
     | '/mining'
     | '/onboarding'
@@ -2239,6 +2376,7 @@ export interface FileRouteTypes {
     | '/governance/stakeholders'
     | '/logistics/security'
     | '/logistics/team'
+    | '/manufacturing/security'
     | '/marketplace/dashboard'
     | '/marketplace/documents'
     | '/marketplace/finance'
@@ -2316,6 +2454,7 @@ export interface FileRouteTypes {
     | '/finance/'
     | '/governance/'
     | '/logistics/'
+    | '/manufacturing/'
     | '/marketplace/'
     | '/mining/'
     | '/onboarding/'
@@ -2352,6 +2491,15 @@ export interface FileRouteTypes {
     | '/logistics/regulator/operators'
     | '/logistics/regulator/reports'
     | '/logistics/regulator/verifications'
+    | '/manufacturing/partner/access'
+    | '/manufacturing/partner/applications'
+    | '/manufacturing/partner/assessments'
+    | '/manufacturing/partner/institutions'
+    | '/manufacturing/partner/monitoring'
+    | '/manufacturing/partner/professional'
+    | '/manufacturing/partner/settings'
+    | '/manufacturing/regulator/institutions'
+    | '/manufacturing/regulator/monitoring'
     | '/marketplace/compliance/$id'
     | '/marketplace/rfqs/$id'
     | '/mining/applications/$applicationId'
@@ -2413,6 +2561,8 @@ export interface FileRouteTypes {
     | '/logistics/operator/'
     | '/logistics/partner/'
     | '/logistics/regulator/'
+    | '/manufacturing/partner/'
+    | '/manufacturing/regulator/'
     | '/marketplace/compliance/'
     | '/marketplace/rfqs/'
     | '/mining/applications/'
@@ -2465,6 +2615,7 @@ export interface FileRouteTypes {
     | '/governance/stakeholders'
     | '/logistics/security'
     | '/logistics/team'
+    | '/manufacturing/security'
     | '/marketplace/dashboard'
     | '/marketplace/documents'
     | '/marketplace/finance'
@@ -2542,6 +2693,7 @@ export interface FileRouteTypes {
     | '/finance'
     | '/governance'
     | '/logistics'
+    | '/manufacturing'
     | '/marketplace'
     | '/mining'
     | '/onboarding'
@@ -2578,6 +2730,15 @@ export interface FileRouteTypes {
     | '/logistics/regulator/operators'
     | '/logistics/regulator/reports'
     | '/logistics/regulator/verifications'
+    | '/manufacturing/partner/access'
+    | '/manufacturing/partner/applications'
+    | '/manufacturing/partner/assessments'
+    | '/manufacturing/partner/institutions'
+    | '/manufacturing/partner/monitoring'
+    | '/manufacturing/partner/professional'
+    | '/manufacturing/partner/settings'
+    | '/manufacturing/regulator/institutions'
+    | '/manufacturing/regulator/monitoring'
     | '/marketplace/compliance/$id'
     | '/marketplace/rfqs/$id'
     | '/mining/applications/$applicationId'
@@ -2639,6 +2800,8 @@ export interface FileRouteTypes {
     | '/logistics/operator'
     | '/logistics/partner'
     | '/logistics/regulator'
+    | '/manufacturing/partner'
+    | '/manufacturing/regulator'
     | '/marketplace/compliance'
     | '/marketplace/rfqs'
     | '/mining/applications'
@@ -2670,6 +2833,7 @@ export interface FileRouteTypes {
     | '/forgot-password'
     | '/governance'
     | '/logistics'
+    | '/manufacturing'
     | '/marketplace'
     | '/mining'
     | '/onboarding'
@@ -2701,6 +2865,7 @@ export interface FileRouteTypes {
     | '/governance/stakeholders'
     | '/logistics/security'
     | '/logistics/team'
+    | '/manufacturing/security'
     | '/marketplace/dashboard'
     | '/marketplace/documents'
     | '/marketplace/finance'
@@ -2778,6 +2943,7 @@ export interface FileRouteTypes {
     | '/finance/'
     | '/governance/'
     | '/logistics/'
+    | '/manufacturing/'
     | '/marketplace/'
     | '/mining/'
     | '/onboarding/'
@@ -2814,6 +2980,15 @@ export interface FileRouteTypes {
     | '/logistics/regulator/operators'
     | '/logistics/regulator/reports'
     | '/logistics/regulator/verifications'
+    | '/manufacturing/partner/access'
+    | '/manufacturing/partner/applications'
+    | '/manufacturing/partner/assessments'
+    | '/manufacturing/partner/institutions'
+    | '/manufacturing/partner/monitoring'
+    | '/manufacturing/partner/professional'
+    | '/manufacturing/partner/settings'
+    | '/manufacturing/regulator/institutions'
+    | '/manufacturing/regulator/monitoring'
     | '/marketplace/compliance/$id'
     | '/marketplace/rfqs/$id'
     | '/mining/applications/$applicationId'
@@ -2875,6 +3050,8 @@ export interface FileRouteTypes {
     | '/logistics/operator/'
     | '/logistics/partner/'
     | '/logistics/regulator/'
+    | '/manufacturing/partner/'
+    | '/manufacturing/regulator/'
     | '/marketplace/compliance/'
     | '/marketplace/rfqs/'
     | '/mining/applications/'
@@ -2907,6 +3084,7 @@ export interface RootRouteChildren {
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   GovernanceRoute: typeof GovernanceRouteWithChildren
   LogisticsRoute: typeof LogisticsRouteWithChildren
+  ManufacturingRoute: typeof ManufacturingRouteWithChildren
   MarketplaceRoute: typeof MarketplaceRouteWithChildren
   MiningRoute: typeof MiningRouteWithChildren
   OnboardingRoute: typeof OnboardingRouteWithChildren
@@ -2962,6 +3140,13 @@ declare module '@tanstack/react-router' {
       path: '/logistics'
       fullPath: '/logistics'
       preLoaderRoute: typeof LogisticsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/manufacturing': {
+      id: '/manufacturing'
+      path: '/manufacturing'
+      fullPath: '/manufacturing'
+      preLoaderRoute: typeof ManufacturingRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/marketplace': {
@@ -3208,6 +3393,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/logistics/team'
       preLoaderRoute: typeof LogisticsTeamRouteImport
       parentRoute: typeof LogisticsRoute
+    }
+    '/manufacturing/': {
+      id: '/manufacturing/'
+      path: '/'
+      fullPath: '/manufacturing/'
+      preLoaderRoute: typeof ManufacturingIndexRouteImport
+      parentRoute: typeof ManufacturingRoute
+    }
+    '/manufacturing/security': {
+      id: '/manufacturing/security'
+      path: '/security'
+      fullPath: '/manufacturing/security'
+      preLoaderRoute: typeof ManufacturingSecurityRouteImport
+      parentRoute: typeof ManufacturingRoute
     }
     '/marketplace/': {
       id: '/marketplace/'
@@ -4042,6 +4241,83 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LogisticsRegulatorVerificationsRouteImport
       parentRoute: typeof LogisticsRoute
     }
+    '/manufacturing/partner/': {
+      id: '/manufacturing/partner/'
+      path: '/partner'
+      fullPath: '/manufacturing/partner/'
+      preLoaderRoute: typeof ManufacturingPartnerIndexRouteImport
+      parentRoute: typeof ManufacturingRoute
+    }
+    '/manufacturing/partner/access': {
+      id: '/manufacturing/partner/access'
+      path: '/partner/access'
+      fullPath: '/manufacturing/partner/access'
+      preLoaderRoute: typeof ManufacturingPartnerAccessRouteImport
+      parentRoute: typeof ManufacturingRoute
+    }
+    '/manufacturing/partner/applications': {
+      id: '/manufacturing/partner/applications'
+      path: '/partner/applications'
+      fullPath: '/manufacturing/partner/applications'
+      preLoaderRoute: typeof ManufacturingPartnerApplicationsRouteImport
+      parentRoute: typeof ManufacturingRoute
+    }
+    '/manufacturing/partner/assessments': {
+      id: '/manufacturing/partner/assessments'
+      path: '/partner/assessments'
+      fullPath: '/manufacturing/partner/assessments'
+      preLoaderRoute: typeof ManufacturingPartnerAssessmentsRouteImport
+      parentRoute: typeof ManufacturingRoute
+    }
+    '/manufacturing/partner/institutions': {
+      id: '/manufacturing/partner/institutions'
+      path: '/partner/institutions'
+      fullPath: '/manufacturing/partner/institutions'
+      preLoaderRoute: typeof ManufacturingPartnerInstitutionsRouteImport
+      parentRoute: typeof ManufacturingRoute
+    }
+    '/manufacturing/partner/monitoring': {
+      id: '/manufacturing/partner/monitoring'
+      path: '/partner/monitoring'
+      fullPath: '/manufacturing/partner/monitoring'
+      preLoaderRoute: typeof ManufacturingPartnerMonitoringRouteImport
+      parentRoute: typeof ManufacturingRoute
+    }
+    '/manufacturing/partner/professional': {
+      id: '/manufacturing/partner/professional'
+      path: '/partner/professional'
+      fullPath: '/manufacturing/partner/professional'
+      preLoaderRoute: typeof ManufacturingPartnerProfessionalRouteImport
+      parentRoute: typeof ManufacturingRoute
+    }
+    '/manufacturing/partner/settings': {
+      id: '/manufacturing/partner/settings'
+      path: '/partner/settings'
+      fullPath: '/manufacturing/partner/settings'
+      preLoaderRoute: typeof ManufacturingPartnerSettingsRouteImport
+      parentRoute: typeof ManufacturingRoute
+    }
+    '/manufacturing/regulator/': {
+      id: '/manufacturing/regulator/'
+      path: '/regulator'
+      fullPath: '/manufacturing/regulator/'
+      preLoaderRoute: typeof ManufacturingRegulatorIndexRouteImport
+      parentRoute: typeof ManufacturingRoute
+    }
+    '/manufacturing/regulator/institutions': {
+      id: '/manufacturing/regulator/institutions'
+      path: '/regulator/institutions'
+      fullPath: '/manufacturing/regulator/institutions'
+      preLoaderRoute: typeof ManufacturingRegulatorInstitutionsRouteImport
+      parentRoute: typeof ManufacturingRoute
+    }
+    '/manufacturing/regulator/monitoring': {
+      id: '/manufacturing/regulator/monitoring'
+      path: '/regulator/monitoring'
+      fullPath: '/manufacturing/regulator/monitoring'
+      preLoaderRoute: typeof ManufacturingRegulatorMonitoringRouteImport
+      parentRoute: typeof ManufacturingRoute
+    }
     '/marketplace/compliance/': {
       id: '/marketplace/compliance/'
       path: '/compliance'
@@ -4768,6 +5044,43 @@ const LogisticsRouteWithChildren = LogisticsRoute._addFileChildren(
   LogisticsRouteChildren,
 )
 
+interface ManufacturingRouteChildren {
+  ManufacturingSecurityRoute: typeof ManufacturingSecurityRoute
+  ManufacturingIndexRoute: typeof ManufacturingIndexRoute
+  ManufacturingPartnerAccessRoute: typeof ManufacturingPartnerAccessRoute
+  ManufacturingPartnerApplicationsRoute: typeof ManufacturingPartnerApplicationsRoute
+  ManufacturingPartnerAssessmentsRoute: typeof ManufacturingPartnerAssessmentsRoute
+  ManufacturingPartnerInstitutionsRoute: typeof ManufacturingPartnerInstitutionsRoute
+  ManufacturingPartnerMonitoringRoute: typeof ManufacturingPartnerMonitoringRoute
+  ManufacturingPartnerProfessionalRoute: typeof ManufacturingPartnerProfessionalRoute
+  ManufacturingPartnerSettingsRoute: typeof ManufacturingPartnerSettingsRoute
+  ManufacturingRegulatorInstitutionsRoute: typeof ManufacturingRegulatorInstitutionsRoute
+  ManufacturingRegulatorMonitoringRoute: typeof ManufacturingRegulatorMonitoringRoute
+  ManufacturingPartnerIndexRoute: typeof ManufacturingPartnerIndexRoute
+  ManufacturingRegulatorIndexRoute: typeof ManufacturingRegulatorIndexRoute
+}
+
+const ManufacturingRouteChildren: ManufacturingRouteChildren = {
+  ManufacturingSecurityRoute: ManufacturingSecurityRoute,
+  ManufacturingIndexRoute: ManufacturingIndexRoute,
+  ManufacturingPartnerAccessRoute: ManufacturingPartnerAccessRoute,
+  ManufacturingPartnerApplicationsRoute: ManufacturingPartnerApplicationsRoute,
+  ManufacturingPartnerAssessmentsRoute: ManufacturingPartnerAssessmentsRoute,
+  ManufacturingPartnerInstitutionsRoute: ManufacturingPartnerInstitutionsRoute,
+  ManufacturingPartnerMonitoringRoute: ManufacturingPartnerMonitoringRoute,
+  ManufacturingPartnerProfessionalRoute: ManufacturingPartnerProfessionalRoute,
+  ManufacturingPartnerSettingsRoute: ManufacturingPartnerSettingsRoute,
+  ManufacturingRegulatorInstitutionsRoute:
+    ManufacturingRegulatorInstitutionsRoute,
+  ManufacturingRegulatorMonitoringRoute: ManufacturingRegulatorMonitoringRoute,
+  ManufacturingPartnerIndexRoute: ManufacturingPartnerIndexRoute,
+  ManufacturingRegulatorIndexRoute: ManufacturingRegulatorIndexRoute,
+}
+
+const ManufacturingRouteWithChildren = ManufacturingRoute._addFileChildren(
+  ManufacturingRouteChildren,
+)
+
 interface MarketplaceRouteChildren {
   MarketplaceDashboardRoute: typeof MarketplaceDashboardRoute
   MarketplaceDocumentsRoute: typeof MarketplaceDocumentsRoute
@@ -5144,6 +5457,7 @@ const rootRouteChildren: RootRouteChildren = {
   ForgotPasswordRoute: ForgotPasswordRoute,
   GovernanceRoute: GovernanceRouteWithChildren,
   LogisticsRoute: LogisticsRouteWithChildren,
+  ManufacturingRoute: ManufacturingRouteWithChildren,
   MarketplaceRoute: MarketplaceRouteWithChildren,
   MiningRoute: MiningRouteWithChildren,
   OnboardingRoute: OnboardingRouteWithChildren,

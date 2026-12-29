@@ -16,6 +16,7 @@ export type VerticalSlug =
   | "quality"
   | "warehousing"
   | "finance"
+  | "manufacturing"
   | "governance";
 
 export type VerticalRole = {
@@ -252,6 +253,34 @@ export const VERTICALS: Vertical[] = [
         id: "regulator",
         label: "Regulatory Oversight",
         blurb: "Read-only oversight of the institution register, conditions and audit history.",
+        home: "/regulator",
+      },
+    ],
+  },
+  {
+    // Manufacturing compliance only, for now. The Manufacturing Hub (the
+    // manufacturers' own site) comes later and will add an "operator" seat
+    // here, hidden on the compliance sign-in page like finance's.
+    slug: "manufacturing",
+    name: "Manufacturing Compliance",
+    tagline: "Industrial facility, capacity and professional assurance for mineral manufacturing.",
+    roles: [
+      {
+        // Not called "Compliance Partner": that label opens the shared
+        // compliance application on sign-in (needsComplianceSetup).
+        // Manufacturing professionals apply through their own 16 stage
+        // professional application inside this workspace.
+        id: "partner",
+        label: "Manufacturing Compliance Professional",
+        blurb:
+          "Reviews manufacturing applications, inspects facilities, assesses capacity and issues independent eligibility decisions.",
+        home: "/partner",
+      },
+      {
+        id: "regulator",
+        label: "Regulatory Oversight",
+        blurb:
+          "Read-only oversight of manufacturing eligibility records, restrictions and monitoring.",
         home: "/regulator",
       },
     ],
