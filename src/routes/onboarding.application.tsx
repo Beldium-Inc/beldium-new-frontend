@@ -53,6 +53,8 @@ function ApplicationPage() {
       />
     );
   if (sector === "finance") return <FinanceApplicationHandoff role={role} />;
+  if (sector === "insurance" && (role === "participant" || role === "participant-member"))
+    return <InsuranceApplicationHandoff joining={role === "participant-member"} />;
   if (role === "independent") return <ProfessionalApplicationFlow />;
   // Regulators ask for read-only access (BE-O5); an officer joins their agency by code.
   if (role === "regulator-org") return <RegulatorAccessRequest />;
@@ -122,6 +124,31 @@ function FinanceApplicationHandoff({ role }: { role: string | null }) {
     <AuthShell eyebrow="Finance Application" title="Opening your application" width="lg">
       <p className="flex items-center gap-2 text-sm text-muted-foreground">
         <Loader2 className="size-4 animate-spin" /> Taking you to your finance workspace.
+      </p>
+    </AuthShell>
+  );
+}
+
+/**
+ * The insurance sector has no application API yet (see the insurance back end
+ * list for Leke, items 66 to 69), so a verified institution account is opened
+ * on its insurance seat and fills in its application inside the Insurance Hub,
+ * where the draft is held in the browser until that API exists.
+ */
+function InsuranceApplicationHandoff({ joining }: { joining: boolean }) {
+  const { signIn } = useSession();
+  const navigate = useNavigate();
+  React.useEffect(() => {
+    signIn("insurance", "operator");
+    navigate({
+      to: joining ? "/insurance/operator" : "/insurance/operator/application",
+      replace: true,
+    });
+  }, [joining, signIn, navigate]);
+  return (
+    <AuthShell eyebrow="Insurance Application" title="Opening your application" width="lg">
+      <p className="flex items-center gap-2 text-sm text-muted-foreground">
+        <Loader2 className="size-4 animate-spin" /> Taking you to the Insurance Hub.
       </p>
     </AuthShell>
   );

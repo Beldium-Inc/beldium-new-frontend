@@ -12,7 +12,14 @@ import { apiFetch } from "../api/client";
 import { useHasTokens } from "../api/queries";
 import type { VerticalSlug } from "../verticals";
 import type { OnboardingRole, OrgPath } from "./types";
-import { isExportHost, isFinanceHost, isProcessingHost, isQcHost, isWarehouseHost } from "../hosts";
+import {
+  isExportHost,
+  isFinanceHost,
+  isInsuranceHost,
+  isProcessingHost,
+  isQcHost,
+  isWarehouseHost,
+} from "../hosts";
 
 export type OptionKind = "register" | "join" | "regulatory" | "specific";
 export type DashboardKey = "applicant" | "partner";
@@ -147,6 +154,18 @@ export const FALLBACK: Record<VerticalSlug, OnboardingDashboard[]> = {
           note: "You become the admin",
         },
       ],
+    },
+  ],
+  // Insurance compliance reviewers are appointed by invitation (the insurance
+  // back end needs list, item 82), so the compliance site only offers
+  // regulator access for insurance. Institutions sign up on insurance.beldium.com.
+  insurance: [
+    {
+      key: "partner",
+      label: "Insurance oversight",
+      description:
+        "Government regulators and oversight agencies with read-only access to insurance eligibility.",
+      options: [REGULATORY, REGULATOR_OFFICER],
     },
   ],
   // Governance is joined by invitation or an access request on its own
@@ -362,6 +381,43 @@ export const FINANCE_INSTITUTION_SIDE: OnboardingDashboard = {
 };
 
 /**
+ * What insurance.beldium.com offers: the insurance institutions themselves
+ * (insurers, reinsurers, brokers, agents, MGAs, pools, adjusters, surveyors,
+ * actuaries, claims administrators). They register their institution and
+ * complete the institutional application, or join one already on Beldium.
+ * Independent insurance professionals register as a one-person institution
+ * and pick the professional pathway inside the application.
+ */
+export const INSURANCE_INSTITUTION_SIDE: OnboardingDashboard = {
+  key: "applicant",
+  label: "Insurance institution",
+  description:
+    "Insurers, reinsurers, brokers, agents, adjusters, surveyors, actuaries and independent insurance professionals.",
+  options: [
+    {
+      key: "register",
+      kind: "register",
+      label: "Register an insurance institution",
+      description:
+        "Your institution is not on Beldium yet. Register it, then complete the institutional application. You become its administrator.",
+      role: "participant",
+      org_path: "new",
+      note: "Institution · you become the admin",
+    },
+    {
+      key: "join",
+      kind: "join",
+      label: "Join your institution",
+      description:
+        "Your institution is already on Beldium. Use the join code from your administrator, or the link in your invitation email.",
+      role: "participant-member",
+      org_path: "existing",
+      note: "Your administrator approves your role",
+    },
+  ],
+};
+
+/**
  * Regulators sit above Quality & Control. Labs and Q&C staff sign up on
  * qualitycontrol.beldium.com, which offers no regulator options; regulators
  * sign up on the compliance site, where the Quality & Control oversight entry
@@ -375,6 +431,7 @@ function forThisSite(
   if (isProcessingHost()) return sector === "processing" ? [PROCESSING_OPERATOR_SIDE] : [];
   if (isExportHost()) return sector === "export" ? [EXPORTER_SIDE] : [];
   if (isFinanceHost()) return sector === "finance" ? [FINANCE_INSTITUTION_SIDE] : [];
+  if (isInsuranceHost()) return sector === "insurance" ? [INSURANCE_INSTITUTION_SIDE] : [];
   if (isQcHost()) {
     return dashboards.map((d) => ({
       ...d,

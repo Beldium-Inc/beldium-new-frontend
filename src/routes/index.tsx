@@ -7,8 +7,10 @@ import { BeldiumLogo } from "@/components/beldium-logo";
 import {
   exportUrl,
   financeUrl,
+  insuranceUrl,
   isExportHost,
   isFinanceHost,
+  isInsuranceHost,
   isProcessingHost,
   isQcHost,
   isWarehouseHost,
@@ -20,6 +22,7 @@ import { MINER_PORTAL_URL } from "@/lib/onboarding/options";
 import { ProcessingLanding } from "@/verticals/processing/landing";
 import { ExportLanding } from "@/verticals/export/landing";
 import { FinanceLanding } from "@/verticals/finance/landing";
+import { InsuranceLanding } from "@/verticals/insurance/landing";
 import { WarehouseLanding } from "@/verticals/warehousing/landing";
 import { readStoredSession, useSession } from "@/lib/session";
 import { COMPLIANCE_SITE_VERTICALS, homeFor } from "@/lib/verticals";
@@ -85,6 +88,8 @@ function EntryPage() {
   if (isExportHost()) return <ExportLanding />;
   // finance.beldium.com is the financing institutions' own front door.
   if (isFinanceHost()) return <FinanceLanding />;
+  // insurance.beldium.com is the insurance institutions' own front door.
+  if (isInsuranceHost()) return <InsuranceLanding />;
   return <ComplianceEntryPage />;
 }
 
@@ -188,6 +193,14 @@ function ComplianceEntryPage() {
               Go to the Finance Hub
             </a>{" "}
             Financing institutions apply and work on their own site.
+          </p>
+
+          <p className="mt-2 text-sm text-muted-foreground">
+            An insurer, broker or insurance professional?{" "}
+            <a href={insuranceUrl("/")} className="font-semibold text-brand underline">
+              Go to the Insurance Hub
+            </a>{" "}
+            Insurance institutions apply and work on their own site.
           </p>
 
           <div className="mt-12 grid gap-4 sm:grid-cols-3">
