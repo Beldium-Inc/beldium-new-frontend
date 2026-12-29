@@ -28,7 +28,7 @@ Do these in order. The first one matters most.
    | `DEPLOY_ENV` | Production | `production` |
    | `DEPLOY_ENV` | Preview | `preview` |
 
-2. **Check which project that is.** This repository feeds three Vercel projects: `beldium-new-frontend`, `beldium-new-frontend-clys` and `miners-portal`. I could not see their settings. Open each one, then Settings, Domains, and note which has `compliance.beldium.com`. If a second project also builds from the root folder of this repository, it needs `DEPLOY_TARGET=all` too. Projects whose root folder is `Beldium-Miner-Hub` or `llogisticsportal` do not read this variable and need nothing.
+2. **Use the right project.** Three Vercel projects build from this repository. Only `beldium-new-frontend` builds the main app and needs these variables. `beldium-new-frontend-clys` builds the logistics portal from `llogisticsportal`, and `miners-portal` builds the Miner Hub from `Beldium-Miner-Hub`. Neither reads them. Tick Production as well as Preview: a green preview does not prove that Production is set.
 3. **Fix `warehouse.beldium.com`.** On 29 December it answered "The deployment could not be found on Vercel", which means no project has that domain. `warehousing.beldium.com` works. The app treats `warehouse.beldium.com` as the main address and links to it, so add it to the project that has `warehousing.beldium.com`.
 4. **Look for addresses that are not in the table at the top.** While you are in that project's domain list, check every production domain. After the merge, any address missing from `src/lib/deployment/map.ts` is refused with a 403. If you find one that people use, tell me before merging.
 
