@@ -14,6 +14,7 @@ import { Route as ExportRouteImport } from './routes/export'
 import { Route as FinanceRouteImport } from './routes/finance'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as GovernanceRouteImport } from './routes/governance'
+import { Route as InsuranceRouteImport } from './routes/insurance'
 import { Route as LogisticsRouteImport } from './routes/logistics'
 import { Route as MarketplaceRouteImport } from './routes/marketplace'
 import { Route as MiningRouteImport } from './routes/mining'
@@ -47,6 +48,8 @@ import { Route as GovernanceRisksRouteImport } from './routes/governance.risks'
 import { Route as GovernanceRoadmapRouteImport } from './routes/governance.roadmap'
 import { Route as GovernanceSecurityRouteImport } from './routes/governance.security'
 import { Route as GovernanceStakeholdersRouteImport } from './routes/governance.stakeholders'
+import { Route as InsuranceIndexRouteImport } from './routes/insurance.index'
+import { Route as InsuranceSecurityRouteImport } from './routes/insurance.security'
 import { Route as LogisticsIndexRouteImport } from './routes/logistics.index'
 import { Route as LogisticsSecurityRouteImport } from './routes/logistics.security'
 import { Route as LogisticsTeamRouteImport } from './routes/logistics.team'
@@ -142,6 +145,18 @@ import { Route as FinanceOperatorOnboardingRouteImport } from './routes/finance.
 import { Route as FinancePartnerIndexRouteImport } from './routes/finance.partner.index'
 import { Route as FinancePartnerOnboardingRouteImport } from './routes/finance.partner.onboarding'
 import { Route as FinanceRegulatorIndexRouteImport } from './routes/finance.regulator.index'
+import { Route as InsuranceOperatorIndexRouteImport } from './routes/insurance.operator.index'
+import { Route as InsuranceOperatorApplicationRouteImport } from './routes/insurance.operator.application'
+import { Route as InsuranceOperatorMarketplaceRouteImport } from './routes/insurance.operator.marketplace'
+import { Route as InsuranceOperatorPortfolioRouteImport } from './routes/insurance.operator.portfolio'
+import { Route as InsuranceOperatorSettingsRouteImport } from './routes/insurance.operator.settings'
+import { Route as InsurancePartnerIndexRouteImport } from './routes/insurance.partner.index'
+import { Route as InsurancePartnerAssessmentsRouteImport } from './routes/insurance.partner.assessments'
+import { Route as InsurancePartnerInstitutionsRouteImport } from './routes/insurance.partner.institutions'
+import { Route as InsurancePartnerMonitoringRouteImport } from './routes/insurance.partner.monitoring'
+import { Route as InsurancePartnerSettingsRouteImport } from './routes/insurance.partner.settings'
+import { Route as InsuranceRegulatorIndexRouteImport } from './routes/insurance.regulator.index'
+import { Route as InsuranceRegulatorMonitoringRouteImport } from './routes/insurance.regulator.monitoring'
 import { Route as LogisticsAdminIndexRouteImport } from './routes/logistics.admin.index'
 import { Route as LogisticsOperatorIndexRouteImport } from './routes/logistics.operator.index'
 import { Route as LogisticsOperatorApplicationsRouteImport } from './routes/logistics.operator.applications'
@@ -234,6 +249,15 @@ import { Route as WarehousingRegulatorReportsRouteImport } from './routes/wareho
 import { Route as ExportExporterShipmentsIndexRouteImport } from './routes/export.exporter.shipments.index'
 import { Route as ExportExporterShipmentsShipmentIdRouteImport } from './routes/export.exporter.shipments.$shipmentId'
 import { Route as ExportExporterShipmentsNewRouteImport } from './routes/export.exporter.shipments.new'
+import { Route as InsuranceOperatorClaimsIndexRouteImport } from './routes/insurance.operator.claims.index'
+import { Route as InsuranceOperatorClaimsIdRouteImport } from './routes/insurance.operator.claims.$id'
+import { Route as InsuranceOperatorOpportunitiesIdRouteImport } from './routes/insurance.operator.opportunities.$id'
+import { Route as InsuranceOperatorPoliciesIndexRouteImport } from './routes/insurance.operator.policies.index'
+import { Route as InsuranceOperatorPoliciesIdRouteImport } from './routes/insurance.operator.policies.$id'
+import { Route as InsurancePartnerApplicationsIndexRouteImport } from './routes/insurance.partner.applications.index'
+import { Route as InsurancePartnerApplicationsIdRouteImport } from './routes/insurance.partner.applications.$id'
+import { Route as InsuranceRegulatorInstitutionsIndexRouteImport } from './routes/insurance.regulator.institutions.index'
+import { Route as InsuranceRegulatorInstitutionsIdRouteImport } from './routes/insurance.regulator.institutions.$id'
 import { Route as LogisticsOperatorApplicationsCompanyIdRouteImport } from './routes/logistics.operator.applications.$companyId'
 import { Route as LogisticsOperatorTransportIndexRouteImport } from './routes/logistics.operator.transport.index'
 import { Route as LogisticsOperatorTransportMovementIdRouteImport } from './routes/logistics.operator.transport.$movementId'
@@ -267,6 +291,11 @@ const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
 const GovernanceRoute = GovernanceRouteImport.update({
   id: '/governance',
   path: '/governance',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InsuranceRoute = InsuranceRouteImport.update({
+  id: '/insurance',
+  path: '/insurance',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LogisticsRoute = LogisticsRouteImport.update({
@@ -433,6 +462,16 @@ const GovernanceStakeholdersRoute = GovernanceStakeholdersRouteImport.update({
   id: '/stakeholders',
   path: '/stakeholders',
   getParentRoute: () => GovernanceRoute,
+} as any)
+const InsuranceIndexRoute = InsuranceIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => InsuranceRoute,
+} as any)
+const InsuranceSecurityRoute = InsuranceSecurityRouteImport.update({
+  id: '/security',
+  path: '/security',
+  getParentRoute: () => InsuranceRoute,
 } as any)
 const LogisticsIndexRoute = LogisticsIndexRouteImport.update({
   id: '/',
@@ -916,6 +955,75 @@ const FinanceRegulatorIndexRoute = FinanceRegulatorIndexRouteImport.update({
   path: '/regulator/',
   getParentRoute: () => FinanceRoute,
 } as any)
+const InsuranceOperatorIndexRoute = InsuranceOperatorIndexRouteImport.update({
+  id: '/operator/',
+  path: '/operator/',
+  getParentRoute: () => InsuranceRoute,
+} as any)
+const InsuranceOperatorApplicationRoute =
+  InsuranceOperatorApplicationRouteImport.update({
+    id: '/operator/application',
+    path: '/operator/application',
+    getParentRoute: () => InsuranceRoute,
+  } as any)
+const InsuranceOperatorMarketplaceRoute =
+  InsuranceOperatorMarketplaceRouteImport.update({
+    id: '/operator/marketplace',
+    path: '/operator/marketplace',
+    getParentRoute: () => InsuranceRoute,
+  } as any)
+const InsuranceOperatorPortfolioRoute =
+  InsuranceOperatorPortfolioRouteImport.update({
+    id: '/operator/portfolio',
+    path: '/operator/portfolio',
+    getParentRoute: () => InsuranceRoute,
+  } as any)
+const InsuranceOperatorSettingsRoute =
+  InsuranceOperatorSettingsRouteImport.update({
+    id: '/operator/settings',
+    path: '/operator/settings',
+    getParentRoute: () => InsuranceRoute,
+  } as any)
+const InsurancePartnerIndexRoute = InsurancePartnerIndexRouteImport.update({
+  id: '/partner/',
+  path: '/partner/',
+  getParentRoute: () => InsuranceRoute,
+} as any)
+const InsurancePartnerAssessmentsRoute =
+  InsurancePartnerAssessmentsRouteImport.update({
+    id: '/partner/assessments',
+    path: '/partner/assessments',
+    getParentRoute: () => InsuranceRoute,
+  } as any)
+const InsurancePartnerInstitutionsRoute =
+  InsurancePartnerInstitutionsRouteImport.update({
+    id: '/partner/institutions',
+    path: '/partner/institutions',
+    getParentRoute: () => InsuranceRoute,
+  } as any)
+const InsurancePartnerMonitoringRoute =
+  InsurancePartnerMonitoringRouteImport.update({
+    id: '/partner/monitoring',
+    path: '/partner/monitoring',
+    getParentRoute: () => InsuranceRoute,
+  } as any)
+const InsurancePartnerSettingsRoute =
+  InsurancePartnerSettingsRouteImport.update({
+    id: '/partner/settings',
+    path: '/partner/settings',
+    getParentRoute: () => InsuranceRoute,
+  } as any)
+const InsuranceRegulatorIndexRoute = InsuranceRegulatorIndexRouteImport.update({
+  id: '/regulator/',
+  path: '/regulator/',
+  getParentRoute: () => InsuranceRoute,
+} as any)
+const InsuranceRegulatorMonitoringRoute =
+  InsuranceRegulatorMonitoringRouteImport.update({
+    id: '/regulator/monitoring',
+    path: '/regulator/monitoring',
+    getParentRoute: () => InsuranceRoute,
+  } as any)
 const LogisticsAdminIndexRoute = LogisticsAdminIndexRouteImport.update({
   id: '/admin/',
   path: '/admin/',
@@ -1445,6 +1553,60 @@ const ExportExporterShipmentsNewRoute =
     path: '/exporter/shipments/new',
     getParentRoute: () => ExportRoute,
   } as any)
+const InsuranceOperatorClaimsIndexRoute =
+  InsuranceOperatorClaimsIndexRouteImport.update({
+    id: '/operator/claims/',
+    path: '/operator/claims/',
+    getParentRoute: () => InsuranceRoute,
+  } as any)
+const InsuranceOperatorClaimsIdRoute =
+  InsuranceOperatorClaimsIdRouteImport.update({
+    id: '/operator/claims/$id',
+    path: '/operator/claims/$id',
+    getParentRoute: () => InsuranceRoute,
+  } as any)
+const InsuranceOperatorOpportunitiesIdRoute =
+  InsuranceOperatorOpportunitiesIdRouteImport.update({
+    id: '/operator/opportunities/$id',
+    path: '/operator/opportunities/$id',
+    getParentRoute: () => InsuranceRoute,
+  } as any)
+const InsuranceOperatorPoliciesIndexRoute =
+  InsuranceOperatorPoliciesIndexRouteImport.update({
+    id: '/operator/policies/',
+    path: '/operator/policies/',
+    getParentRoute: () => InsuranceRoute,
+  } as any)
+const InsuranceOperatorPoliciesIdRoute =
+  InsuranceOperatorPoliciesIdRouteImport.update({
+    id: '/operator/policies/$id',
+    path: '/operator/policies/$id',
+    getParentRoute: () => InsuranceRoute,
+  } as any)
+const InsurancePartnerApplicationsIndexRoute =
+  InsurancePartnerApplicationsIndexRouteImport.update({
+    id: '/partner/applications/',
+    path: '/partner/applications/',
+    getParentRoute: () => InsuranceRoute,
+  } as any)
+const InsurancePartnerApplicationsIdRoute =
+  InsurancePartnerApplicationsIdRouteImport.update({
+    id: '/partner/applications/$id',
+    path: '/partner/applications/$id',
+    getParentRoute: () => InsuranceRoute,
+  } as any)
+const InsuranceRegulatorInstitutionsIndexRoute =
+  InsuranceRegulatorInstitutionsIndexRouteImport.update({
+    id: '/regulator/institutions/',
+    path: '/regulator/institutions/',
+    getParentRoute: () => InsuranceRoute,
+  } as any)
+const InsuranceRegulatorInstitutionsIdRoute =
+  InsuranceRegulatorInstitutionsIdRouteImport.update({
+    id: '/regulator/institutions/$id',
+    path: '/regulator/institutions/$id',
+    getParentRoute: () => InsuranceRoute,
+  } as any)
 const LogisticsOperatorApplicationsCompanyIdRoute =
   LogisticsOperatorApplicationsCompanyIdRouteImport.update({
     id: '/$companyId',
@@ -1506,6 +1668,7 @@ export interface FileRoutesByFullPath {
   '/finance': typeof FinanceRouteWithChildren
   '/forgot-password': typeof ForgotPasswordRoute
   '/governance': typeof GovernanceRouteWithChildren
+  '/insurance': typeof InsuranceRouteWithChildren
   '/logistics': typeof LogisticsRouteWithChildren
   '/marketplace': typeof MarketplaceRouteWithChildren
   '/mining': typeof MiningRouteWithChildren
@@ -1536,6 +1699,7 @@ export interface FileRoutesByFullPath {
   '/governance/roadmap': typeof GovernanceRoadmapRoute
   '/governance/security': typeof GovernanceSecurityRoute
   '/governance/stakeholders': typeof GovernanceStakeholdersRoute
+  '/insurance/security': typeof InsuranceSecurityRoute
   '/logistics/security': typeof LogisticsSecurityRoute
   '/logistics/team': typeof LogisticsTeamRoute
   '/marketplace/dashboard': typeof MarketplaceDashboardRoute
@@ -1614,6 +1778,7 @@ export interface FileRoutesByFullPath {
   '/export/': typeof ExportIndexRoute
   '/finance/': typeof FinanceIndexRoute
   '/governance/': typeof GovernanceIndexRoute
+  '/insurance/': typeof InsuranceIndexRoute
   '/logistics/': typeof LogisticsIndexRoute
   '/marketplace/': typeof MarketplaceIndexRoute
   '/mining/': typeof MiningIndexRoute
@@ -1628,6 +1793,15 @@ export interface FileRoutesByFullPath {
   '/export/shipments/new': typeof ExportShipmentsNewRoute
   '/finance/operator/onboarding': typeof FinanceOperatorOnboardingRoute
   '/finance/partner/onboarding': typeof FinancePartnerOnboardingRoute
+  '/insurance/operator/application': typeof InsuranceOperatorApplicationRoute
+  '/insurance/operator/marketplace': typeof InsuranceOperatorMarketplaceRoute
+  '/insurance/operator/portfolio': typeof InsuranceOperatorPortfolioRoute
+  '/insurance/operator/settings': typeof InsuranceOperatorSettingsRoute
+  '/insurance/partner/assessments': typeof InsurancePartnerAssessmentsRoute
+  '/insurance/partner/institutions': typeof InsurancePartnerInstitutionsRoute
+  '/insurance/partner/monitoring': typeof InsurancePartnerMonitoringRoute
+  '/insurance/partner/settings': typeof InsurancePartnerSettingsRoute
+  '/insurance/regulator/monitoring': typeof InsuranceRegulatorMonitoringRoute
   '/logistics/operator/applications': typeof LogisticsOperatorApplicationsRouteWithChildren
   '/logistics/operator/audit': typeof LogisticsOperatorAuditRoute
   '/logistics/operator/documents': typeof LogisticsOperatorDocumentsRoute
@@ -1708,6 +1882,9 @@ export interface FileRoutesByFullPath {
   '/finance/operator/': typeof FinanceOperatorIndexRoute
   '/finance/partner/': typeof FinancePartnerIndexRoute
   '/finance/regulator/': typeof FinanceRegulatorIndexRoute
+  '/insurance/operator/': typeof InsuranceOperatorIndexRoute
+  '/insurance/partner/': typeof InsurancePartnerIndexRoute
+  '/insurance/regulator/': typeof InsuranceRegulatorIndexRoute
   '/logistics/admin/': typeof LogisticsAdminIndexRoute
   '/logistics/operator/': typeof LogisticsOperatorIndexRoute
   '/logistics/partner/': typeof LogisticsPartnerIndexRoute
@@ -1725,12 +1902,21 @@ export interface FileRoutesByFullPath {
   '/warehousing/regulator/': typeof WarehousingRegulatorIndexRoute
   '/export/exporter/shipments/$shipmentId': typeof ExportExporterShipmentsShipmentIdRoute
   '/export/exporter/shipments/new': typeof ExportExporterShipmentsNewRoute
+  '/insurance/operator/claims/$id': typeof InsuranceOperatorClaimsIdRoute
+  '/insurance/operator/opportunities/$id': typeof InsuranceOperatorOpportunitiesIdRoute
+  '/insurance/operator/policies/$id': typeof InsuranceOperatorPoliciesIdRoute
+  '/insurance/partner/applications/$id': typeof InsurancePartnerApplicationsIdRoute
+  '/insurance/regulator/institutions/$id': typeof InsuranceRegulatorInstitutionsIdRoute
   '/logistics/operator/applications/$companyId': typeof LogisticsOperatorApplicationsCompanyIdRoute
   '/logistics/operator/transport/$movementId': typeof LogisticsOperatorTransportMovementIdRoute
   '/logistics/regulator/transport/$movementId': typeof LogisticsRegulatorTransportMovementIdRoute
   '/warehousing/partner/applications/$id': typeof WarehousingPartnerApplicationsIdRoute
   '/warehousing/partner/verification/$id': typeof WarehousingPartnerVerificationIdRoute
   '/export/exporter/shipments/': typeof ExportExporterShipmentsIndexRoute
+  '/insurance/operator/claims/': typeof InsuranceOperatorClaimsIndexRoute
+  '/insurance/operator/policies/': typeof InsuranceOperatorPoliciesIndexRoute
+  '/insurance/partner/applications/': typeof InsurancePartnerApplicationsIndexRoute
+  '/insurance/regulator/institutions/': typeof InsuranceRegulatorInstitutionsIndexRoute
   '/logistics/operator/transport/': typeof LogisticsOperatorTransportIndexRoute
   '/logistics/regulator/transport/': typeof LogisticsRegulatorTransportIndexRoute
   '/warehousing/partner/applications/': typeof WarehousingPartnerApplicationsIndexRoute
@@ -1762,6 +1948,7 @@ export interface FileRoutesByTo {
   '/governance/roadmap': typeof GovernanceRoadmapRoute
   '/governance/security': typeof GovernanceSecurityRoute
   '/governance/stakeholders': typeof GovernanceStakeholdersRoute
+  '/insurance/security': typeof InsuranceSecurityRoute
   '/logistics/security': typeof LogisticsSecurityRoute
   '/logistics/team': typeof LogisticsTeamRoute
   '/marketplace/dashboard': typeof MarketplaceDashboardRoute
@@ -1840,6 +2027,7 @@ export interface FileRoutesByTo {
   '/export': typeof ExportIndexRoute
   '/finance': typeof FinanceIndexRoute
   '/governance': typeof GovernanceIndexRoute
+  '/insurance': typeof InsuranceIndexRoute
   '/logistics': typeof LogisticsIndexRoute
   '/marketplace': typeof MarketplaceIndexRoute
   '/mining': typeof MiningIndexRoute
@@ -1854,6 +2042,15 @@ export interface FileRoutesByTo {
   '/export/shipments/new': typeof ExportShipmentsNewRoute
   '/finance/operator/onboarding': typeof FinanceOperatorOnboardingRoute
   '/finance/partner/onboarding': typeof FinancePartnerOnboardingRoute
+  '/insurance/operator/application': typeof InsuranceOperatorApplicationRoute
+  '/insurance/operator/marketplace': typeof InsuranceOperatorMarketplaceRoute
+  '/insurance/operator/portfolio': typeof InsuranceOperatorPortfolioRoute
+  '/insurance/operator/settings': typeof InsuranceOperatorSettingsRoute
+  '/insurance/partner/assessments': typeof InsurancePartnerAssessmentsRoute
+  '/insurance/partner/institutions': typeof InsurancePartnerInstitutionsRoute
+  '/insurance/partner/monitoring': typeof InsurancePartnerMonitoringRoute
+  '/insurance/partner/settings': typeof InsurancePartnerSettingsRoute
+  '/insurance/regulator/monitoring': typeof InsuranceRegulatorMonitoringRoute
   '/logistics/operator/applications': typeof LogisticsOperatorApplicationsRouteWithChildren
   '/logistics/operator/audit': typeof LogisticsOperatorAuditRoute
   '/logistics/operator/documents': typeof LogisticsOperatorDocumentsRoute
@@ -1934,6 +2131,9 @@ export interface FileRoutesByTo {
   '/finance/operator': typeof FinanceOperatorIndexRoute
   '/finance/partner': typeof FinancePartnerIndexRoute
   '/finance/regulator': typeof FinanceRegulatorIndexRoute
+  '/insurance/operator': typeof InsuranceOperatorIndexRoute
+  '/insurance/partner': typeof InsurancePartnerIndexRoute
+  '/insurance/regulator': typeof InsuranceRegulatorIndexRoute
   '/logistics/admin': typeof LogisticsAdminIndexRoute
   '/logistics/operator': typeof LogisticsOperatorIndexRoute
   '/logistics/partner': typeof LogisticsPartnerIndexRoute
@@ -1951,12 +2151,21 @@ export interface FileRoutesByTo {
   '/warehousing/regulator': typeof WarehousingRegulatorIndexRoute
   '/export/exporter/shipments/$shipmentId': typeof ExportExporterShipmentsShipmentIdRoute
   '/export/exporter/shipments/new': typeof ExportExporterShipmentsNewRoute
+  '/insurance/operator/claims/$id': typeof InsuranceOperatorClaimsIdRoute
+  '/insurance/operator/opportunities/$id': typeof InsuranceOperatorOpportunitiesIdRoute
+  '/insurance/operator/policies/$id': typeof InsuranceOperatorPoliciesIdRoute
+  '/insurance/partner/applications/$id': typeof InsurancePartnerApplicationsIdRoute
+  '/insurance/regulator/institutions/$id': typeof InsuranceRegulatorInstitutionsIdRoute
   '/logistics/operator/applications/$companyId': typeof LogisticsOperatorApplicationsCompanyIdRoute
   '/logistics/operator/transport/$movementId': typeof LogisticsOperatorTransportMovementIdRoute
   '/logistics/regulator/transport/$movementId': typeof LogisticsRegulatorTransportMovementIdRoute
   '/warehousing/partner/applications/$id': typeof WarehousingPartnerApplicationsIdRoute
   '/warehousing/partner/verification/$id': typeof WarehousingPartnerVerificationIdRoute
   '/export/exporter/shipments': typeof ExportExporterShipmentsIndexRoute
+  '/insurance/operator/claims': typeof InsuranceOperatorClaimsIndexRoute
+  '/insurance/operator/policies': typeof InsuranceOperatorPoliciesIndexRoute
+  '/insurance/partner/applications': typeof InsurancePartnerApplicationsIndexRoute
+  '/insurance/regulator/institutions': typeof InsuranceRegulatorInstitutionsIndexRoute
   '/logistics/operator/transport': typeof LogisticsOperatorTransportIndexRoute
   '/logistics/regulator/transport': typeof LogisticsRegulatorTransportIndexRoute
   '/warehousing/partner/applications': typeof WarehousingPartnerApplicationsIndexRoute
@@ -1969,6 +2178,7 @@ export interface FileRoutesById {
   '/finance': typeof FinanceRouteWithChildren
   '/forgot-password': typeof ForgotPasswordRoute
   '/governance': typeof GovernanceRouteWithChildren
+  '/insurance': typeof InsuranceRouteWithChildren
   '/logistics': typeof LogisticsRouteWithChildren
   '/marketplace': typeof MarketplaceRouteWithChildren
   '/mining': typeof MiningRouteWithChildren
@@ -1999,6 +2209,7 @@ export interface FileRoutesById {
   '/governance/roadmap': typeof GovernanceRoadmapRoute
   '/governance/security': typeof GovernanceSecurityRoute
   '/governance/stakeholders': typeof GovernanceStakeholdersRoute
+  '/insurance/security': typeof InsuranceSecurityRoute
   '/logistics/security': typeof LogisticsSecurityRoute
   '/logistics/team': typeof LogisticsTeamRoute
   '/marketplace/dashboard': typeof MarketplaceDashboardRoute
@@ -2077,6 +2288,7 @@ export interface FileRoutesById {
   '/export/': typeof ExportIndexRoute
   '/finance/': typeof FinanceIndexRoute
   '/governance/': typeof GovernanceIndexRoute
+  '/insurance/': typeof InsuranceIndexRoute
   '/logistics/': typeof LogisticsIndexRoute
   '/marketplace/': typeof MarketplaceIndexRoute
   '/mining/': typeof MiningIndexRoute
@@ -2091,6 +2303,15 @@ export interface FileRoutesById {
   '/export/shipments/new': typeof ExportShipmentsNewRoute
   '/finance/operator/onboarding': typeof FinanceOperatorOnboardingRoute
   '/finance/partner/onboarding': typeof FinancePartnerOnboardingRoute
+  '/insurance/operator/application': typeof InsuranceOperatorApplicationRoute
+  '/insurance/operator/marketplace': typeof InsuranceOperatorMarketplaceRoute
+  '/insurance/operator/portfolio': typeof InsuranceOperatorPortfolioRoute
+  '/insurance/operator/settings': typeof InsuranceOperatorSettingsRoute
+  '/insurance/partner/assessments': typeof InsurancePartnerAssessmentsRoute
+  '/insurance/partner/institutions': typeof InsurancePartnerInstitutionsRoute
+  '/insurance/partner/monitoring': typeof InsurancePartnerMonitoringRoute
+  '/insurance/partner/settings': typeof InsurancePartnerSettingsRoute
+  '/insurance/regulator/monitoring': typeof InsuranceRegulatorMonitoringRoute
   '/logistics/operator/applications': typeof LogisticsOperatorApplicationsRouteWithChildren
   '/logistics/operator/audit': typeof LogisticsOperatorAuditRoute
   '/logistics/operator/documents': typeof LogisticsOperatorDocumentsRoute
@@ -2171,6 +2392,9 @@ export interface FileRoutesById {
   '/finance/operator/': typeof FinanceOperatorIndexRoute
   '/finance/partner/': typeof FinancePartnerIndexRoute
   '/finance/regulator/': typeof FinanceRegulatorIndexRoute
+  '/insurance/operator/': typeof InsuranceOperatorIndexRoute
+  '/insurance/partner/': typeof InsurancePartnerIndexRoute
+  '/insurance/regulator/': typeof InsuranceRegulatorIndexRoute
   '/logistics/admin/': typeof LogisticsAdminIndexRoute
   '/logistics/operator/': typeof LogisticsOperatorIndexRoute
   '/logistics/partner/': typeof LogisticsPartnerIndexRoute
@@ -2188,12 +2412,21 @@ export interface FileRoutesById {
   '/warehousing/regulator/': typeof WarehousingRegulatorIndexRoute
   '/export/exporter/shipments/$shipmentId': typeof ExportExporterShipmentsShipmentIdRoute
   '/export/exporter/shipments/new': typeof ExportExporterShipmentsNewRoute
+  '/insurance/operator/claims/$id': typeof InsuranceOperatorClaimsIdRoute
+  '/insurance/operator/opportunities/$id': typeof InsuranceOperatorOpportunitiesIdRoute
+  '/insurance/operator/policies/$id': typeof InsuranceOperatorPoliciesIdRoute
+  '/insurance/partner/applications/$id': typeof InsurancePartnerApplicationsIdRoute
+  '/insurance/regulator/institutions/$id': typeof InsuranceRegulatorInstitutionsIdRoute
   '/logistics/operator/applications/$companyId': typeof LogisticsOperatorApplicationsCompanyIdRoute
   '/logistics/operator/transport/$movementId': typeof LogisticsOperatorTransportMovementIdRoute
   '/logistics/regulator/transport/$movementId': typeof LogisticsRegulatorTransportMovementIdRoute
   '/warehousing/partner/applications/$id': typeof WarehousingPartnerApplicationsIdRoute
   '/warehousing/partner/verification/$id': typeof WarehousingPartnerVerificationIdRoute
   '/export/exporter/shipments/': typeof ExportExporterShipmentsIndexRoute
+  '/insurance/operator/claims/': typeof InsuranceOperatorClaimsIndexRoute
+  '/insurance/operator/policies/': typeof InsuranceOperatorPoliciesIndexRoute
+  '/insurance/partner/applications/': typeof InsurancePartnerApplicationsIndexRoute
+  '/insurance/regulator/institutions/': typeof InsuranceRegulatorInstitutionsIndexRoute
   '/logistics/operator/transport/': typeof LogisticsOperatorTransportIndexRoute
   '/logistics/regulator/transport/': typeof LogisticsRegulatorTransportIndexRoute
   '/warehousing/partner/applications/': typeof WarehousingPartnerApplicationsIndexRoute
@@ -2207,6 +2440,7 @@ export interface FileRouteTypes {
     | '/finance'
     | '/forgot-password'
     | '/governance'
+    | '/insurance'
     | '/logistics'
     | '/marketplace'
     | '/mining'
@@ -2237,6 +2471,7 @@ export interface FileRouteTypes {
     | '/governance/roadmap'
     | '/governance/security'
     | '/governance/stakeholders'
+    | '/insurance/security'
     | '/logistics/security'
     | '/logistics/team'
     | '/marketplace/dashboard'
@@ -2315,6 +2550,7 @@ export interface FileRouteTypes {
     | '/export/'
     | '/finance/'
     | '/governance/'
+    | '/insurance/'
     | '/logistics/'
     | '/marketplace/'
     | '/mining/'
@@ -2329,6 +2565,15 @@ export interface FileRouteTypes {
     | '/export/shipments/new'
     | '/finance/operator/onboarding'
     | '/finance/partner/onboarding'
+    | '/insurance/operator/application'
+    | '/insurance/operator/marketplace'
+    | '/insurance/operator/portfolio'
+    | '/insurance/operator/settings'
+    | '/insurance/partner/assessments'
+    | '/insurance/partner/institutions'
+    | '/insurance/partner/monitoring'
+    | '/insurance/partner/settings'
+    | '/insurance/regulator/monitoring'
     | '/logistics/operator/applications'
     | '/logistics/operator/audit'
     | '/logistics/operator/documents'
@@ -2409,6 +2654,9 @@ export interface FileRouteTypes {
     | '/finance/operator/'
     | '/finance/partner/'
     | '/finance/regulator/'
+    | '/insurance/operator/'
+    | '/insurance/partner/'
+    | '/insurance/regulator/'
     | '/logistics/admin/'
     | '/logistics/operator/'
     | '/logistics/partner/'
@@ -2426,12 +2674,21 @@ export interface FileRouteTypes {
     | '/warehousing/regulator/'
     | '/export/exporter/shipments/$shipmentId'
     | '/export/exporter/shipments/new'
+    | '/insurance/operator/claims/$id'
+    | '/insurance/operator/opportunities/$id'
+    | '/insurance/operator/policies/$id'
+    | '/insurance/partner/applications/$id'
+    | '/insurance/regulator/institutions/$id'
     | '/logistics/operator/applications/$companyId'
     | '/logistics/operator/transport/$movementId'
     | '/logistics/regulator/transport/$movementId'
     | '/warehousing/partner/applications/$id'
     | '/warehousing/partner/verification/$id'
     | '/export/exporter/shipments/'
+    | '/insurance/operator/claims/'
+    | '/insurance/operator/policies/'
+    | '/insurance/partner/applications/'
+    | '/insurance/regulator/institutions/'
     | '/logistics/operator/transport/'
     | '/logistics/regulator/transport/'
     | '/warehousing/partner/applications/'
@@ -2463,6 +2720,7 @@ export interface FileRouteTypes {
     | '/governance/roadmap'
     | '/governance/security'
     | '/governance/stakeholders'
+    | '/insurance/security'
     | '/logistics/security'
     | '/logistics/team'
     | '/marketplace/dashboard'
@@ -2541,6 +2799,7 @@ export interface FileRouteTypes {
     | '/export'
     | '/finance'
     | '/governance'
+    | '/insurance'
     | '/logistics'
     | '/marketplace'
     | '/mining'
@@ -2555,6 +2814,15 @@ export interface FileRouteTypes {
     | '/export/shipments/new'
     | '/finance/operator/onboarding'
     | '/finance/partner/onboarding'
+    | '/insurance/operator/application'
+    | '/insurance/operator/marketplace'
+    | '/insurance/operator/portfolio'
+    | '/insurance/operator/settings'
+    | '/insurance/partner/assessments'
+    | '/insurance/partner/institutions'
+    | '/insurance/partner/monitoring'
+    | '/insurance/partner/settings'
+    | '/insurance/regulator/monitoring'
     | '/logistics/operator/applications'
     | '/logistics/operator/audit'
     | '/logistics/operator/documents'
@@ -2635,6 +2903,9 @@ export interface FileRouteTypes {
     | '/finance/operator'
     | '/finance/partner'
     | '/finance/regulator'
+    | '/insurance/operator'
+    | '/insurance/partner'
+    | '/insurance/regulator'
     | '/logistics/admin'
     | '/logistics/operator'
     | '/logistics/partner'
@@ -2652,12 +2923,21 @@ export interface FileRouteTypes {
     | '/warehousing/regulator'
     | '/export/exporter/shipments/$shipmentId'
     | '/export/exporter/shipments/new'
+    | '/insurance/operator/claims/$id'
+    | '/insurance/operator/opportunities/$id'
+    | '/insurance/operator/policies/$id'
+    | '/insurance/partner/applications/$id'
+    | '/insurance/regulator/institutions/$id'
     | '/logistics/operator/applications/$companyId'
     | '/logistics/operator/transport/$movementId'
     | '/logistics/regulator/transport/$movementId'
     | '/warehousing/partner/applications/$id'
     | '/warehousing/partner/verification/$id'
     | '/export/exporter/shipments'
+    | '/insurance/operator/claims'
+    | '/insurance/operator/policies'
+    | '/insurance/partner/applications'
+    | '/insurance/regulator/institutions'
     | '/logistics/operator/transport'
     | '/logistics/regulator/transport'
     | '/warehousing/partner/applications'
@@ -2669,6 +2949,7 @@ export interface FileRouteTypes {
     | '/finance'
     | '/forgot-password'
     | '/governance'
+    | '/insurance'
     | '/logistics'
     | '/marketplace'
     | '/mining'
@@ -2699,6 +2980,7 @@ export interface FileRouteTypes {
     | '/governance/roadmap'
     | '/governance/security'
     | '/governance/stakeholders'
+    | '/insurance/security'
     | '/logistics/security'
     | '/logistics/team'
     | '/marketplace/dashboard'
@@ -2777,6 +3059,7 @@ export interface FileRouteTypes {
     | '/export/'
     | '/finance/'
     | '/governance/'
+    | '/insurance/'
     | '/logistics/'
     | '/marketplace/'
     | '/mining/'
@@ -2791,6 +3074,15 @@ export interface FileRouteTypes {
     | '/export/shipments/new'
     | '/finance/operator/onboarding'
     | '/finance/partner/onboarding'
+    | '/insurance/operator/application'
+    | '/insurance/operator/marketplace'
+    | '/insurance/operator/portfolio'
+    | '/insurance/operator/settings'
+    | '/insurance/partner/assessments'
+    | '/insurance/partner/institutions'
+    | '/insurance/partner/monitoring'
+    | '/insurance/partner/settings'
+    | '/insurance/regulator/monitoring'
     | '/logistics/operator/applications'
     | '/logistics/operator/audit'
     | '/logistics/operator/documents'
@@ -2871,6 +3163,9 @@ export interface FileRouteTypes {
     | '/finance/operator/'
     | '/finance/partner/'
     | '/finance/regulator/'
+    | '/insurance/operator/'
+    | '/insurance/partner/'
+    | '/insurance/regulator/'
     | '/logistics/admin/'
     | '/logistics/operator/'
     | '/logistics/partner/'
@@ -2888,12 +3183,21 @@ export interface FileRouteTypes {
     | '/warehousing/regulator/'
     | '/export/exporter/shipments/$shipmentId'
     | '/export/exporter/shipments/new'
+    | '/insurance/operator/claims/$id'
+    | '/insurance/operator/opportunities/$id'
+    | '/insurance/operator/policies/$id'
+    | '/insurance/partner/applications/$id'
+    | '/insurance/regulator/institutions/$id'
     | '/logistics/operator/applications/$companyId'
     | '/logistics/operator/transport/$movementId'
     | '/logistics/regulator/transport/$movementId'
     | '/warehousing/partner/applications/$id'
     | '/warehousing/partner/verification/$id'
     | '/export/exporter/shipments/'
+    | '/insurance/operator/claims/'
+    | '/insurance/operator/policies/'
+    | '/insurance/partner/applications/'
+    | '/insurance/regulator/institutions/'
     | '/logistics/operator/transport/'
     | '/logistics/regulator/transport/'
     | '/warehousing/partner/applications/'
@@ -2906,6 +3210,7 @@ export interface RootRouteChildren {
   FinanceRoute: typeof FinanceRouteWithChildren
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   GovernanceRoute: typeof GovernanceRouteWithChildren
+  InsuranceRoute: typeof InsuranceRouteWithChildren
   LogisticsRoute: typeof LogisticsRouteWithChildren
   MarketplaceRoute: typeof MarketplaceRouteWithChildren
   MiningRoute: typeof MiningRouteWithChildren
@@ -2955,6 +3260,13 @@ declare module '@tanstack/react-router' {
       path: '/governance'
       fullPath: '/governance'
       preLoaderRoute: typeof GovernanceRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/insurance': {
+      id: '/insurance'
+      path: '/insurance'
+      fullPath: '/insurance'
+      preLoaderRoute: typeof InsuranceRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/logistics': {
@@ -3187,6 +3499,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/governance/stakeholders'
       preLoaderRoute: typeof GovernanceStakeholdersRouteImport
       parentRoute: typeof GovernanceRoute
+    }
+    '/insurance/': {
+      id: '/insurance/'
+      path: '/'
+      fullPath: '/insurance/'
+      preLoaderRoute: typeof InsuranceIndexRouteImport
+      parentRoute: typeof InsuranceRoute
+    }
+    '/insurance/security': {
+      id: '/insurance/security'
+      path: '/security'
+      fullPath: '/insurance/security'
+      preLoaderRoute: typeof InsuranceSecurityRouteImport
+      parentRoute: typeof InsuranceRoute
     }
     '/logistics/': {
       id: '/logistics/'
@@ -3853,6 +4179,90 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FinanceRegulatorIndexRouteImport
       parentRoute: typeof FinanceRoute
     }
+    '/insurance/operator/': {
+      id: '/insurance/operator/'
+      path: '/operator'
+      fullPath: '/insurance/operator/'
+      preLoaderRoute: typeof InsuranceOperatorIndexRouteImport
+      parentRoute: typeof InsuranceRoute
+    }
+    '/insurance/operator/application': {
+      id: '/insurance/operator/application'
+      path: '/operator/application'
+      fullPath: '/insurance/operator/application'
+      preLoaderRoute: typeof InsuranceOperatorApplicationRouteImport
+      parentRoute: typeof InsuranceRoute
+    }
+    '/insurance/operator/marketplace': {
+      id: '/insurance/operator/marketplace'
+      path: '/operator/marketplace'
+      fullPath: '/insurance/operator/marketplace'
+      preLoaderRoute: typeof InsuranceOperatorMarketplaceRouteImport
+      parentRoute: typeof InsuranceRoute
+    }
+    '/insurance/operator/portfolio': {
+      id: '/insurance/operator/portfolio'
+      path: '/operator/portfolio'
+      fullPath: '/insurance/operator/portfolio'
+      preLoaderRoute: typeof InsuranceOperatorPortfolioRouteImport
+      parentRoute: typeof InsuranceRoute
+    }
+    '/insurance/operator/settings': {
+      id: '/insurance/operator/settings'
+      path: '/operator/settings'
+      fullPath: '/insurance/operator/settings'
+      preLoaderRoute: typeof InsuranceOperatorSettingsRouteImport
+      parentRoute: typeof InsuranceRoute
+    }
+    '/insurance/partner/': {
+      id: '/insurance/partner/'
+      path: '/partner'
+      fullPath: '/insurance/partner/'
+      preLoaderRoute: typeof InsurancePartnerIndexRouteImport
+      parentRoute: typeof InsuranceRoute
+    }
+    '/insurance/partner/assessments': {
+      id: '/insurance/partner/assessments'
+      path: '/partner/assessments'
+      fullPath: '/insurance/partner/assessments'
+      preLoaderRoute: typeof InsurancePartnerAssessmentsRouteImport
+      parentRoute: typeof InsuranceRoute
+    }
+    '/insurance/partner/institutions': {
+      id: '/insurance/partner/institutions'
+      path: '/partner/institutions'
+      fullPath: '/insurance/partner/institutions'
+      preLoaderRoute: typeof InsurancePartnerInstitutionsRouteImport
+      parentRoute: typeof InsuranceRoute
+    }
+    '/insurance/partner/monitoring': {
+      id: '/insurance/partner/monitoring'
+      path: '/partner/monitoring'
+      fullPath: '/insurance/partner/monitoring'
+      preLoaderRoute: typeof InsurancePartnerMonitoringRouteImport
+      parentRoute: typeof InsuranceRoute
+    }
+    '/insurance/partner/settings': {
+      id: '/insurance/partner/settings'
+      path: '/partner/settings'
+      fullPath: '/insurance/partner/settings'
+      preLoaderRoute: typeof InsurancePartnerSettingsRouteImport
+      parentRoute: typeof InsuranceRoute
+    }
+    '/insurance/regulator/': {
+      id: '/insurance/regulator/'
+      path: '/regulator'
+      fullPath: '/insurance/regulator/'
+      preLoaderRoute: typeof InsuranceRegulatorIndexRouteImport
+      parentRoute: typeof InsuranceRoute
+    }
+    '/insurance/regulator/monitoring': {
+      id: '/insurance/regulator/monitoring'
+      path: '/regulator/monitoring'
+      fullPath: '/insurance/regulator/monitoring'
+      preLoaderRoute: typeof InsuranceRegulatorMonitoringRouteImport
+      parentRoute: typeof InsuranceRoute
+    }
     '/logistics/admin/': {
       id: '/logistics/admin/'
       path: '/admin'
@@ -4497,6 +4907,69 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ExportExporterShipmentsNewRouteImport
       parentRoute: typeof ExportRoute
     }
+    '/insurance/operator/claims/': {
+      id: '/insurance/operator/claims/'
+      path: '/operator/claims'
+      fullPath: '/insurance/operator/claims/'
+      preLoaderRoute: typeof InsuranceOperatorClaimsIndexRouteImport
+      parentRoute: typeof InsuranceRoute
+    }
+    '/insurance/operator/claims/$id': {
+      id: '/insurance/operator/claims/$id'
+      path: '/operator/claims/$id'
+      fullPath: '/insurance/operator/claims/$id'
+      preLoaderRoute: typeof InsuranceOperatorClaimsIdRouteImport
+      parentRoute: typeof InsuranceRoute
+    }
+    '/insurance/operator/opportunities/$id': {
+      id: '/insurance/operator/opportunities/$id'
+      path: '/operator/opportunities/$id'
+      fullPath: '/insurance/operator/opportunities/$id'
+      preLoaderRoute: typeof InsuranceOperatorOpportunitiesIdRouteImport
+      parentRoute: typeof InsuranceRoute
+    }
+    '/insurance/operator/policies/': {
+      id: '/insurance/operator/policies/'
+      path: '/operator/policies'
+      fullPath: '/insurance/operator/policies/'
+      preLoaderRoute: typeof InsuranceOperatorPoliciesIndexRouteImport
+      parentRoute: typeof InsuranceRoute
+    }
+    '/insurance/operator/policies/$id': {
+      id: '/insurance/operator/policies/$id'
+      path: '/operator/policies/$id'
+      fullPath: '/insurance/operator/policies/$id'
+      preLoaderRoute: typeof InsuranceOperatorPoliciesIdRouteImport
+      parentRoute: typeof InsuranceRoute
+    }
+    '/insurance/partner/applications/': {
+      id: '/insurance/partner/applications/'
+      path: '/partner/applications'
+      fullPath: '/insurance/partner/applications/'
+      preLoaderRoute: typeof InsurancePartnerApplicationsIndexRouteImport
+      parentRoute: typeof InsuranceRoute
+    }
+    '/insurance/partner/applications/$id': {
+      id: '/insurance/partner/applications/$id'
+      path: '/partner/applications/$id'
+      fullPath: '/insurance/partner/applications/$id'
+      preLoaderRoute: typeof InsurancePartnerApplicationsIdRouteImport
+      parentRoute: typeof InsuranceRoute
+    }
+    '/insurance/regulator/institutions/': {
+      id: '/insurance/regulator/institutions/'
+      path: '/regulator/institutions'
+      fullPath: '/insurance/regulator/institutions/'
+      preLoaderRoute: typeof InsuranceRegulatorInstitutionsIndexRouteImport
+      parentRoute: typeof InsuranceRoute
+    }
+    '/insurance/regulator/institutions/$id': {
+      id: '/insurance/regulator/institutions/$id'
+      path: '/regulator/institutions/$id'
+      fullPath: '/insurance/regulator/institutions/$id'
+      preLoaderRoute: typeof InsuranceRegulatorInstitutionsIdRouteImport
+      parentRoute: typeof InsuranceRoute
+    }
     '/logistics/operator/applications/$companyId': {
       id: '/logistics/operator/applications/$companyId'
       path: '/$companyId'
@@ -4670,6 +5143,64 @@ const GovernanceRouteChildren: GovernanceRouteChildren = {
 
 const GovernanceRouteWithChildren = GovernanceRoute._addFileChildren(
   GovernanceRouteChildren,
+)
+
+interface InsuranceRouteChildren {
+  InsuranceSecurityRoute: typeof InsuranceSecurityRoute
+  InsuranceIndexRoute: typeof InsuranceIndexRoute
+  InsuranceOperatorApplicationRoute: typeof InsuranceOperatorApplicationRoute
+  InsuranceOperatorMarketplaceRoute: typeof InsuranceOperatorMarketplaceRoute
+  InsuranceOperatorPortfolioRoute: typeof InsuranceOperatorPortfolioRoute
+  InsuranceOperatorSettingsRoute: typeof InsuranceOperatorSettingsRoute
+  InsurancePartnerAssessmentsRoute: typeof InsurancePartnerAssessmentsRoute
+  InsurancePartnerInstitutionsRoute: typeof InsurancePartnerInstitutionsRoute
+  InsurancePartnerMonitoringRoute: typeof InsurancePartnerMonitoringRoute
+  InsurancePartnerSettingsRoute: typeof InsurancePartnerSettingsRoute
+  InsuranceRegulatorMonitoringRoute: typeof InsuranceRegulatorMonitoringRoute
+  InsuranceOperatorIndexRoute: typeof InsuranceOperatorIndexRoute
+  InsurancePartnerIndexRoute: typeof InsurancePartnerIndexRoute
+  InsuranceRegulatorIndexRoute: typeof InsuranceRegulatorIndexRoute
+  InsuranceOperatorClaimsIdRoute: typeof InsuranceOperatorClaimsIdRoute
+  InsuranceOperatorOpportunitiesIdRoute: typeof InsuranceOperatorOpportunitiesIdRoute
+  InsuranceOperatorPoliciesIdRoute: typeof InsuranceOperatorPoliciesIdRoute
+  InsurancePartnerApplicationsIdRoute: typeof InsurancePartnerApplicationsIdRoute
+  InsuranceRegulatorInstitutionsIdRoute: typeof InsuranceRegulatorInstitutionsIdRoute
+  InsuranceOperatorClaimsIndexRoute: typeof InsuranceOperatorClaimsIndexRoute
+  InsuranceOperatorPoliciesIndexRoute: typeof InsuranceOperatorPoliciesIndexRoute
+  InsurancePartnerApplicationsIndexRoute: typeof InsurancePartnerApplicationsIndexRoute
+  InsuranceRegulatorInstitutionsIndexRoute: typeof InsuranceRegulatorInstitutionsIndexRoute
+}
+
+const InsuranceRouteChildren: InsuranceRouteChildren = {
+  InsuranceSecurityRoute: InsuranceSecurityRoute,
+  InsuranceIndexRoute: InsuranceIndexRoute,
+  InsuranceOperatorApplicationRoute: InsuranceOperatorApplicationRoute,
+  InsuranceOperatorMarketplaceRoute: InsuranceOperatorMarketplaceRoute,
+  InsuranceOperatorPortfolioRoute: InsuranceOperatorPortfolioRoute,
+  InsuranceOperatorSettingsRoute: InsuranceOperatorSettingsRoute,
+  InsurancePartnerAssessmentsRoute: InsurancePartnerAssessmentsRoute,
+  InsurancePartnerInstitutionsRoute: InsurancePartnerInstitutionsRoute,
+  InsurancePartnerMonitoringRoute: InsurancePartnerMonitoringRoute,
+  InsurancePartnerSettingsRoute: InsurancePartnerSettingsRoute,
+  InsuranceRegulatorMonitoringRoute: InsuranceRegulatorMonitoringRoute,
+  InsuranceOperatorIndexRoute: InsuranceOperatorIndexRoute,
+  InsurancePartnerIndexRoute: InsurancePartnerIndexRoute,
+  InsuranceRegulatorIndexRoute: InsuranceRegulatorIndexRoute,
+  InsuranceOperatorClaimsIdRoute: InsuranceOperatorClaimsIdRoute,
+  InsuranceOperatorOpportunitiesIdRoute: InsuranceOperatorOpportunitiesIdRoute,
+  InsuranceOperatorPoliciesIdRoute: InsuranceOperatorPoliciesIdRoute,
+  InsurancePartnerApplicationsIdRoute: InsurancePartnerApplicationsIdRoute,
+  InsuranceRegulatorInstitutionsIdRoute: InsuranceRegulatorInstitutionsIdRoute,
+  InsuranceOperatorClaimsIndexRoute: InsuranceOperatorClaimsIndexRoute,
+  InsuranceOperatorPoliciesIndexRoute: InsuranceOperatorPoliciesIndexRoute,
+  InsurancePartnerApplicationsIndexRoute:
+    InsurancePartnerApplicationsIndexRoute,
+  InsuranceRegulatorInstitutionsIndexRoute:
+    InsuranceRegulatorInstitutionsIndexRoute,
+}
+
+const InsuranceRouteWithChildren = InsuranceRoute._addFileChildren(
+  InsuranceRouteChildren,
 )
 
 interface LogisticsOperatorApplicationsRouteChildren {
@@ -5143,6 +5674,7 @@ const rootRouteChildren: RootRouteChildren = {
   FinanceRoute: FinanceRouteWithChildren,
   ForgotPasswordRoute: ForgotPasswordRoute,
   GovernanceRoute: GovernanceRouteWithChildren,
+  InsuranceRoute: InsuranceRouteWithChildren,
   LogisticsRoute: LogisticsRouteWithChildren,
   MarketplaceRoute: MarketplaceRouteWithChildren,
   MiningRoute: MiningRouteWithChildren,
