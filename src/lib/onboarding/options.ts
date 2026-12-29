@@ -168,6 +168,20 @@ export const FALLBACK: Record<VerticalSlug, OnboardingDashboard[]> = {
       options: [REGULATORY, REGULATOR_OFFICER],
     },
   ],
+  // Manufacturing compliance professionals are appointed through their own
+  // professional access pathway inside the workspace (invitation, entitlement
+  // request, preliminary review), so sign up here only offers regulator
+  // access. The manufacturers themselves will sign up on the Manufacturing
+  // Hub once it exists.
+  manufacturing: [
+    {
+      key: "partner",
+      label: "Manufacturing oversight",
+      description:
+        "Government regulators and oversight agencies with read-only access to manufacturing eligibility.",
+      options: [REGULATORY, REGULATOR_OFFICER],
+    },
+  ],
   // Governance is joined by invitation or an access request on its own
   // pages, never through sector onboarding.
   governance: [],

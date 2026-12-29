@@ -157,6 +157,7 @@ const VERTICAL_ICON: Record<VerticalSlug, React.ElementType> = {
   warehousing: Warehouse,
   finance: Landmark,
   insurance: Umbrella,
+  manufacturing: Factory,
   logistics: Truck,
   marketplace: Store,
   governance: Scale,
