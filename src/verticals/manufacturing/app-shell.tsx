@@ -2,17 +2,23 @@ import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   Activity,
+  BarChart3,
+  Boxes,
   Briefcase,
   Building2,
   ChevronsLeft,
   ChevronsRight,
   ClipboardCheck,
   ClipboardList,
+  Factory,
+  FileText,
   KeyRound,
   LayoutDashboard,
   LogOut,
   Repeat,
   Settings,
+  Store,
+  UserCheck,
   Users,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
@@ -35,7 +41,7 @@ import { allowedNav, type Nav } from "./access";
 import { useActing } from "./store";
 import { PracticeBanner } from "./ui";
 
-export type ManufacturingRoleId = "partner" | "regulator";
+export type ManufacturingRoleId = "operator" | "partner" | "regulator";
 
 type NavItem = {
   to: string;
@@ -46,6 +52,25 @@ type NavItem = {
 };
 
 const NAV: Record<ManufacturingRoleId, NavItem[]> = {
+  operator: [
+    { to: "/manufacturing/operator", label: "Overview", icon: LayoutDashboard },
+    { to: "/manufacturing/operator/marketplace", label: "Marketplace", icon: Store },
+    { to: "/manufacturing/operator/production", label: "Production", icon: Factory },
+    { to: "/manufacturing/operator/inventory", label: "Inventory", icon: Boxes },
+    { to: "/manufacturing/operator/intelligence", label: "Intelligence", icon: BarChart3 },
+    { to: "/manufacturing/operator/settings", label: "Settings", icon: Settings },
+    {
+      to: "/manufacturing/operator/application",
+      label: "Institution application",
+      icon: FileText,
+    },
+    {
+      to: "/manufacturing/operator/professional",
+      label: "Professional application",
+      icon: UserCheck,
+    },
+    { to: "/manufacturing/security", label: "Security", icon: KeyRound },
+  ],
   partner: [
     { to: "/manufacturing/partner", label: "Overview", icon: LayoutDashboard },
     {
@@ -100,6 +125,7 @@ const NAV: Record<ManufacturingRoleId, NavItem[]> = {
 };
 
 const HOME: Record<ManufacturingRoleId, string> = {
+  operator: "/manufacturing/operator",
   partner: "/manufacturing/partner",
   regulator: "/manufacturing/regulator",
 };
@@ -107,8 +133,9 @@ const HOME: Record<ManufacturingRoleId, string> = {
 /**
  * The manufacturing compliance frame, built the same way as the finance,
  * insurance and warehouse ones: a sidebar for the seat, the shared header and a
- * role switch between the two compliance-site seats. Manufacturers will work on
- * their own Manufacturing Hub once it is built, as a third seat.
+ * role switch between the two compliance-site seats. Manufacturing institutions
+ * work on the Manufacturing Hub (manufacturing.beldium.com) on the operator
+ * seat, which has no role switch.
  */
 export function AppShell({
   role,
@@ -136,9 +163,8 @@ export function AppShell({
     const allowed = allowedNav(acting);
     return NAV.partner.filter((item) => !item.section || allowed[item.section]);
   }, [role, acting]);
-  const switchable: ManufacturingRoleId[] = (["partner", "regulator"] as const).filter(
-    (r) => r !== role,
-  );
+  const switchable: ManufacturingRoleId[] =
+    role === "operator" ? [] : (["partner", "regulator"] as const).filter((r) => r !== role);
   const [collapsed, setCollapsed] = useState(() => {
     if (typeof window === "undefined") return false;
     try {
@@ -186,7 +212,9 @@ export function AppShell({
             <p className="font-heading text-sm font-semibold text-sidebar-accent-foreground">
               Beldium
             </p>
-            <p className="text-xs text-sidebar-foreground/70">Manufacturing Compliance</p>
+            <p className="text-xs text-sidebar-foreground/70">
+              {role === "operator" ? "Manufacturing Hub" : "Manufacturing Compliance"}
+            </p>
           </div>
         </div>
 
@@ -305,7 +333,15 @@ export function AppShell({
 
         <main className="mx-auto w-full max-w-[1400px] flex-1 px-6 py-8">
           <div className="space-y-6">
-            <PracticeBanner />
+            {role === "operator" ? (
+              <PracticeBanner>
+                The Manufacturing Hub is not live yet. These records are fictional and held in this
+                browser on this site only. No order is placed, no bid is sent, no money moves and no
+                material is released or dispatched.
+              </PracticeBanner>
+            ) : (
+              <PracticeBanner />
+            )}
             {children}
           </div>
         </main>

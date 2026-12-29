@@ -6,9 +6,11 @@ import {
   exportUrl,
   financeUrl,
   insuranceUrl,
+  manufacturingUrl,
   isExportHost,
   isFinanceHost,
   isInsuranceHost,
+  isManufacturingHost,
   isProcessingHost,
   isQcHost,
   isWarehouseHost,
@@ -29,8 +31,9 @@ function SectorPage() {
   // qualitycontrol.beldium.com only onboards Quality & Control accounts,
   // warehouse.beldium.com only warehouse operators, processing.beldium.com only
   // processing companies, export.beldium.com only exporters and
-  // finance.beldium.com only financing institutions and insurance.beldium.com
-  // only insurance institutions: skip the chooser on all six.
+  // finance.beldium.com only financing institutions, insurance.beldium.com
+  // only insurance institutions and manufacturing.beldium.com only
+  // manufacturing institutions: skip the chooser on all seven.
   const siteSector = isQcHost()
     ? "quality"
     : isWarehouseHost()
@@ -43,7 +46,9 @@ function SectorPage() {
             ? "finance"
             : isInsuranceHost()
               ? "insurance"
-              : null;
+              : isManufacturingHost()
+                ? "manufacturing"
+                : null;
   React.useEffect(() => {
     if (siteSector) {
       setSector(siteSector);
@@ -145,6 +150,15 @@ function SectorPage() {
         Registering an insurer, broker or other insurance institution?{" "}
         <a href={insuranceUrl("/onboarding/sector")} className="font-semibold text-brand underline">
           Apply on the Insurance Hub
+        </a>
+      </p>
+      <p className="mt-2 text-sm text-muted-foreground">
+        Registering a manufacturer or institutional mineral buyer?{" "}
+        <a
+          href={manufacturingUrl("/onboarding/sector")}
+          className="font-semibold text-brand underline"
+        >
+          Apply on the Manufacturing Hub
         </a>
       </p>
     </AuthShell>

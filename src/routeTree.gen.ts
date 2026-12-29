@@ -198,6 +198,14 @@ import { Route as LogisticsRegulatorNotificationsRouteImport } from './routes/lo
 import { Route as LogisticsRegulatorOperatorsRouteImport } from './routes/logistics.regulator.operators'
 import { Route as LogisticsRegulatorReportsRouteImport } from './routes/logistics.regulator.reports'
 import { Route as LogisticsRegulatorVerificationsRouteImport } from './routes/logistics.regulator.verifications'
+import { Route as ManufacturingOperatorIndexRouteImport } from './routes/manufacturing.operator.index'
+import { Route as ManufacturingOperatorApplicationRouteImport } from './routes/manufacturing.operator.application'
+import { Route as ManufacturingOperatorIntelligenceRouteImport } from './routes/manufacturing.operator.intelligence'
+import { Route as ManufacturingOperatorInventoryRouteImport } from './routes/manufacturing.operator.inventory'
+import { Route as ManufacturingOperatorMarketplaceRouteImport } from './routes/manufacturing.operator.marketplace'
+import { Route as ManufacturingOperatorProductionRouteImport } from './routes/manufacturing.operator.production'
+import { Route as ManufacturingOperatorProfessionalRouteImport } from './routes/manufacturing.operator.professional'
+import { Route as ManufacturingOperatorSettingsRouteImport } from './routes/manufacturing.operator.settings'
 import { Route as ManufacturingPartnerIndexRouteImport } from './routes/manufacturing.partner.index'
 import { Route as ManufacturingPartnerAccessRouteImport } from './routes/manufacturing.partner.access'
 import { Route as ManufacturingPartnerApplicationsRouteImport } from './routes/manufacturing.partner.applications'
@@ -1285,6 +1293,54 @@ const LogisticsRegulatorVerificationsRoute =
     path: '/regulator/verifications',
     getParentRoute: () => LogisticsRoute,
   } as any)
+const ManufacturingOperatorIndexRoute =
+  ManufacturingOperatorIndexRouteImport.update({
+    id: '/operator/',
+    path: '/operator/',
+    getParentRoute: () => ManufacturingRoute,
+  } as any)
+const ManufacturingOperatorApplicationRoute =
+  ManufacturingOperatorApplicationRouteImport.update({
+    id: '/operator/application',
+    path: '/operator/application',
+    getParentRoute: () => ManufacturingRoute,
+  } as any)
+const ManufacturingOperatorIntelligenceRoute =
+  ManufacturingOperatorIntelligenceRouteImport.update({
+    id: '/operator/intelligence',
+    path: '/operator/intelligence',
+    getParentRoute: () => ManufacturingRoute,
+  } as any)
+const ManufacturingOperatorInventoryRoute =
+  ManufacturingOperatorInventoryRouteImport.update({
+    id: '/operator/inventory',
+    path: '/operator/inventory',
+    getParentRoute: () => ManufacturingRoute,
+  } as any)
+const ManufacturingOperatorMarketplaceRoute =
+  ManufacturingOperatorMarketplaceRouteImport.update({
+    id: '/operator/marketplace',
+    path: '/operator/marketplace',
+    getParentRoute: () => ManufacturingRoute,
+  } as any)
+const ManufacturingOperatorProductionRoute =
+  ManufacturingOperatorProductionRouteImport.update({
+    id: '/operator/production',
+    path: '/operator/production',
+    getParentRoute: () => ManufacturingRoute,
+  } as any)
+const ManufacturingOperatorProfessionalRoute =
+  ManufacturingOperatorProfessionalRouteImport.update({
+    id: '/operator/professional',
+    path: '/operator/professional',
+    getParentRoute: () => ManufacturingRoute,
+  } as any)
+const ManufacturingOperatorSettingsRoute =
+  ManufacturingOperatorSettingsRouteImport.update({
+    id: '/operator/settings',
+    path: '/operator/settings',
+    getParentRoute: () => ManufacturingRoute,
+  } as any)
 const ManufacturingPartnerIndexRoute =
   ManufacturingPartnerIndexRouteImport.update({
     id: '/partner/',
@@ -2035,6 +2091,13 @@ export interface FileRoutesByFullPath {
   '/logistics/regulator/operators': typeof LogisticsRegulatorOperatorsRoute
   '/logistics/regulator/reports': typeof LogisticsRegulatorReportsRoute
   '/logistics/regulator/verifications': typeof LogisticsRegulatorVerificationsRoute
+  '/manufacturing/operator/application': typeof ManufacturingOperatorApplicationRoute
+  '/manufacturing/operator/intelligence': typeof ManufacturingOperatorIntelligenceRoute
+  '/manufacturing/operator/inventory': typeof ManufacturingOperatorInventoryRoute
+  '/manufacturing/operator/marketplace': typeof ManufacturingOperatorMarketplaceRoute
+  '/manufacturing/operator/production': typeof ManufacturingOperatorProductionRoute
+  '/manufacturing/operator/professional': typeof ManufacturingOperatorProfessionalRoute
+  '/manufacturing/operator/settings': typeof ManufacturingOperatorSettingsRoute
   '/manufacturing/partner/access': typeof ManufacturingPartnerAccessRoute
   '/manufacturing/partner/applications': typeof ManufacturingPartnerApplicationsRoute
   '/manufacturing/partner/assessments': typeof ManufacturingPartnerAssessmentsRoute
@@ -2108,6 +2171,7 @@ export interface FileRoutesByFullPath {
   '/logistics/operator/': typeof LogisticsOperatorIndexRoute
   '/logistics/partner/': typeof LogisticsPartnerIndexRoute
   '/logistics/regulator/': typeof LogisticsRegulatorIndexRoute
+  '/manufacturing/operator/': typeof ManufacturingOperatorIndexRoute
   '/manufacturing/partner/': typeof ManufacturingPartnerIndexRoute
   '/manufacturing/regulator/': typeof ManufacturingRegulatorIndexRoute
   '/marketplace/compliance/': typeof MarketplaceComplianceIndexRoute
@@ -2312,6 +2376,13 @@ export interface FileRoutesByTo {
   '/logistics/regulator/operators': typeof LogisticsRegulatorOperatorsRoute
   '/logistics/regulator/reports': typeof LogisticsRegulatorReportsRoute
   '/logistics/regulator/verifications': typeof LogisticsRegulatorVerificationsRoute
+  '/manufacturing/operator/application': typeof ManufacturingOperatorApplicationRoute
+  '/manufacturing/operator/intelligence': typeof ManufacturingOperatorIntelligenceRoute
+  '/manufacturing/operator/inventory': typeof ManufacturingOperatorInventoryRoute
+  '/manufacturing/operator/marketplace': typeof ManufacturingOperatorMarketplaceRoute
+  '/manufacturing/operator/production': typeof ManufacturingOperatorProductionRoute
+  '/manufacturing/operator/professional': typeof ManufacturingOperatorProfessionalRoute
+  '/manufacturing/operator/settings': typeof ManufacturingOperatorSettingsRoute
   '/manufacturing/partner/access': typeof ManufacturingPartnerAccessRoute
   '/manufacturing/partner/applications': typeof ManufacturingPartnerApplicationsRoute
   '/manufacturing/partner/assessments': typeof ManufacturingPartnerAssessmentsRoute
@@ -2385,6 +2456,7 @@ export interface FileRoutesByTo {
   '/logistics/operator': typeof LogisticsOperatorIndexRoute
   '/logistics/partner': typeof LogisticsPartnerIndexRoute
   '/logistics/regulator': typeof LogisticsRegulatorIndexRoute
+  '/manufacturing/operator': typeof ManufacturingOperatorIndexRoute
   '/manufacturing/partner': typeof ManufacturingPartnerIndexRoute
   '/manufacturing/regulator': typeof ManufacturingRegulatorIndexRoute
   '/marketplace/compliance': typeof MarketplaceComplianceIndexRoute
@@ -2602,6 +2674,13 @@ export interface FileRoutesById {
   '/logistics/regulator/operators': typeof LogisticsRegulatorOperatorsRoute
   '/logistics/regulator/reports': typeof LogisticsRegulatorReportsRoute
   '/logistics/regulator/verifications': typeof LogisticsRegulatorVerificationsRoute
+  '/manufacturing/operator/application': typeof ManufacturingOperatorApplicationRoute
+  '/manufacturing/operator/intelligence': typeof ManufacturingOperatorIntelligenceRoute
+  '/manufacturing/operator/inventory': typeof ManufacturingOperatorInventoryRoute
+  '/manufacturing/operator/marketplace': typeof ManufacturingOperatorMarketplaceRoute
+  '/manufacturing/operator/production': typeof ManufacturingOperatorProductionRoute
+  '/manufacturing/operator/professional': typeof ManufacturingOperatorProfessionalRoute
+  '/manufacturing/operator/settings': typeof ManufacturingOperatorSettingsRoute
   '/manufacturing/partner/access': typeof ManufacturingPartnerAccessRoute
   '/manufacturing/partner/applications': typeof ManufacturingPartnerApplicationsRoute
   '/manufacturing/partner/assessments': typeof ManufacturingPartnerAssessmentsRoute
@@ -2675,6 +2754,7 @@ export interface FileRoutesById {
   '/logistics/operator/': typeof LogisticsOperatorIndexRoute
   '/logistics/partner/': typeof LogisticsPartnerIndexRoute
   '/logistics/regulator/': typeof LogisticsRegulatorIndexRoute
+  '/manufacturing/operator/': typeof ManufacturingOperatorIndexRoute
   '/manufacturing/partner/': typeof ManufacturingPartnerIndexRoute
   '/manufacturing/regulator/': typeof ManufacturingRegulatorIndexRoute
   '/marketplace/compliance/': typeof MarketplaceComplianceIndexRoute
@@ -2893,6 +2973,13 @@ export interface FileRouteTypes {
     | '/logistics/regulator/operators'
     | '/logistics/regulator/reports'
     | '/logistics/regulator/verifications'
+    | '/manufacturing/operator/application'
+    | '/manufacturing/operator/intelligence'
+    | '/manufacturing/operator/inventory'
+    | '/manufacturing/operator/marketplace'
+    | '/manufacturing/operator/production'
+    | '/manufacturing/operator/professional'
+    | '/manufacturing/operator/settings'
     | '/manufacturing/partner/access'
     | '/manufacturing/partner/applications'
     | '/manufacturing/partner/assessments'
@@ -2966,6 +3053,7 @@ export interface FileRouteTypes {
     | '/logistics/operator/'
     | '/logistics/partner/'
     | '/logistics/regulator/'
+    | '/manufacturing/operator/'
     | '/manufacturing/partner/'
     | '/manufacturing/regulator/'
     | '/marketplace/compliance/'
@@ -3170,6 +3258,13 @@ export interface FileRouteTypes {
     | '/logistics/regulator/operators'
     | '/logistics/regulator/reports'
     | '/logistics/regulator/verifications'
+    | '/manufacturing/operator/application'
+    | '/manufacturing/operator/intelligence'
+    | '/manufacturing/operator/inventory'
+    | '/manufacturing/operator/marketplace'
+    | '/manufacturing/operator/production'
+    | '/manufacturing/operator/professional'
+    | '/manufacturing/operator/settings'
     | '/manufacturing/partner/access'
     | '/manufacturing/partner/applications'
     | '/manufacturing/partner/assessments'
@@ -3243,6 +3338,7 @@ export interface FileRouteTypes {
     | '/logistics/operator'
     | '/logistics/partner'
     | '/logistics/regulator'
+    | '/manufacturing/operator'
     | '/manufacturing/partner'
     | '/manufacturing/regulator'
     | '/marketplace/compliance'
@@ -3459,6 +3555,13 @@ export interface FileRouteTypes {
     | '/logistics/regulator/operators'
     | '/logistics/regulator/reports'
     | '/logistics/regulator/verifications'
+    | '/manufacturing/operator/application'
+    | '/manufacturing/operator/intelligence'
+    | '/manufacturing/operator/inventory'
+    | '/manufacturing/operator/marketplace'
+    | '/manufacturing/operator/production'
+    | '/manufacturing/operator/professional'
+    | '/manufacturing/operator/settings'
     | '/manufacturing/partner/access'
     | '/manufacturing/partner/applications'
     | '/manufacturing/partner/assessments'
@@ -3532,6 +3635,7 @@ export interface FileRouteTypes {
     | '/logistics/operator/'
     | '/logistics/partner/'
     | '/logistics/regulator/'
+    | '/manufacturing/operator/'
     | '/manufacturing/partner/'
     | '/manufacturing/regulator/'
     | '/marketplace/compliance/'
@@ -4919,6 +5023,62 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LogisticsRegulatorVerificationsRouteImport
       parentRoute: typeof LogisticsRoute
     }
+    '/manufacturing/operator/': {
+      id: '/manufacturing/operator/'
+      path: '/operator'
+      fullPath: '/manufacturing/operator/'
+      preLoaderRoute: typeof ManufacturingOperatorIndexRouteImport
+      parentRoute: typeof ManufacturingRoute
+    }
+    '/manufacturing/operator/application': {
+      id: '/manufacturing/operator/application'
+      path: '/operator/application'
+      fullPath: '/manufacturing/operator/application'
+      preLoaderRoute: typeof ManufacturingOperatorApplicationRouteImport
+      parentRoute: typeof ManufacturingRoute
+    }
+    '/manufacturing/operator/intelligence': {
+      id: '/manufacturing/operator/intelligence'
+      path: '/operator/intelligence'
+      fullPath: '/manufacturing/operator/intelligence'
+      preLoaderRoute: typeof ManufacturingOperatorIntelligenceRouteImport
+      parentRoute: typeof ManufacturingRoute
+    }
+    '/manufacturing/operator/inventory': {
+      id: '/manufacturing/operator/inventory'
+      path: '/operator/inventory'
+      fullPath: '/manufacturing/operator/inventory'
+      preLoaderRoute: typeof ManufacturingOperatorInventoryRouteImport
+      parentRoute: typeof ManufacturingRoute
+    }
+    '/manufacturing/operator/marketplace': {
+      id: '/manufacturing/operator/marketplace'
+      path: '/operator/marketplace'
+      fullPath: '/manufacturing/operator/marketplace'
+      preLoaderRoute: typeof ManufacturingOperatorMarketplaceRouteImport
+      parentRoute: typeof ManufacturingRoute
+    }
+    '/manufacturing/operator/production': {
+      id: '/manufacturing/operator/production'
+      path: '/operator/production'
+      fullPath: '/manufacturing/operator/production'
+      preLoaderRoute: typeof ManufacturingOperatorProductionRouteImport
+      parentRoute: typeof ManufacturingRoute
+    }
+    '/manufacturing/operator/professional': {
+      id: '/manufacturing/operator/professional'
+      path: '/operator/professional'
+      fullPath: '/manufacturing/operator/professional'
+      preLoaderRoute: typeof ManufacturingOperatorProfessionalRouteImport
+      parentRoute: typeof ManufacturingRoute
+    }
+    '/manufacturing/operator/settings': {
+      id: '/manufacturing/operator/settings'
+      path: '/operator/settings'
+      fullPath: '/manufacturing/operator/settings'
+      preLoaderRoute: typeof ManufacturingOperatorSettingsRouteImport
+      parentRoute: typeof ManufacturingRoute
+    }
     '/manufacturing/partner/': {
       id: '/manufacturing/partner/'
       path: '/partner'
@@ -5904,6 +6064,13 @@ const LogisticsRouteWithChildren = LogisticsRoute._addFileChildren(
 interface ManufacturingRouteChildren {
   ManufacturingSecurityRoute: typeof ManufacturingSecurityRoute
   ManufacturingIndexRoute: typeof ManufacturingIndexRoute
+  ManufacturingOperatorApplicationRoute: typeof ManufacturingOperatorApplicationRoute
+  ManufacturingOperatorIntelligenceRoute: typeof ManufacturingOperatorIntelligenceRoute
+  ManufacturingOperatorInventoryRoute: typeof ManufacturingOperatorInventoryRoute
+  ManufacturingOperatorMarketplaceRoute: typeof ManufacturingOperatorMarketplaceRoute
+  ManufacturingOperatorProductionRoute: typeof ManufacturingOperatorProductionRoute
+  ManufacturingOperatorProfessionalRoute: typeof ManufacturingOperatorProfessionalRoute
+  ManufacturingOperatorSettingsRoute: typeof ManufacturingOperatorSettingsRoute
   ManufacturingPartnerAccessRoute: typeof ManufacturingPartnerAccessRoute
   ManufacturingPartnerApplicationsRoute: typeof ManufacturingPartnerApplicationsRoute
   ManufacturingPartnerAssessmentsRoute: typeof ManufacturingPartnerAssessmentsRoute
@@ -5913,6 +6080,7 @@ interface ManufacturingRouteChildren {
   ManufacturingPartnerSettingsRoute: typeof ManufacturingPartnerSettingsRoute
   ManufacturingRegulatorInstitutionsRoute: typeof ManufacturingRegulatorInstitutionsRoute
   ManufacturingRegulatorMonitoringRoute: typeof ManufacturingRegulatorMonitoringRoute
+  ManufacturingOperatorIndexRoute: typeof ManufacturingOperatorIndexRoute
   ManufacturingPartnerIndexRoute: typeof ManufacturingPartnerIndexRoute
   ManufacturingRegulatorIndexRoute: typeof ManufacturingRegulatorIndexRoute
 }
@@ -5920,6 +6088,15 @@ interface ManufacturingRouteChildren {
 const ManufacturingRouteChildren: ManufacturingRouteChildren = {
   ManufacturingSecurityRoute: ManufacturingSecurityRoute,
   ManufacturingIndexRoute: ManufacturingIndexRoute,
+  ManufacturingOperatorApplicationRoute: ManufacturingOperatorApplicationRoute,
+  ManufacturingOperatorIntelligenceRoute:
+    ManufacturingOperatorIntelligenceRoute,
+  ManufacturingOperatorInventoryRoute: ManufacturingOperatorInventoryRoute,
+  ManufacturingOperatorMarketplaceRoute: ManufacturingOperatorMarketplaceRoute,
+  ManufacturingOperatorProductionRoute: ManufacturingOperatorProductionRoute,
+  ManufacturingOperatorProfessionalRoute:
+    ManufacturingOperatorProfessionalRoute,
+  ManufacturingOperatorSettingsRoute: ManufacturingOperatorSettingsRoute,
   ManufacturingPartnerAccessRoute: ManufacturingPartnerAccessRoute,
   ManufacturingPartnerApplicationsRoute: ManufacturingPartnerApplicationsRoute,
   ManufacturingPartnerAssessmentsRoute: ManufacturingPartnerAssessmentsRoute,
@@ -5930,6 +6107,7 @@ const ManufacturingRouteChildren: ManufacturingRouteChildren = {
   ManufacturingRegulatorInstitutionsRoute:
     ManufacturingRegulatorInstitutionsRoute,
   ManufacturingRegulatorMonitoringRoute: ManufacturingRegulatorMonitoringRoute,
+  ManufacturingOperatorIndexRoute: ManufacturingOperatorIndexRoute,
   ManufacturingPartnerIndexRoute: ManufacturingPartnerIndexRoute,
   ManufacturingRegulatorIndexRoute: ManufacturingRegulatorIndexRoute,
 }
