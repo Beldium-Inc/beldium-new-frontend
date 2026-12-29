@@ -197,6 +197,12 @@ import { Route as LogisticsRegulatorReportsRouteImport } from './routes/logistic
 import { Route as LogisticsRegulatorVerificationsRouteImport } from './routes/logistics.regulator.verifications'
 import { Route as MarketplaceComplianceIndexRouteImport } from './routes/marketplace.compliance.index'
 import { Route as MarketplaceComplianceIdRouteImport } from './routes/marketplace.compliance.$id'
+import { Route as MarketplaceDeskIndexRouteImport } from './routes/marketplace.desk.index'
+import { Route as MarketplaceDeskAccessRouteImport } from './routes/marketplace.desk.access'
+import { Route as MarketplaceDeskAssessmentsRouteImport } from './routes/marketplace.desk.assessments'
+import { Route as MarketplaceDeskInstitutionsRouteImport } from './routes/marketplace.desk.institutions'
+import { Route as MarketplaceDeskMonitoringRouteImport } from './routes/marketplace.desk.monitoring'
+import { Route as MarketplaceDeskSettingsRouteImport } from './routes/marketplace.desk.settings'
 import { Route as MarketplaceHubIndexRouteImport } from './routes/marketplace.hub.index'
 import { Route as MarketplaceHubApplicationRouteImport } from './routes/marketplace.hub.application'
 import { Route as MarketplaceHubIntelligenceRouteImport } from './routes/marketplace.hub.intelligence'
@@ -286,6 +292,8 @@ import { Route as LogisticsOperatorTransportIndexRouteImport } from './routes/lo
 import { Route as LogisticsOperatorTransportMovementIdRouteImport } from './routes/logistics.operator.transport.$movementId'
 import { Route as LogisticsRegulatorTransportIndexRouteImport } from './routes/logistics.regulator.transport.index'
 import { Route as LogisticsRegulatorTransportMovementIdRouteImport } from './routes/logistics.regulator.transport.$movementId'
+import { Route as MarketplaceDeskApplicationsIndexRouteImport } from './routes/marketplace.desk.applications.index'
+import { Route as MarketplaceDeskApplicationsIdRouteImport } from './routes/marketplace.desk.applications.$id'
 import { Route as MarketplaceHubRfqsIndexRouteImport } from './routes/marketplace.hub.rfqs.index'
 import { Route as MarketplaceHubRfqsIdRouteImport } from './routes/marketplace.hub.rfqs.$id'
 import { Route as MarketplaceHubRfqsNewRouteImport } from './routes/marketplace.hub.rfqs.new'
@@ -1280,6 +1288,39 @@ const MarketplaceComplianceIdRoute = MarketplaceComplianceIdRouteImport.update({
   path: '/compliance/$id',
   getParentRoute: () => MarketplaceRoute,
 } as any)
+const MarketplaceDeskIndexRoute = MarketplaceDeskIndexRouteImport.update({
+  id: '/desk/',
+  path: '/desk/',
+  getParentRoute: () => MarketplaceRoute,
+} as any)
+const MarketplaceDeskAccessRoute = MarketplaceDeskAccessRouteImport.update({
+  id: '/desk/access',
+  path: '/desk/access',
+  getParentRoute: () => MarketplaceRoute,
+} as any)
+const MarketplaceDeskAssessmentsRoute =
+  MarketplaceDeskAssessmentsRouteImport.update({
+    id: '/desk/assessments',
+    path: '/desk/assessments',
+    getParentRoute: () => MarketplaceRoute,
+  } as any)
+const MarketplaceDeskInstitutionsRoute =
+  MarketplaceDeskInstitutionsRouteImport.update({
+    id: '/desk/institutions',
+    path: '/desk/institutions',
+    getParentRoute: () => MarketplaceRoute,
+  } as any)
+const MarketplaceDeskMonitoringRoute =
+  MarketplaceDeskMonitoringRouteImport.update({
+    id: '/desk/monitoring',
+    path: '/desk/monitoring',
+    getParentRoute: () => MarketplaceRoute,
+  } as any)
+const MarketplaceDeskSettingsRoute = MarketplaceDeskSettingsRouteImport.update({
+  id: '/desk/settings',
+  path: '/desk/settings',
+  getParentRoute: () => MarketplaceRoute,
+} as any)
 const MarketplaceHubIndexRoute = MarketplaceHubIndexRouteImport.update({
   id: '/hub/',
   path: '/hub/',
@@ -1796,6 +1837,18 @@ const LogisticsRegulatorTransportMovementIdRoute =
     path: '/regulator/transport/$movementId',
     getParentRoute: () => LogisticsRoute,
   } as any)
+const MarketplaceDeskApplicationsIndexRoute =
+  MarketplaceDeskApplicationsIndexRouteImport.update({
+    id: '/desk/applications/',
+    path: '/desk/applications/',
+    getParentRoute: () => MarketplaceRoute,
+  } as any)
+const MarketplaceDeskApplicationsIdRoute =
+  MarketplaceDeskApplicationsIdRouteImport.update({
+    id: '/desk/applications/$id',
+    path: '/desk/applications/$id',
+    getParentRoute: () => MarketplaceRoute,
+  } as any)
 const MarketplaceHubRfqsIndexRoute = MarketplaceHubRfqsIndexRouteImport.update({
   id: '/hub/rfqs/',
   path: '/hub/rfqs/',
@@ -2023,6 +2076,11 @@ export interface FileRoutesByFullPath {
   '/logistics/regulator/reports': typeof LogisticsRegulatorReportsRoute
   '/logistics/regulator/verifications': typeof LogisticsRegulatorVerificationsRoute
   '/marketplace/compliance/$id': typeof MarketplaceComplianceIdRoute
+  '/marketplace/desk/access': typeof MarketplaceDeskAccessRoute
+  '/marketplace/desk/assessments': typeof MarketplaceDeskAssessmentsRoute
+  '/marketplace/desk/institutions': typeof MarketplaceDeskInstitutionsRoute
+  '/marketplace/desk/monitoring': typeof MarketplaceDeskMonitoringRoute
+  '/marketplace/desk/settings': typeof MarketplaceDeskSettingsRoute
   '/marketplace/hub/application': typeof MarketplaceHubApplicationRoute
   '/marketplace/hub/intelligence': typeof MarketplaceHubIntelligenceRoute
   '/marketplace/hub/marketplace': typeof MarketplaceHubMarketplaceRoute
@@ -2094,6 +2152,7 @@ export interface FileRoutesByFullPath {
   '/logistics/partner/': typeof LogisticsPartnerIndexRoute
   '/logistics/regulator/': typeof LogisticsRegulatorIndexRoute
   '/marketplace/compliance/': typeof MarketplaceComplianceIndexRoute
+  '/marketplace/desk/': typeof MarketplaceDeskIndexRoute
   '/marketplace/hub/': typeof MarketplaceHubIndexRoute
   '/marketplace/rfqs/': typeof MarketplaceRfqsIndexRoute
   '/mining/applications/': typeof MiningApplicationsIndexRoute
@@ -2118,6 +2177,7 @@ export interface FileRoutesByFullPath {
   '/logistics/operator/applications/$companyId': typeof LogisticsOperatorApplicationsCompanyIdRoute
   '/logistics/operator/transport/$movementId': typeof LogisticsOperatorTransportMovementIdRoute
   '/logistics/regulator/transport/$movementId': typeof LogisticsRegulatorTransportMovementIdRoute
+  '/marketplace/desk/applications/$id': typeof MarketplaceDeskApplicationsIdRoute
   '/marketplace/hub/rfqs/$id': typeof MarketplaceHubRfqsIdRoute
   '/marketplace/hub/rfqs/new': typeof MarketplaceHubRfqsNewRoute
   '/marketplace/hub/transactions/$id': typeof MarketplaceHubTransactionsIdRoute
@@ -2131,6 +2191,7 @@ export interface FileRoutesByFullPath {
   '/insurance/regulator/institutions/': typeof InsuranceRegulatorInstitutionsIndexRoute
   '/logistics/operator/transport/': typeof LogisticsOperatorTransportIndexRoute
   '/logistics/regulator/transport/': typeof LogisticsRegulatorTransportIndexRoute
+  '/marketplace/desk/applications/': typeof MarketplaceDeskApplicationsIndexRoute
   '/marketplace/hub/rfqs/': typeof MarketplaceHubRfqsIndexRoute
   '/marketplace/hub/transactions/': typeof MarketplaceHubTransactionsIndexRoute
   '/warehousing/partner/applications/': typeof WarehousingPartnerApplicationsIndexRoute
@@ -2300,6 +2361,11 @@ export interface FileRoutesByTo {
   '/logistics/regulator/reports': typeof LogisticsRegulatorReportsRoute
   '/logistics/regulator/verifications': typeof LogisticsRegulatorVerificationsRoute
   '/marketplace/compliance/$id': typeof MarketplaceComplianceIdRoute
+  '/marketplace/desk/access': typeof MarketplaceDeskAccessRoute
+  '/marketplace/desk/assessments': typeof MarketplaceDeskAssessmentsRoute
+  '/marketplace/desk/institutions': typeof MarketplaceDeskInstitutionsRoute
+  '/marketplace/desk/monitoring': typeof MarketplaceDeskMonitoringRoute
+  '/marketplace/desk/settings': typeof MarketplaceDeskSettingsRoute
   '/marketplace/hub/application': typeof MarketplaceHubApplicationRoute
   '/marketplace/hub/intelligence': typeof MarketplaceHubIntelligenceRoute
   '/marketplace/hub/marketplace': typeof MarketplaceHubMarketplaceRoute
@@ -2371,6 +2437,7 @@ export interface FileRoutesByTo {
   '/logistics/partner': typeof LogisticsPartnerIndexRoute
   '/logistics/regulator': typeof LogisticsRegulatorIndexRoute
   '/marketplace/compliance': typeof MarketplaceComplianceIndexRoute
+  '/marketplace/desk': typeof MarketplaceDeskIndexRoute
   '/marketplace/hub': typeof MarketplaceHubIndexRoute
   '/marketplace/rfqs': typeof MarketplaceRfqsIndexRoute
   '/mining/applications': typeof MiningApplicationsIndexRoute
@@ -2395,6 +2462,7 @@ export interface FileRoutesByTo {
   '/logistics/operator/applications/$companyId': typeof LogisticsOperatorApplicationsCompanyIdRoute
   '/logistics/operator/transport/$movementId': typeof LogisticsOperatorTransportMovementIdRoute
   '/logistics/regulator/transport/$movementId': typeof LogisticsRegulatorTransportMovementIdRoute
+  '/marketplace/desk/applications/$id': typeof MarketplaceDeskApplicationsIdRoute
   '/marketplace/hub/rfqs/$id': typeof MarketplaceHubRfqsIdRoute
   '/marketplace/hub/rfqs/new': typeof MarketplaceHubRfqsNewRoute
   '/marketplace/hub/transactions/$id': typeof MarketplaceHubTransactionsIdRoute
@@ -2408,6 +2476,7 @@ export interface FileRoutesByTo {
   '/insurance/regulator/institutions': typeof InsuranceRegulatorInstitutionsIndexRoute
   '/logistics/operator/transport': typeof LogisticsOperatorTransportIndexRoute
   '/logistics/regulator/transport': typeof LogisticsRegulatorTransportIndexRoute
+  '/marketplace/desk/applications': typeof MarketplaceDeskApplicationsIndexRoute
   '/marketplace/hub/rfqs': typeof MarketplaceHubRfqsIndexRoute
   '/marketplace/hub/transactions': typeof MarketplaceHubTransactionsIndexRoute
   '/warehousing/partner/applications': typeof WarehousingPartnerApplicationsIndexRoute
@@ -2589,6 +2658,11 @@ export interface FileRoutesById {
   '/logistics/regulator/reports': typeof LogisticsRegulatorReportsRoute
   '/logistics/regulator/verifications': typeof LogisticsRegulatorVerificationsRoute
   '/marketplace/compliance/$id': typeof MarketplaceComplianceIdRoute
+  '/marketplace/desk/access': typeof MarketplaceDeskAccessRoute
+  '/marketplace/desk/assessments': typeof MarketplaceDeskAssessmentsRoute
+  '/marketplace/desk/institutions': typeof MarketplaceDeskInstitutionsRoute
+  '/marketplace/desk/monitoring': typeof MarketplaceDeskMonitoringRoute
+  '/marketplace/desk/settings': typeof MarketplaceDeskSettingsRoute
   '/marketplace/hub/application': typeof MarketplaceHubApplicationRoute
   '/marketplace/hub/intelligence': typeof MarketplaceHubIntelligenceRoute
   '/marketplace/hub/marketplace': typeof MarketplaceHubMarketplaceRoute
@@ -2660,6 +2734,7 @@ export interface FileRoutesById {
   '/logistics/partner/': typeof LogisticsPartnerIndexRoute
   '/logistics/regulator/': typeof LogisticsRegulatorIndexRoute
   '/marketplace/compliance/': typeof MarketplaceComplianceIndexRoute
+  '/marketplace/desk/': typeof MarketplaceDeskIndexRoute
   '/marketplace/hub/': typeof MarketplaceHubIndexRoute
   '/marketplace/rfqs/': typeof MarketplaceRfqsIndexRoute
   '/mining/applications/': typeof MiningApplicationsIndexRoute
@@ -2684,6 +2759,7 @@ export interface FileRoutesById {
   '/logistics/operator/applications/$companyId': typeof LogisticsOperatorApplicationsCompanyIdRoute
   '/logistics/operator/transport/$movementId': typeof LogisticsOperatorTransportMovementIdRoute
   '/logistics/regulator/transport/$movementId': typeof LogisticsRegulatorTransportMovementIdRoute
+  '/marketplace/desk/applications/$id': typeof MarketplaceDeskApplicationsIdRoute
   '/marketplace/hub/rfqs/$id': typeof MarketplaceHubRfqsIdRoute
   '/marketplace/hub/rfqs/new': typeof MarketplaceHubRfqsNewRoute
   '/marketplace/hub/transactions/$id': typeof MarketplaceHubTransactionsIdRoute
@@ -2697,6 +2773,7 @@ export interface FileRoutesById {
   '/insurance/regulator/institutions/': typeof InsuranceRegulatorInstitutionsIndexRoute
   '/logistics/operator/transport/': typeof LogisticsOperatorTransportIndexRoute
   '/logistics/regulator/transport/': typeof LogisticsRegulatorTransportIndexRoute
+  '/marketplace/desk/applications/': typeof MarketplaceDeskApplicationsIndexRoute
   '/marketplace/hub/rfqs/': typeof MarketplaceHubRfqsIndexRoute
   '/marketplace/hub/transactions/': typeof MarketplaceHubTransactionsIndexRoute
   '/warehousing/partner/applications/': typeof WarehousingPartnerApplicationsIndexRoute
@@ -2879,6 +2956,11 @@ export interface FileRouteTypes {
     | '/logistics/regulator/reports'
     | '/logistics/regulator/verifications'
     | '/marketplace/compliance/$id'
+    | '/marketplace/desk/access'
+    | '/marketplace/desk/assessments'
+    | '/marketplace/desk/institutions'
+    | '/marketplace/desk/monitoring'
+    | '/marketplace/desk/settings'
     | '/marketplace/hub/application'
     | '/marketplace/hub/intelligence'
     | '/marketplace/hub/marketplace'
@@ -2950,6 +3032,7 @@ export interface FileRouteTypes {
     | '/logistics/partner/'
     | '/logistics/regulator/'
     | '/marketplace/compliance/'
+    | '/marketplace/desk/'
     | '/marketplace/hub/'
     | '/marketplace/rfqs/'
     | '/mining/applications/'
@@ -2974,6 +3057,7 @@ export interface FileRouteTypes {
     | '/logistics/operator/applications/$companyId'
     | '/logistics/operator/transport/$movementId'
     | '/logistics/regulator/transport/$movementId'
+    | '/marketplace/desk/applications/$id'
     | '/marketplace/hub/rfqs/$id'
     | '/marketplace/hub/rfqs/new'
     | '/marketplace/hub/transactions/$id'
@@ -2987,6 +3071,7 @@ export interface FileRouteTypes {
     | '/insurance/regulator/institutions/'
     | '/logistics/operator/transport/'
     | '/logistics/regulator/transport/'
+    | '/marketplace/desk/applications/'
     | '/marketplace/hub/rfqs/'
     | '/marketplace/hub/transactions/'
     | '/warehousing/partner/applications/'
@@ -3156,6 +3241,11 @@ export interface FileRouteTypes {
     | '/logistics/regulator/reports'
     | '/logistics/regulator/verifications'
     | '/marketplace/compliance/$id'
+    | '/marketplace/desk/access'
+    | '/marketplace/desk/assessments'
+    | '/marketplace/desk/institutions'
+    | '/marketplace/desk/monitoring'
+    | '/marketplace/desk/settings'
     | '/marketplace/hub/application'
     | '/marketplace/hub/intelligence'
     | '/marketplace/hub/marketplace'
@@ -3227,6 +3317,7 @@ export interface FileRouteTypes {
     | '/logistics/partner'
     | '/logistics/regulator'
     | '/marketplace/compliance'
+    | '/marketplace/desk'
     | '/marketplace/hub'
     | '/marketplace/rfqs'
     | '/mining/applications'
@@ -3251,6 +3342,7 @@ export interface FileRouteTypes {
     | '/logistics/operator/applications/$companyId'
     | '/logistics/operator/transport/$movementId'
     | '/logistics/regulator/transport/$movementId'
+    | '/marketplace/desk/applications/$id'
     | '/marketplace/hub/rfqs/$id'
     | '/marketplace/hub/rfqs/new'
     | '/marketplace/hub/transactions/$id'
@@ -3264,6 +3356,7 @@ export interface FileRouteTypes {
     | '/insurance/regulator/institutions'
     | '/logistics/operator/transport'
     | '/logistics/regulator/transport'
+    | '/marketplace/desk/applications'
     | '/marketplace/hub/rfqs'
     | '/marketplace/hub/transactions'
     | '/warehousing/partner/applications'
@@ -3444,6 +3537,11 @@ export interface FileRouteTypes {
     | '/logistics/regulator/reports'
     | '/logistics/regulator/verifications'
     | '/marketplace/compliance/$id'
+    | '/marketplace/desk/access'
+    | '/marketplace/desk/assessments'
+    | '/marketplace/desk/institutions'
+    | '/marketplace/desk/monitoring'
+    | '/marketplace/desk/settings'
     | '/marketplace/hub/application'
     | '/marketplace/hub/intelligence'
     | '/marketplace/hub/marketplace'
@@ -3515,6 +3613,7 @@ export interface FileRouteTypes {
     | '/logistics/partner/'
     | '/logistics/regulator/'
     | '/marketplace/compliance/'
+    | '/marketplace/desk/'
     | '/marketplace/hub/'
     | '/marketplace/rfqs/'
     | '/mining/applications/'
@@ -3539,6 +3638,7 @@ export interface FileRouteTypes {
     | '/logistics/operator/applications/$companyId'
     | '/logistics/operator/transport/$movementId'
     | '/logistics/regulator/transport/$movementId'
+    | '/marketplace/desk/applications/$id'
     | '/marketplace/hub/rfqs/$id'
     | '/marketplace/hub/rfqs/new'
     | '/marketplace/hub/transactions/$id'
@@ -3552,6 +3652,7 @@ export interface FileRouteTypes {
     | '/insurance/regulator/institutions/'
     | '/logistics/operator/transport/'
     | '/logistics/regulator/transport/'
+    | '/marketplace/desk/applications/'
     | '/marketplace/hub/rfqs/'
     | '/marketplace/hub/transactions/'
     | '/warehousing/partner/applications/'
@@ -4897,6 +4998,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MarketplaceComplianceIdRouteImport
       parentRoute: typeof MarketplaceRoute
     }
+    '/marketplace/desk/': {
+      id: '/marketplace/desk/'
+      path: '/desk'
+      fullPath: '/marketplace/desk/'
+      preLoaderRoute: typeof MarketplaceDeskIndexRouteImport
+      parentRoute: typeof MarketplaceRoute
+    }
+    '/marketplace/desk/access': {
+      id: '/marketplace/desk/access'
+      path: '/desk/access'
+      fullPath: '/marketplace/desk/access'
+      preLoaderRoute: typeof MarketplaceDeskAccessRouteImport
+      parentRoute: typeof MarketplaceRoute
+    }
+    '/marketplace/desk/assessments': {
+      id: '/marketplace/desk/assessments'
+      path: '/desk/assessments'
+      fullPath: '/marketplace/desk/assessments'
+      preLoaderRoute: typeof MarketplaceDeskAssessmentsRouteImport
+      parentRoute: typeof MarketplaceRoute
+    }
+    '/marketplace/desk/institutions': {
+      id: '/marketplace/desk/institutions'
+      path: '/desk/institutions'
+      fullPath: '/marketplace/desk/institutions'
+      preLoaderRoute: typeof MarketplaceDeskInstitutionsRouteImport
+      parentRoute: typeof MarketplaceRoute
+    }
+    '/marketplace/desk/monitoring': {
+      id: '/marketplace/desk/monitoring'
+      path: '/desk/monitoring'
+      fullPath: '/marketplace/desk/monitoring'
+      preLoaderRoute: typeof MarketplaceDeskMonitoringRouteImport
+      parentRoute: typeof MarketplaceRoute
+    }
+    '/marketplace/desk/settings': {
+      id: '/marketplace/desk/settings'
+      path: '/desk/settings'
+      fullPath: '/marketplace/desk/settings'
+      preLoaderRoute: typeof MarketplaceDeskSettingsRouteImport
+      parentRoute: typeof MarketplaceRoute
+    }
     '/marketplace/hub/': {
       id: '/marketplace/hub/'
       path: '/hub'
@@ -5520,6 +5663,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LogisticsRegulatorTransportMovementIdRouteImport
       parentRoute: typeof LogisticsRoute
     }
+    '/marketplace/desk/applications/': {
+      id: '/marketplace/desk/applications/'
+      path: '/desk/applications'
+      fullPath: '/marketplace/desk/applications/'
+      preLoaderRoute: typeof MarketplaceDeskApplicationsIndexRouteImport
+      parentRoute: typeof MarketplaceRoute
+    }
+    '/marketplace/desk/applications/$id': {
+      id: '/marketplace/desk/applications/$id'
+      path: '/desk/applications/$id'
+      fullPath: '/marketplace/desk/applications/$id'
+      preLoaderRoute: typeof MarketplaceDeskApplicationsIdRouteImport
+      parentRoute: typeof MarketplaceRoute
+    }
     '/marketplace/hub/rfqs/': {
       id: '/marketplace/hub/rfqs/'
       path: '/hub/rfqs'
@@ -5891,6 +6048,11 @@ interface MarketplaceRouteChildren {
   MarketplaceTeamRoute: typeof MarketplaceTeamRoute
   MarketplaceIndexRoute: typeof MarketplaceIndexRoute
   MarketplaceComplianceIdRoute: typeof MarketplaceComplianceIdRoute
+  MarketplaceDeskAccessRoute: typeof MarketplaceDeskAccessRoute
+  MarketplaceDeskAssessmentsRoute: typeof MarketplaceDeskAssessmentsRoute
+  MarketplaceDeskInstitutionsRoute: typeof MarketplaceDeskInstitutionsRoute
+  MarketplaceDeskMonitoringRoute: typeof MarketplaceDeskMonitoringRoute
+  MarketplaceDeskSettingsRoute: typeof MarketplaceDeskSettingsRoute
   MarketplaceHubApplicationRoute: typeof MarketplaceHubApplicationRoute
   MarketplaceHubIntelligenceRoute: typeof MarketplaceHubIntelligenceRoute
   MarketplaceHubMarketplaceRoute: typeof MarketplaceHubMarketplaceRoute
@@ -5900,11 +6062,14 @@ interface MarketplaceRouteChildren {
   MarketplaceHubSettingsRoute: typeof MarketplaceHubSettingsRoute
   MarketplaceRfqsIdRoute: typeof MarketplaceRfqsIdRoute
   MarketplaceComplianceIndexRoute: typeof MarketplaceComplianceIndexRoute
+  MarketplaceDeskIndexRoute: typeof MarketplaceDeskIndexRoute
   MarketplaceHubIndexRoute: typeof MarketplaceHubIndexRoute
   MarketplaceRfqsIndexRoute: typeof MarketplaceRfqsIndexRoute
+  MarketplaceDeskApplicationsIdRoute: typeof MarketplaceDeskApplicationsIdRoute
   MarketplaceHubRfqsIdRoute: typeof MarketplaceHubRfqsIdRoute
   MarketplaceHubRfqsNewRoute: typeof MarketplaceHubRfqsNewRoute
   MarketplaceHubTransactionsIdRoute: typeof MarketplaceHubTransactionsIdRoute
+  MarketplaceDeskApplicationsIndexRoute: typeof MarketplaceDeskApplicationsIndexRoute
   MarketplaceHubRfqsIndexRoute: typeof MarketplaceHubRfqsIndexRoute
   MarketplaceHubTransactionsIndexRoute: typeof MarketplaceHubTransactionsIndexRoute
 }
@@ -5921,6 +6086,11 @@ const MarketplaceRouteChildren: MarketplaceRouteChildren = {
   MarketplaceTeamRoute: MarketplaceTeamRoute,
   MarketplaceIndexRoute: MarketplaceIndexRoute,
   MarketplaceComplianceIdRoute: MarketplaceComplianceIdRoute,
+  MarketplaceDeskAccessRoute: MarketplaceDeskAccessRoute,
+  MarketplaceDeskAssessmentsRoute: MarketplaceDeskAssessmentsRoute,
+  MarketplaceDeskInstitutionsRoute: MarketplaceDeskInstitutionsRoute,
+  MarketplaceDeskMonitoringRoute: MarketplaceDeskMonitoringRoute,
+  MarketplaceDeskSettingsRoute: MarketplaceDeskSettingsRoute,
   MarketplaceHubApplicationRoute: MarketplaceHubApplicationRoute,
   MarketplaceHubIntelligenceRoute: MarketplaceHubIntelligenceRoute,
   MarketplaceHubMarketplaceRoute: MarketplaceHubMarketplaceRoute,
@@ -5930,11 +6100,14 @@ const MarketplaceRouteChildren: MarketplaceRouteChildren = {
   MarketplaceHubSettingsRoute: MarketplaceHubSettingsRoute,
   MarketplaceRfqsIdRoute: MarketplaceRfqsIdRoute,
   MarketplaceComplianceIndexRoute: MarketplaceComplianceIndexRoute,
+  MarketplaceDeskIndexRoute: MarketplaceDeskIndexRoute,
   MarketplaceHubIndexRoute: MarketplaceHubIndexRoute,
   MarketplaceRfqsIndexRoute: MarketplaceRfqsIndexRoute,
+  MarketplaceDeskApplicationsIdRoute: MarketplaceDeskApplicationsIdRoute,
   MarketplaceHubRfqsIdRoute: MarketplaceHubRfqsIdRoute,
   MarketplaceHubRfqsNewRoute: MarketplaceHubRfqsNewRoute,
   MarketplaceHubTransactionsIdRoute: MarketplaceHubTransactionsIdRoute,
+  MarketplaceDeskApplicationsIndexRoute: MarketplaceDeskApplicationsIndexRoute,
   MarketplaceHubRfqsIndexRoute: MarketplaceHubRfqsIndexRoute,
   MarketplaceHubTransactionsIndexRoute: MarketplaceHubTransactionsIndexRoute,
 }
