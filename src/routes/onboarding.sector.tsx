@@ -31,7 +31,7 @@ function SectorPage() {
   const selected = sector ?? "mining";
 
   // qualitycontrol.beldium.com only onboards Quality & Control accounts,
-  // warehouse.beldium.com only warehouse operators, processing.beldium.com only
+  // warehousing.beldium.com only warehouse operators, processing.beldium.com only
   // processing companies, export.beldium.com only exporters and
   // finance.beldium.com only financing institutions, insurance.beldium.com
   // only insurance institutions and manufacturing.beldium.com only

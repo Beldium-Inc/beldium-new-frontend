@@ -1,7 +1,7 @@
 // What each address should open, written out by hand on purpose. It repeats
 // src/lib/deployment/map.ts so that a mistake in the map fails a test instead
 // of quietly changing what the tests expect.
-import type { DeployTarget, Group } from "../src/lib/deployment/map";
+import type { DeployTarget, Group, SiteId } from "../src/lib/deployment/map";
 
 export const HOSTS: Record<Group, readonly string[]> = {
   hubs: [
@@ -18,6 +18,19 @@ export const HOSTS: Record<Group, readonly string[]> = {
   money: ["finance.beldium.com", "insurance.beldium.com"],
 };
 export const ALL_HOSTS = Object.values(HOSTS).flat();
+
+/** The address links go to, per site. Each must be the one people really use. */
+export const MAIN_ADDRESS: Record<SiteId, string> = {
+  manufacturing: "manufacturing.beldium.com",
+  processing: "processing.beldium.com",
+  export: "export.beldium.com",
+  warehouse: "warehousing.beldium.com",
+  qualitycontrol: "qualitycontrol.beldium.com",
+  marketplace: "marketplace.beldium.com",
+  compliance: "compliance.beldium.com",
+  finance: "finance.beldium.com",
+  insurance: "insurance.beldium.com",
+};
 
 /** Where a deployment's default hosting address leads. */
 export const HOME: Record<Group, string> = {

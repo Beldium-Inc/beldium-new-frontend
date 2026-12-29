@@ -82,7 +82,7 @@ Existing settings to extend:
 | `COMPLIANCE_PORTAL_ORIGINS` | Add `https://insurance.beldium.com`, `https://manufacturing.beldium.com`, `https://marketplace.beldium.com` |
 | `CORS_ALLOWED_ORIGINS` | Add `https://manufacturing.beldium.com`, `https://marketplace.beldium.com`, `https://insurance.beldium.com`. Remove compliance, finance and insurance only in the last step of section 8 |
 | `CSRF_TRUSTED_ORIGINS` | The same additions |
-| `WAREHOUSING_PORTAL_URL` | `https://warehouse.beldium.com`. The default is `warehousing.beldium.com`, which had no DNS record when checked in December |
+| `WAREHOUSING_PORTAL_URL` | `https://warehousing.beldium.com`, which is the default. Check that the live value is not `warehouse.beldium.com`, which does not work |
 
 The defaults above were read from `core/settings.py`. The live values are UNVERIFIED. When checked in December, the live API refused browser calls from finance, insurance, manufacturing and marketplace.
 

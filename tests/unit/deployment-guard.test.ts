@@ -19,6 +19,7 @@ import {
   DISGUISED_PATHS,
   HOME,
   HOSTS,
+  MAIN_ADDRESS,
   PAGES,
   REFUSED_HOSTS,
 } from "../expected";
@@ -41,6 +42,11 @@ describe("the map", () => {
         .flatMap((site) => [site.host, ...site.aliases]);
       expect(listed.sort()).toEqual([...HOSTS[group]].sort());
     }
+  });
+
+  test("links to the address each site really uses", () => {
+    const hosts = Object.fromEntries(Object.entries(SITES).map(([id, site]) => [id, site.host]));
+    expect(hosts).toEqual(MAIN_ADDRESS);
   });
 
   test("covers every page in src/routes", () => {

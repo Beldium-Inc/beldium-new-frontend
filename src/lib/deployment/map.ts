@@ -68,8 +68,8 @@ export const SITES: Record<SiteId, Site> = {
   },
   warehouse: {
     group: "hubs",
-    host: "warehouse.beldium.com",
-    aliases: ["warehousing.beldium.com"],
+    host: "warehousing.beldium.com",
+    aliases: ["warehouse.beldium.com"],
     local: "warehousing",
     urlVariable: "VITE_WAREHOUSE_SITE_URL",
   },

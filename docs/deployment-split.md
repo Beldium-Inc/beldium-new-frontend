@@ -6,7 +6,7 @@ One repository is deployed three times. Each deployment has its own `DEPLOY_TARG
 
 | Target | Addresses | Release |
 |---|---|---|
-| `hubs` | manufacturing, processing, export, warehouse, qualitycontrol and marketplace, all `.beldium.com`. Also the older `warehousing` and `qac` | Automatic, from `main` |
+| `hubs` | manufacturing, processing, export, warehousing, qualitycontrol and marketplace, all `.beldium.com`. Also the older `warehouse` and `qac` | Automatic, from `main` |
 | `compliance` | `compliance.beldium.com` | By hand |
 | `money` | `finance.beldium.com`, `insurance.beldium.com` | By hand |
 
@@ -29,7 +29,7 @@ Do these in order. The first one matters most.
    | `DEPLOY_ENV` | Preview | `preview` |
 
 2. **Use the right project.** Three Vercel projects build from this repository. Only `beldium-new-frontend` builds the main app and needs these variables. `beldium-new-frontend-clys` builds the logistics portal from `llogisticsportal`, and `miners-portal` builds the Miner Hub from `Beldium-Miner-Hub`. Neither reads them. Tick Production as well as Preview: a green preview does not prove that Production is set.
-3. **Fix `warehouse.beldium.com`.** On 29 December it answered "The deployment could not be found on Vercel", which means no project has that domain. `warehousing.beldium.com` works. The app treats `warehouse.beldium.com` as the main address and links to it, so add it to the project that has `warehousing.beldium.com`.
+3. **The warehouse site is `warehousing.beldium.com`.** It was working on 29 December, and every link goes there. The older `warehouse.beldium.com` is attached to no Vercel project and shows an error. The app still accepts it, so you can add it to the same project if anyone uses it, or leave it.
 4. **Look for addresses that are not in the table at the top.** While you are in that project's domain list, check every production domain. After the merge, any address missing from `src/lib/deployment/map.ts` is refused with a 403. If you find one that people use, tell me before merging.
 
 Set `DEPLOY_ENV` yourself, as above. The build can read Vercel's own `VERCEL_ENV` instead, but if that is ever missing the build assumes production, and preview links are then refused.
