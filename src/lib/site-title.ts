@@ -4,6 +4,7 @@ import { getRequestHost } from "@tanstack/react-start/server";
 import {
   isExportHostname,
   isFinanceHostname,
+  isInsuranceHostname,
   isProcessingHostname,
   isQcHostname,
   isWarehouseHostname,
@@ -21,6 +22,7 @@ const WAREHOUSE = "Beldium Warehouse Operators";
 const PROCESSING = "Beldium Processing";
 const EXPORT_HUB = "Beldium Export Hub";
 const FINANCE = "Beldium Finance Hub";
+const INSURANCE = "Beldium Insurance Hub";
 
 /**
  * A page title for the site the person is on. The pages shared by both sites
@@ -35,5 +37,6 @@ export function siteTitle(title: string): string {
     return title.replace(/Beldium Compliance( Platform)?/, PROCESSING);
   if (isExportHostname(host)) return title.replace(/Beldium Compliance( Platform)?/, EXPORT_HUB);
   if (isFinanceHostname(host)) return title.replace(/Beldium Compliance( Platform)?/, FINANCE);
+  if (isInsuranceHostname(host)) return title.replace(/Beldium Compliance( Platform)?/, INSURANCE);
   return title;
 }

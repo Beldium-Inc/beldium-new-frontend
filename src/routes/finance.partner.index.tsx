@@ -1,22 +1,22 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "@/verticals/finance/app-shell";
-import { ComplianceDashboard } from "@/verticals/finance/compliance-dashboard";
+import { ReviewerSwitch } from "@/verticals/finance/compliance/desk";
+import { DeskOverview } from "@/verticals/finance/compliance/desk";
 
 export const Route = createFileRoute("/finance/partner/")({
-  head: () => ({
-    meta: [{ title: "Oversight dashboard | Beldium Finance Compliance" }],
-  }),
-  component: PartnerDashboardPage,
+  head: () => ({ meta: [{ title: "Finance compliance | Beldium Finance Compliance" }] }),
+  component: Page,
 });
 
-function PartnerDashboardPage() {
+function Page() {
   return (
     <AppShell
       role="partner"
-      title="Finance compliance oversight"
-      subtitle="Review financing institutions, resolve conditions and record verification"
+      title="Finance compliance"
+      subtitle="Independent verification and continuing eligibility of financing institutions"
+      actions={<ReviewerSwitch seat="partner" />}
     >
-      <ComplianceDashboard readOnly={false} />
+      <DeskOverview seat="partner" />
     </AppShell>
   );
 }

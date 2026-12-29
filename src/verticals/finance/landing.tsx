@@ -14,7 +14,7 @@ import {
 
 const STEPS = [
   "Create your account and verify your email.",
-  "Complete the twelve-section institution application.",
+  "Complete the ten-step institution application.",
   "A Beldium finance compliance partner reviews your licensing, capital and AML/CFT evidence.",
   "Answer any conditions they set, with evidence.",
   "Once verified, assess opportunities, draft offers and manage collateral here.",

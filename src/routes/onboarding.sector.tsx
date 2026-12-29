@@ -5,8 +5,10 @@ import { Button } from "@/components/ui/button";
 import {
   exportUrl,
   financeUrl,
+  insuranceUrl,
   isExportHost,
   isFinanceHost,
+  isInsuranceHost,
   isProcessingHost,
   isQcHost,
   isWarehouseHost,
@@ -27,7 +29,8 @@ function SectorPage() {
   // qualitycontrol.beldium.com only onboards Quality & Control accounts,
   // warehouse.beldium.com only warehouse operators, processing.beldium.com only
   // processing companies, export.beldium.com only exporters and
-  // finance.beldium.com only financing institutions: skip the chooser on all five.
+  // finance.beldium.com only financing institutions and insurance.beldium.com
+  // only insurance institutions: skip the chooser on all six.
   const siteSector = isQcHost()
     ? "quality"
     : isWarehouseHost()
@@ -38,7 +41,9 @@ function SectorPage() {
           ? "export"
           : isFinanceHost()
             ? "finance"
-            : null;
+            : isInsuranceHost()
+              ? "insurance"
+              : null;
   React.useEffect(() => {
     if (siteSector) {
       setSector(siteSector);
@@ -134,6 +139,12 @@ function SectorPage() {
         Registering a bank or financing institution?{" "}
         <a href={financeUrl("/onboarding/sector")} className="font-semibold text-brand underline">
           Apply on the Finance Hub
+        </a>
+      </p>
+      <p className="mt-2 text-sm text-muted-foreground">
+        Registering an insurer, broker or other insurance institution?{" "}
+        <a href={insuranceUrl("/onboarding/sector")} className="font-semibold text-brand underline">
+          Apply on the Insurance Hub
         </a>
       </p>
     </AuthShell>

@@ -1,13 +1,22 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect, useState, type ReactNode } from "react";
 import {
+  Activity,
+  ChartColumn,
   ChevronsLeft,
   ChevronsRight,
+  ClipboardCheck,
   ClipboardList,
+  Inbox,
   KeyRound,
+  Landmark,
   LayoutDashboard,
   LogOut,
+  ReceiptText,
   Repeat,
+  Settings,
+  ShieldCheck,
+  Store,
 } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import { useSession } from "@/lib/session";
@@ -30,17 +39,29 @@ export type FinanceRoleId = "operator" | "partner" | "regulator";
 
 const NAV: Record<FinanceRoleId, { to: string; label: string; icon: typeof LayoutDashboard }[]> = {
   operator: [
-    { to: "/finance/operator", label: "Institution workspace", icon: LayoutDashboard },
+    { to: "/finance/operator", label: "Overview", icon: LayoutDashboard },
+    { to: "/finance/operator/marketplace", label: "Marketplace", icon: Store },
+    { to: "/finance/operator/transactions", label: "Transactions", icon: ReceiptText },
+    { to: "/finance/operator/portfolio", label: "Portfolio", icon: ChartColumn },
+    { to: "/finance/operator/compliance", label: "Compliance", icon: ShieldCheck },
+    { to: "/finance/operator/settings", label: "Settings", icon: Settings },
     { to: "/finance/operator/onboarding", label: "Institution application", icon: ClipboardList },
     { to: "/finance/security", label: "Security", icon: KeyRound },
   ],
   partner: [
-    { to: "/finance/partner", label: "Oversight dashboard", icon: LayoutDashboard },
+    { to: "/finance/partner", label: "Overview", icon: LayoutDashboard },
+    { to: "/finance/partner/applications", label: "Applications", icon: Inbox },
+    { to: "/finance/partner/institutions", label: "Institutions", icon: Landmark },
+    { to: "/finance/partner/assessments", label: "Assessments", icon: ClipboardCheck },
+    { to: "/finance/partner/monitoring", label: "Monitoring", icon: Activity },
+    { to: "/finance/partner/settings", label: "Settings", icon: Settings },
     { to: "/finance/partner/onboarding", label: "Firm application", icon: ClipboardList },
     { to: "/finance/security", label: "Security", icon: KeyRound },
   ],
   regulator: [
-    { to: "/finance/regulator", label: "Oversight dashboard", icon: LayoutDashboard },
+    { to: "/finance/regulator", label: "Overview", icon: LayoutDashboard },
+    { to: "/finance/regulator/applications", label: "Institutions", icon: Landmark },
+    { to: "/finance/regulator/monitoring", label: "Monitoring", icon: Activity },
     { to: "/finance/security", label: "Security", icon: KeyRound },
   ],
 };
@@ -245,25 +266,8 @@ export function AppShell({
           ))}
         </nav>
 
-        <main className="mx-auto w-full max-w-[1400px] flex-1 px-6 py-8">
-          <PracticeDataNotice />
-          {children}
-        </main>
+        <main className="mx-auto w-full max-w-[1400px] flex-1 px-6 py-8">{children}</main>
       </div>
     </div>
-  );
-}
-
-/**
- * The finance service is not live yet, so every record in these dashboards is
- * held in this browser tab only. Say so on every page.
- */
-export function PracticeDataNotice() {
-  return (
-    <p className="mb-6 rounded-xl border border-warning/40 bg-warning/10 px-4 py-3 text-xs text-foreground">
-      Practice workspace. The finance service is not live yet, so the institutions, opportunities
-      and records here are sample data held in this browser tab only. Nothing is saved, no money
-      moves and no live verification runs.
-    </p>
   );
 }

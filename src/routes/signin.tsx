@@ -14,6 +14,7 @@ import {
   Ship,
   Store,
   Truck,
+  Umbrella,
   Warehouse,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -38,8 +39,10 @@ import {
   complianceUrl,
   exportUrl,
   financeUrl,
+  insuranceUrl,
   isExportHost,
   isFinanceHost,
+  isInsuranceHost,
   isProcessingHost,
   isQcHost,
   isWarehouseHost,
@@ -108,9 +111,17 @@ const ON_EXPORT_HOST = typeof window !== "undefined" && isExportHost();
 // finance.beldium.com only signs financing institutions in. The compliance
 // partners and regulators who verify them sign in on the compliance site.
 const ON_FINANCE_HOST = typeof window !== "undefined" && isFinanceHost();
+// insurance.beldium.com only signs insurance institutions in. The insurance
+// compliance reviewers and regulators sign in on the compliance site.
+const ON_INSURANCE_HOST = typeof window !== "undefined" && isInsuranceHost();
 // A site with one sector opens straight on it, with no sector chooser.
 const SINGLE_SECTOR_SITE =
-  ON_QC_HOST || ON_WAREHOUSE_HOST || ON_PROCESSING_HOST || ON_EXPORT_HOST || ON_FINANCE_HOST;
+  ON_QC_HOST ||
+  ON_WAREHOUSE_HOST ||
+  ON_PROCESSING_HOST ||
+  ON_EXPORT_HOST ||
+  ON_FINANCE_HOST ||
+  ON_INSURANCE_HOST;
 const COMPLIANCE_VERTICALS: Vertical[] = ON_QC_HOST
   ? ALL_VERTICALS.filter((v) => v.slug === "quality")
   : ON_WAREHOUSE_HOST
@@ -121,13 +132,15 @@ const COMPLIANCE_VERTICALS: Vertical[] = ON_QC_HOST
         ? ALL_VERTICALS.filter((v) => v.slug === "export")
         : ON_FINANCE_HOST
           ? ALL_VERTICALS.filter((v) => v.slug === "finance")
-          : COMPLIANCE_SITE_VERTICALS;
+          : ON_INSURANCE_HOST
+            ? ALL_VERTICALS.filter((v) => v.slug === "insurance")
+            : COMPLIANCE_SITE_VERTICALS;
 const QC_VERTICAL = ALL_VERTICALS.find((v) => v.slug === "quality") ?? null;
 const SITE_VERTICAL = SINGLE_SECTOR_SITE ? (COMPLIANCE_VERTICALS[0] ?? null) : null;
 
 /** The roles this site signs people in to for a sector. */
 function siteRoles(vertical: Vertical) {
-  if (ON_WAREHOUSE_HOST || ON_FINANCE_HOST)
+  if (ON_WAREHOUSE_HOST || ON_FINANCE_HOST || ON_INSURANCE_HOST)
     return vertical.roles.filter((r) => r.id === "operator");
   if (ON_PROCESSING_HOST) return vertical.roles.filter((r) => r.id === "processor");
   if (ON_EXPORT_HOST) return vertical.roles.filter((r) => r.id === "exporter");
@@ -143,6 +156,7 @@ const VERTICAL_ICON: Record<VerticalSlug, React.ElementType> = {
   quality: FlaskConical,
   warehousing: Warehouse,
   finance: Landmark,
+  insurance: Umbrella,
   manufacturing: Factory,
   logistics: Truck,
   marketplace: Store,
@@ -503,7 +517,9 @@ function SignInPage() {
                         ? "Export Hub"
                         : ON_FINANCE_HOST
                           ? "Finance Hub"
-                          : "Compliance Platform"}
+                          : ON_INSURANCE_HOST
+                            ? "Insurance Hub"
+                            : "Compliance Platform"}
               </p>
             </div>
           </Link>
@@ -520,7 +536,9 @@ function SignInPage() {
                       ? "Verified mineral exports, on one record."
                       : ON_FINANCE_HOST
                         ? "Connecting verified mineral transactions to institutional capital"
-                        : "Compliance assurance across the minerals value chain"}
+                        : ON_INSURANCE_HOST
+                          ? "Insurance for verified mineral risk, from pit to port"
+                          : "Compliance assurance across the minerals value chain"}
             </h1>
             <p className="max-w-lg text-sm leading-relaxed text-primary-foreground/75">
               {ON_QC_HOST
@@ -533,7 +551,9 @@ function SignInPage() {
                       ? "Register your exporting organisation, establish compliance readiness, declare mineral consignments and manage export verification from a single Beldium workspace."
                       : ON_FINANCE_HOST
                         ? "Banks, DFIs, credit funds and commodity financiers assess verified mineral collateral, run due diligence and structure facilities, with independent verification by Beldium's finance compliance partners."
-                        : "Beldium verifies operators, interrogates evidence section by section, and issues an independent compliance verification record at every stage, from pit to port."}
+                        : ON_INSURANCE_HOST
+                          ? "Insurers, reinsurers, brokers and insurance professionals underwrite verified mineral cargo, stock and plant risk, issue cover and settle claims, once Beldium's independent insurance compliance desk confirms their eligibility."
+                          : "Beldium verifies operators, interrogates evidence section by section, and issues an independent compliance verification record at every stage, from pit to port."}
             </p>
           </div>
 
@@ -548,7 +568,7 @@ function SignInPage() {
                   ? "Operator role"
                   : ON_EXPORT_HOST
                     ? "Exporter role"
-                    : ON_FINANCE_HOST
+                    : ON_FINANCE_HOST || ON_INSURANCE_HOST
                       ? "Institution role"
                       : "Partner roles",
               ],
@@ -761,6 +781,14 @@ function SignInPage() {
                   </a>
                 </p>
               )}
+              {!SINGLE_SECTOR_SITE && (
+                <p className="mt-2 text-center text-xs text-muted-foreground">
+                  An insurer, broker or insurance professional?{" "}
+                  <a href={insuranceUrl("/signin")} className="font-medium text-brand underline">
+                    Sign in on the Insurance Hub
+                  </a>
+                </p>
+              )}
 
               <p className="mt-7 text-center text-xs text-muted-foreground">
                 New to Beldium?{" "}
@@ -794,7 +822,9 @@ function SignInPage() {
                         ? "Sign in to Beldium Export Hub"
                         : ON_FINANCE_HOST
                           ? "Financing institution sign in"
-                          : picked.name}
+                          : ON_INSURANCE_HOST
+                            ? "Insurance institution sign in"
+                            : picked.name}
               </h2>
               <p className="mt-1 text-sm text-muted-foreground">
                 {serverRoles
@@ -805,7 +835,7 @@ function SignInPage() {
                       ? "Sign in with the account you registered for your processing company."
                       : ON_EXPORT_HOST
                         ? "One sign-in for your exporting organisation. Your workspace adapts to your role and compliance verification status."
-                        : ON_FINANCE_HOST
+                        : ON_FINANCE_HOST || ON_INSURANCE_HOST
                           ? "Sign in with the account you registered for your institution."
                           : "Choose the role you hold, then sign in. You can sign out and switch at any time."}
               </p>
@@ -893,7 +923,7 @@ function SignInPage() {
               >
                 {submitting
                   ? "Signing in…"
-                  : `Sign in to ${ON_WAREHOUSE_HOST ? "your warehouse" : ON_PROCESSING_HOST ? "your processing workspace" : ON_EXPORT_HOST ? "the Export Hub" : ON_FINANCE_HOST ? "your institution" : picked.name}`}
+                  : `Sign in to ${ON_WAREHOUSE_HOST ? "your warehouse" : ON_PROCESSING_HOST ? "your processing workspace" : ON_EXPORT_HOST ? "the Export Hub" : ON_FINANCE_HOST || ON_INSURANCE_HOST ? "your institution" : picked.name}`}
               </Button>
 
               {picked.slug === "governance" ? (
