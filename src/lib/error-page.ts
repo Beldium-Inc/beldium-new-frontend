@@ -28,3 +28,15 @@ export function renderErrorPage(): string {
   </body>
 </html>`;
 }
+
+/** The plain 404 the server sends for a page this address does not have. */
+export function renderNotFoundPage(): string {
+  return renderErrorPage()
+    .replaceAll("This page didn't load", "Page not found")
+    .replace(
+      "Something went wrong on our end. You can try refreshing or head back home.",
+      "The page you're looking for doesn't exist or has been moved.",
+    )
+    .replace('<a class="primary" href="">Try again</a>', "")
+    .replace('class="secondary" href="/"', 'class="primary" href="/"');
+}

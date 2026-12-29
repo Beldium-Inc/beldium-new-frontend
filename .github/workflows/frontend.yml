@@ -24,6 +24,8 @@ jobs:
       # VITE_API_URL is not set. Real deploys set their own value, and the
       # build still refuses to run without one outside CI.
       VITE_API_URL: ${{ vars.VITE_API_URL || 'http://localhost:8000' }}
+      # Every build has to name the sites it serves (src/lib/deployment/map.ts).
+      DEPLOY_TARGET: all
     steps:
       - name: Check out the code
         uses: actions/checkout@v4

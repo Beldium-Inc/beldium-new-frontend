@@ -1,7 +1,9 @@
 import "./lib/error-capture";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
-import { renderErrorPage } from "./lib/error-page";
+import { judge } from "./lib/deployment/guard";
+import { DEPLOY_ENV, DEPLOY_TARGET } from "./lib/deployment/target";
+import { renderErrorPage, renderNotFoundPage } from "./lib/error-page";
 
 type ServerEntry = {
   fetch: (
@@ -95,8 +97,12 @@ function contentSecurityPolicy(nonce: string): string {
 
 function withSecurityHeaders(response: Response, nonce: string): Response {
   const contentType = response.headers.get("content-type") ?? "";
-  if (!contentType.includes("text/html")) return response;
   const secured = new Response(response.body, response);
+  // Nothing this server answers may be kept by a shared cache or a browser:
+  // pages can hold a signed-in person's data. Built files under /assets are
+  // served separately, with their own long cache rule.
+  secured.headers.set("Cache-Control", "private, no-store");
+  if (!contentType.includes("text/html")) return secured;
   secured.headers.set("Content-Security-Policy", contentSecurityPolicy(nonce));
   secured.headers.set("X-Content-Type-Options", "nosniff");
   secured.headers.set("X-Frame-Options", "DENY");
@@ -105,10 +111,47 @@ function withSecurityHeaders(response: Response, nonce: string): Response {
   return secured;
 }
 
+/** The path load balancers call. They use an IP address, so it is answered before the hostname check. */
+const HEALTH_PATH = "/healthz";
+
+// First guard: before any page code runs. src/start.ts and the section layouts
+// ask the same question again.
+function refusal(request: Request): Response | null {
+  const url = new URL(request.url);
+  if (url.pathname === HEALTH_PATH) {
+    return new Response("ok", { headers: { "content-type": "text/plain; charset=utf-8" } });
+  }
+  const verdict = judge({
+    host: request.headers.get("host") ?? url.host,
+    pathname: url.pathname,
+    search: url.search,
+    target: DEPLOY_TARGET,
+    env: DEPLOY_ENV,
+  });
+  if (verdict.kind === "allow") return null;
+  if (verdict.kind === "redirect") {
+    // 307, not 308: browsers remember a permanent redirect, which would
+    // outlive a change of domain.
+    return new Response(null, { status: 307, headers: { location: verdict.location } });
+  }
+  if (verdict.kind === "refuse") {
+    return new Response("This address is not served here.", {
+      status: 403,
+      headers: { "content-type": "text/plain; charset=utf-8" },
+    });
+  }
+  return new Response(renderNotFoundPage(), {
+    status: 404,
+    headers: { "content-type": "text/html; charset=utf-8" },
+  });
+}
+
 export default {
   async fetch(request: Request) {
     const nonce = makeNonce();
     try {
+      const refused = refusal(request);
+      if (refused) return withSecurityHeaders(refused, nonce);
       const handler = await getServerEntry();
       const response = await handler.fetch(request, { context: { nonce } });
       return withSecurityHeaders(await normalizeCatastrophicSsrResponse(response), nonce);
