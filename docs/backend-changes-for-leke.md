@@ -329,6 +329,6 @@ By hand on staging, after step 5:
 | Forwarder | Built, off by default | Sections 4, 5.1, 5.2, 5.3 and 5.5 |
 | Separate sign in for finance and insurance | Comes with the forwarder | Same, plus the origins in section 4 |
 | Code before a decision | Built, off by default | Section 7 |
-| Test that a hub session is refused on compliance and money | Will be marked pending | Section 5.3 with enforcement `on` |
+| Test that a hub session is refused on compliance and money | Marked pending in `tests/unit/api-forwarder.test.ts` | Section 5.3 with enforcement `on` |
 
-One limit to know about: files sent through the forwarder are subject to the hosting provider's size limit. Vercel documents a limit of about 4.5 MB for a request. Compliance application documents already go straight to storage, but other uploads, such as vault, mining and governance files, go through the API. Before step 5 for compliance, please offer the direct upload used by `compliance/direct_uploads.py` for those too, or we move compliance to AWS first.
+One limit to know about: files sent through the forwarder are subject to the hosting provider's size limit. Vercel documents a limit of 4.5 MB for a request. A 20 MiB limit is in public beta and has to be switched on for the project. Compliance application documents already go straight to storage, but other uploads, such as vault, mining and governance files, go through the API. Before step 5 for compliance, please offer the direct upload used by `compliance/direct_uploads.py` for those too, or we move compliance to AWS first.
