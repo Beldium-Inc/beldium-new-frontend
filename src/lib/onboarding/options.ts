@@ -17,6 +17,7 @@ import {
   isFinanceHost,
   isInsuranceHost,
   isManufacturingHost,
+  isMarketplaceHost,
   isProcessingHost,
   isQcHost,
   isWarehouseHost,
@@ -468,6 +469,41 @@ export const MANUFACTURING_INSTITUTION_SIDE: OnboardingDashboard = {
 };
 
 /**
+ * What marketplace.beldium.com offers: buyer institutions (industrial buyers,
+ * manufacturers, offtakers, trading houses). They register their institution
+ * and complete the institutional buyer application inside the Marketplace Hub,
+ * or join an institution already on Beldium.
+ */
+export const MARKETPLACE_INSTITUTION_SIDE: OnboardingDashboard = {
+  key: "applicant",
+  label: "Buyer institution",
+  description:
+    "Industrial buyers, manufacturers, offtakers and trading houses sourcing verified minerals and sector services.",
+  options: [
+    {
+      key: "register",
+      kind: "register",
+      label: "Register a buyer institution",
+      description:
+        "Your institution is not on Beldium yet. Register it, then complete the institutional buyer application. You become its administrator.",
+      role: "participant",
+      org_path: "new",
+      note: "Institution · you become the admin",
+    },
+    {
+      key: "join",
+      kind: "join",
+      label: "Join your institution",
+      description:
+        "Your institution is already on Beldium. Use the join code from your administrator, or the link in your invitation email.",
+      role: "participant-member",
+      org_path: "existing",
+      note: "Your administrator approves your role",
+    },
+  ],
+};
+
+/**
  * Regulators sit above Quality & Control. Labs and Q&C staff sign up on
  * qualitycontrol.beldium.com, which offers no regulator options; regulators
  * sign up on the compliance site, where the Quality & Control oversight entry
@@ -484,6 +520,7 @@ function forThisSite(
   if (isInsuranceHost()) return sector === "insurance" ? [INSURANCE_INSTITUTION_SIDE] : [];
   if (isManufacturingHost())
     return sector === "manufacturing" ? [MANUFACTURING_INSTITUTION_SIDE] : [];
+  if (isMarketplaceHost()) return sector === "marketplace" ? [MARKETPLACE_INSTITUTION_SIDE] : [];
   if (isQcHost()) {
     return dashboards.map((d) => ({
       ...d,

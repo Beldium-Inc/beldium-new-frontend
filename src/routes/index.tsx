@@ -9,10 +9,12 @@ import {
   financeUrl,
   insuranceUrl,
   manufacturingUrl,
+  marketplaceUrl,
   isExportHost,
   isFinanceHost,
   isInsuranceHost,
   isManufacturingHost,
+  isMarketplaceHost,
   isProcessingHost,
   isQcHost,
   isWarehouseHost,
@@ -26,6 +28,7 @@ import { ExportLanding } from "@/verticals/export/landing";
 import { FinanceLanding } from "@/verticals/finance/landing";
 import { InsuranceLanding } from "@/verticals/insurance/landing";
 import { ManufacturingLanding } from "@/verticals/manufacturing/hub/landing";
+import { MarketplaceLanding } from "@/verticals/marketplace/hub/landing";
 import { WarehouseLanding } from "@/verticals/warehousing/landing";
 import { readStoredSession, useSession } from "@/lib/session";
 import { COMPLIANCE_SITE_VERTICALS, homeFor } from "@/lib/verticals";
@@ -95,6 +98,8 @@ function EntryPage() {
   if (isInsuranceHost()) return <InsuranceLanding />;
   // manufacturing.beldium.com is the manufacturing institutions' own front door.
   if (isManufacturingHost()) return <ManufacturingLanding />;
+  // marketplace.beldium.com is the buyer institutions' own front door.
+  if (isMarketplaceHost()) return <MarketplaceLanding />;
   return <ComplianceEntryPage />;
 }
 
@@ -214,6 +219,14 @@ function ComplianceEntryPage() {
               Go to the Manufacturing Hub
             </a>{" "}
             Manufacturing institutions apply and work on their own site.
+          </p>
+
+          <p className="mt-2 text-sm text-muted-foreground">
+            An industrial buyer sourcing minerals?{" "}
+            <a href={marketplaceUrl("/")} className="font-semibold text-brand underline">
+              Go to the Marketplace
+            </a>{" "}
+            Buyer institutions apply and procure on their own site.
           </p>
 
           <div className="mt-12 grid gap-4 sm:grid-cols-3">
