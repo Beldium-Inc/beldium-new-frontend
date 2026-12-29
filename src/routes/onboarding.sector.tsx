@@ -6,9 +6,11 @@ import {
   exportUrl,
   financeUrl,
   insuranceUrl,
+  marketplaceUrl,
   isExportHost,
   isFinanceHost,
   isInsuranceHost,
+  isMarketplaceHost,
   isProcessingHost,
   isQcHost,
   isWarehouseHost,
@@ -43,7 +45,9 @@ function SectorPage() {
             ? "finance"
             : isInsuranceHost()
               ? "insurance"
-              : null;
+              : isMarketplaceHost()
+                ? "marketplace"
+                : null;
   React.useEffect(() => {
     if (siteSector) {
       setSector(siteSector);
@@ -145,6 +149,15 @@ function SectorPage() {
         Registering an insurer, broker or other insurance institution?{" "}
         <a href={insuranceUrl("/onboarding/sector")} className="font-semibold text-brand underline">
           Apply on the Insurance Hub
+        </a>
+      </p>
+      <p className="mt-2 text-sm text-muted-foreground">
+        Registering an industrial buyer or manufacturer?{" "}
+        <a
+          href={marketplaceUrl("/onboarding/sector")}
+          className="font-semibold text-brand underline"
+        >
+          Apply on the Marketplace
         </a>
       </p>
     </AuthShell>

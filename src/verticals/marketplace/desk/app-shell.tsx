@@ -10,7 +10,6 @@ import {
   ClipboardCheck,
   LayoutDashboard,
   LogOut,
-  Repeat,
   Settings,
   Users,
 } from "lucide-react";
@@ -109,7 +108,6 @@ export function AppShell({
   actions?: ReactNode;
   children: (seat: Seat) => ReactNode;
 }) {
-  const { signIn } = useSession();
   const { user } = useAuth();
   const signOut = useSignOut();
   const navigate = useNavigate();
@@ -145,7 +143,6 @@ export function AppShell({
   // The marketplace layout only lets the two desk seats in; this is a guard.
   if (!seat) return null;
 
-  const other: Seat = seat === "operator" ? "assessor" : "operator";
   const name = [user?.first_name, user?.last_name].filter(Boolean).join(" ");
   const initials =
     name
@@ -276,20 +273,6 @@ export function AppShell({
                       Practice: {acting.person[0]} · {acting.person[1]}
                     </DropdownMenuLabel>
                   )}
-                  <DropdownMenuSeparator />
-                  <DropdownMenuLabel className="text-xs uppercase tracking-wide text-muted-foreground">
-                    Switch role
-                  </DropdownMenuLabel>
-                  <DropdownMenuItem
-                    className="gap-2 rounded-lg"
-                    onSelect={() => {
-                      signIn("marketplace", other);
-                      navigate({ to: HOME });
-                    }}
-                  >
-                    <Repeat className="size-4" />
-                    <span className="text-sm">{roleIn("marketplace", other)?.label}</span>
-                  </DropdownMenuItem>
                   <DropdownMenuSeparator />
                   <DropdownMenuItem
                     className="gap-2 rounded-lg"

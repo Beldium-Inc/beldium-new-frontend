@@ -14,6 +14,7 @@ import { QualityProfessionalApplicationFlow } from "@/components/onboarding/Qual
 import { useOnboarding } from "@/lib/onboarding/store";
 import { useSession } from "@/lib/session";
 import { siteTitle } from "@/lib/site-title";
+import { isMarketplaceHost } from "@/lib/hosts";
 
 export const Route = createFileRoute("/onboarding/application")({
   component: ApplicationPage,
@@ -55,6 +56,12 @@ function ApplicationPage() {
   if (sector === "finance") return <FinanceApplicationHandoff role={role} />;
   if (sector === "insurance" && (role === "participant" || role === "participant-member"))
     return <InsuranceApplicationHandoff joining={role === "participant-member"} />;
+  if (
+    sector === "marketplace" &&
+    isMarketplaceHost() &&
+    (role === "participant" || role === "participant-member")
+  )
+    return <MarketplaceApplicationHandoff joining={role === "participant-member"} />;
   if (role === "independent") return <ProfessionalApplicationFlow />;
   // Regulators ask for read-only access (BE-O5); an officer joins their agency by code.
   if (role === "regulator-org") return <RegulatorAccessRequest />;
@@ -124,6 +131,29 @@ function FinanceApplicationHandoff({ role }: { role: string | null }) {
     <AuthShell eyebrow="Finance Application" title="Opening your application" width="lg">
       <p className="flex items-center gap-2 text-sm text-muted-foreground">
         <Loader2 className="size-4 animate-spin" /> Taking you to your finance workspace.
+      </p>
+    </AuthShell>
+  );
+}
+
+/**
+ * The institutional buyer application (IBAR) has no API yet (see the
+ * marketplace back end list for Leke, from item 123), so a verified buyer
+ * institution account on marketplace.beldium.com is opened on its institution
+ * seat and fills in its application inside the Marketplace Hub, where the
+ * draft is held in the browser until that API exists.
+ */
+function MarketplaceApplicationHandoff({ joining }: { joining: boolean }) {
+  const { signIn } = useSession();
+  const navigate = useNavigate();
+  React.useEffect(() => {
+    signIn("marketplace", "institution");
+    navigate({ to: "/marketplace/hub/application", replace: true });
+  }, [joining, signIn, navigate]);
+  return (
+    <AuthShell eyebrow="Buyer Application" title="Opening your application" width="lg">
+      <p className="flex items-center gap-2 text-sm text-muted-foreground">
+        <Loader2 className="size-4 animate-spin" /> Taking you to the Marketplace.
       </p>
     </AuthShell>
   );
