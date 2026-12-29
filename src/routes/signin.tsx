@@ -45,6 +45,7 @@ import {
   isFinanceHost,
   isInsuranceHost,
   isManufacturingHost,
+  isMarketplaceHost,
   isProcessingHost,
   isQcHost,
   isWarehouseHost,
@@ -119,6 +120,9 @@ const ON_INSURANCE_HOST = typeof window !== "undefined" && isInsuranceHost();
 // manufacturing.beldium.com only signs manufacturing institutions in. The
 // manufacturing compliance professionals and regulators sign in on the compliance site.
 const ON_MANUFACTURING_HOST = typeof window !== "undefined" && isManufacturingHost();
+// marketplace.beldium.com signs buyers, offtakers and OEMs in. Marketplace
+// compliance operators sign in on the compliance site.
+const ON_MARKETPLACE_HOST = typeof window !== "undefined" && isMarketplaceHost();
 // Institution hubs: one sector, institutions only.
 const ON_INSTITUTION_HUB = ON_FINANCE_HOST || ON_INSURANCE_HOST || ON_MANUFACTURING_HOST;
 // A site with one sector opens straight on it, with no sector chooser.
@@ -129,7 +133,8 @@ const SINGLE_SECTOR_SITE =
   ON_EXPORT_HOST ||
   ON_FINANCE_HOST ||
   ON_INSURANCE_HOST ||
-  ON_MANUFACTURING_HOST;
+  ON_MANUFACTURING_HOST ||
+  ON_MARKETPLACE_HOST;
 const COMPLIANCE_VERTICALS: Vertical[] = ON_QC_HOST
   ? ALL_VERTICALS.filter((v) => v.slug === "quality")
   : ON_WAREHOUSE_HOST
@@ -144,7 +149,9 @@ const COMPLIANCE_VERTICALS: Vertical[] = ON_QC_HOST
             ? ALL_VERTICALS.filter((v) => v.slug === "insurance")
             : ON_MANUFACTURING_HOST
               ? ALL_VERTICALS.filter((v) => v.slug === "manufacturing")
-              : COMPLIANCE_SITE_VERTICALS;
+              : ON_MARKETPLACE_HOST
+                ? ALL_VERTICALS.filter((v) => v.slug === "marketplace")
+                : COMPLIANCE_SITE_VERTICALS;
 const QC_VERTICAL = ALL_VERTICALS.find((v) => v.slug === "quality") ?? null;
 const SITE_VERTICAL = SINGLE_SECTOR_SITE ? (COMPLIANCE_VERTICALS[0] ?? null) : null;
 
@@ -154,6 +161,7 @@ function siteRoles(vertical: Vertical) {
     return vertical.roles.filter((r) => r.id === "operator");
   if (ON_PROCESSING_HOST) return vertical.roles.filter((r) => r.id === "processor");
   if (ON_EXPORT_HOST) return vertical.roles.filter((r) => r.id === "exporter");
+  if (ON_MARKETPLACE_HOST) return vertical.roles.filter((r) => r.id !== "operator");
   return signInRoles(vertical);
 }
 
@@ -531,7 +539,9 @@ function SignInPage() {
                             ? "Insurance Hub"
                             : ON_MANUFACTURING_HOST
                               ? "Manufacturing Hub"
-                              : "Compliance Platform"}
+                              : ON_MARKETPLACE_HOST
+                                ? "Marketplace"
+                                : "Compliance Platform"}
               </p>
             </div>
           </Link>

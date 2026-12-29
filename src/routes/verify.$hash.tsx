@@ -1,3 +1,4 @@
+import { requireServedHere } from "@/lib/deployment/route-guard";
 import { createFileRoute, useParams } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { BadgeCheck, ShieldAlert } from "lucide-react";
@@ -7,6 +8,7 @@ import { ApiError } from "@/lib/api/errors";
 import { verifyCertificate } from "@/lib/api/quality";
 
 export const Route = createFileRoute("/verify/$hash")({
+  beforeLoad: requireServedHere,
   ssr: false,
   head: () => ({
     meta: [

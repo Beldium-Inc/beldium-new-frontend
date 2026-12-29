@@ -1,3 +1,4 @@
+import { requireServedHere } from "@/lib/deployment/route-guard";
 import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
 import { useEffect } from "react";
 
@@ -7,6 +8,7 @@ import { useSession } from "@/lib/session";
 import { useSignOut } from "@/lib/sign-out";
 
 export const Route = createFileRoute("/quality")({
+  beforeLoad: requireServedHere,
   head: () => ({
     meta: [
       { title: "Beldium Quality & Control" },

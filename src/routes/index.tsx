@@ -12,6 +12,7 @@ import {
   isExportHost,
   isFinanceHost,
   isInsuranceHost,
+  isMarketplaceHost,
   isManufacturingHost,
   isProcessingHost,
   isQcHost,
@@ -38,10 +39,12 @@ export const Route = createFileRoute("/")({
   // beforeLoad runs in the browser), straight to where the person belongs, so
   // the compliance landing page never flashes up first.
   beforeLoad: () => {
-    if (!isQcHost()) return;
+    // The marketplace has no landing page of its own yet, so it does the same.
+    const slug = isQcHost() ? "quality" : isMarketplaceHost() ? "marketplace" : null;
+    if (!slug) return;
     const session = readStoredSession();
     throw redirect({
-      to: session?.vertical === "quality" ? "/quality/dashboard" : "/signin",
+      to: session?.vertical === slug ? `/${slug}/dashboard` : "/signin",
       replace: true,
     });
   },
@@ -82,19 +85,20 @@ const highlights = [
   },
 ];
 
+// Only the landing pages of this build's own group are kept: the build replaces
+// __DEPLOY_TARGET__ with a fixed value, so the other branches and the pages
+// they import are dropped.
+const HUBS = __DEPLOY_TARGET__ === "all" || __DEPLOY_TARGET__ === "hubs";
+const MONEY = __DEPLOY_TARGET__ === "all" || __DEPLOY_TARGET__ === "money";
+
+/** Each sector site has its own front door. Everywhere else is the compliance platform. */
 function EntryPage() {
-  // warehouse.beldium.com is the warehouse operators' own front door.
-  if (isWarehouseHost()) return <WarehouseLanding />;
-  // processing.beldium.com is the processing companies' own front door.
-  if (isProcessingHost()) return <ProcessingLanding />;
-  // export.beldium.com is the exporters' own front door (the Export Hub).
-  if (isExportHost()) return <ExportLanding />;
-  // finance.beldium.com is the financing institutions' own front door.
-  if (isFinanceHost()) return <FinanceLanding />;
-  // insurance.beldium.com is the insurance institutions' own front door.
-  if (isInsuranceHost()) return <InsuranceLanding />;
-  // manufacturing.beldium.com is the manufacturing institutions' own front door.
-  if (isManufacturingHost()) return <ManufacturingLanding />;
+  if (HUBS && isWarehouseHost()) return <WarehouseLanding />;
+  if (HUBS && isProcessingHost()) return <ProcessingLanding />;
+  if (HUBS && isExportHost()) return <ExportLanding />;
+  if (HUBS && isManufacturingHost()) return <ManufacturingLanding />;
+  if (MONEY && isFinanceHost()) return <FinanceLanding />;
+  if (MONEY && isInsuranceHost()) return <InsuranceLanding />;
   return <ComplianceEntryPage />;
 }
 

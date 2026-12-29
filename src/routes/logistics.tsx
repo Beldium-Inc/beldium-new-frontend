@@ -1,3 +1,4 @@
+import { requireServedHere } from "@/lib/deployment/route-guard";
 import { createFileRoute, Outlet, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
@@ -17,6 +18,7 @@ import {
 } from "@/lib/onboarding/setup";
 
 export const Route = createFileRoute("/logistics")({
+  beforeLoad: requireServedHere,
   head: () => ({
     meta: [
       { title: "Beldium Logistics Compliance" },

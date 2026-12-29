@@ -11,6 +11,7 @@ import {
   isFinanceHost,
   isInsuranceHost,
   isManufacturingHost,
+  isMarketplaceHost,
   isProcessingHost,
   isQcHost,
   isWarehouseHost,
@@ -48,7 +49,9 @@ function SectorPage() {
               ? "insurance"
               : isManufacturingHost()
                 ? "manufacturing"
-                : null;
+                : isMarketplaceHost()
+                  ? "marketplace"
+                  : null;
   React.useEffect(() => {
     if (siteSector) {
       setSector(siteSector);

@@ -1,3 +1,4 @@
+import { requireServedHere } from "@/lib/deployment/route-guard";
 import { createFileRoute, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
 
@@ -11,6 +12,7 @@ import { GovernanceShell } from "@/verticals/governance/shell";
 const OPEN_PATHS = ["/governance/invitation", "/governance/request-access"];
 
 export const Route = createFileRoute("/governance")({
+  beforeLoad: requireServedHere,
   head: () => ({
     meta: [
       { title: "Beldium Governance & Risk" },
