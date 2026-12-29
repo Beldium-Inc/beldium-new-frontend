@@ -1,22 +1,22 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { AppShell } from "@/verticals/finance/app-shell";
-import { BeldiumOnboarding } from "@/verticals/finance/onboarding";
+import { RoleSwitch } from "@/verticals/finance/hub/overview";
+import { InstitutionApplication } from "@/verticals/finance/hub/application";
 
 export const Route = createFileRoute("/finance/operator/onboarding")({
-  head: () => ({
-    meta: [{ title: "Institution application | Beldium Finance Hub" }],
-  }),
-  component: InstitutionOnboardingPage,
+  head: () => ({ meta: [{ title: "Institution application | Beldium Finance Hub" }] }),
+  component: Page,
 });
 
-function InstitutionOnboardingPage() {
+function Page() {
   return (
     <AppShell
       role="operator"
       title="Institution application"
-      subtitle="Twelve sections reviewed by an independent finance compliance partner"
+      subtitle="Ten steps, then independent review by Beldium compliance"
+      actions={<RoleSwitch />}
     >
-      <BeldiumOnboarding platform="finance" />
+      <InstitutionApplication />
     </AppShell>
   );
 }
