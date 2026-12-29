@@ -1,3 +1,4 @@
+import { SITES } from "@/lib/deployment/map";
 import * as React from "react";
 import { Link, useSearch } from "@tanstack/react-router";
 import { Lock } from "lucide-react";
@@ -83,7 +84,7 @@ function Picker({ ctx }: { ctx: ReviewerContext }) {
       />
       <PracticeBanner>
         Operator applications here are held in this browser. A processing company registering on
-        processing.beldium.com does not appear here until the processing API stores operator
+        {SITES.processing.host} does not appear here until the processing API stores operator
         applications; the sample company Ilesa Mineral Processing Ltd is here to work on.
       </PracticeBanner>
       <ReviewerSwitcher ctx={ctx} />

@@ -1,3 +1,4 @@
+import { SITES } from "@/lib/deployment/map";
 import * as React from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Building2, ClipboardList, Warehouse } from "lucide-react";
@@ -57,8 +58,7 @@ const SURFACE_NOTES: Record<QueueSurface, string> = {
   requests: "Information requests raised by reviewers and the operators' responses.",
 };
 
-const PRACTICE_NOTE =
-  "These records are held in this browser on the compliance site until the warehousing API stores them. Operators register on warehousing.beldium.com, so their practice applications do not reach this queue yet; the sample operator, Sahel Minerals Storage Ltd, is here to review.";
+const PRACTICE_NOTE = `These records are held in this browser on the compliance site until the warehousing API stores them. Operators register on ${SITES.warehouse.host}, so their practice applications do not reach this queue yet; the sample operator, Sahel Minerals Storage Ltd, is here to review.`;
 
 /** The review queue, seen through one surface of the verification engine. */
 export function VerificationQueue({ surface }: { surface: QueueSurface }) {

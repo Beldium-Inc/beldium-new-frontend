@@ -1,3 +1,4 @@
+import { SITES } from "@/lib/deployment/map";
 import * as React from "react";
 import { ArrowLeft, ArrowRight, Check, Plus, Save, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -164,8 +165,8 @@ export function OperatorApplicationWizard({
   return (
     <div className="space-y-6">
       <PracticeBanner>
-        This application is held in this browser on warehousing.beldium.com until the warehousing
-        API stores it, so a reviewer on the compliance site does not see it yet. Use details you are
+        This application is held in this browser on {SITES.warehouse.host} until the warehousing API
+        stores it, so a reviewer on the compliance site does not see it yet. Use details you are
         happy to re-enter. No files are uploaded; evidence is declared by reference.
       </PracticeBanner>
 

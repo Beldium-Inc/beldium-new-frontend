@@ -1,3 +1,4 @@
+import { SITES } from "@/lib/deployment/map";
 import * as React from "react";
 import { ClipboardCheck, FileText, ShieldCheck } from "lucide-react";
 
@@ -58,8 +59,8 @@ export function OperatorApplicationStatus({
   return (
     <div className="space-y-6">
       <PracticeBanner>
-        This application is held in this browser on warehousing.beldium.com until the warehousing
-        API stores it. Compliance decisions remain independent; no government licence or approval is
+        This application is held in this browser on {SITES.warehouse.host} until the warehousing API
+        stores it. Compliance decisions remain independent; no government licence or approval is
         issued.
       </PracticeBanner>
 
