@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { toast } from "sonner";
-import { AppShell } from "@/verticals/warehousing/app-shell";
-import { Panel } from "@/verticals/warehousing/compliance-ui";
-import { useDemo } from "@/verticals/warehousing/store";
+import { AppShell } from "@/shared/sectors/warehousing/app-shell";
+import { Panel } from "@/shared/sectors/warehousing/compliance-ui";
+import { useDemo } from "@/shared/sectors/warehousing/store";
 import { useWarehousingReports } from "@/lib/api/warehousing-queries";
 import { Button } from "@/components/ui/button";
 

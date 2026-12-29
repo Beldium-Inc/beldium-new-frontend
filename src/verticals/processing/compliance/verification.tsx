@@ -1,10 +1,11 @@
+import { SITES } from "@/lib/deployment/map";
 import * as React from "react";
 import { Link, useSearch } from "@tanstack/react-router";
 import { Lock } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { PageHeader, Panel } from "@/verticals/processing/bpc";
+import { PageHeader, Panel } from "@/shared/sectors/processing/bpc";
 import {
   DECISIONS,
   EVIDENCE_GROUPS,
@@ -19,8 +20,8 @@ import {
   type DecisionScope,
   type PracticeDb,
   type VerificationRecord,
-} from "@/verticals/processing/practice/data";
-import { audit, mutate } from "@/verticals/processing/practice/store";
+} from "@/shared/sectors/processing/practice/data";
+import { audit, mutate } from "@/shared/sectors/processing/practice/store";
 import {
   DataTable,
   Loading,
@@ -30,7 +31,7 @@ import {
   StatusPill,
   TextAreaField,
   TextField,
-} from "@/verticals/processing/practice/ui";
+} from "@/shared/sectors/processing/practice/ui";
 import { useReviewer, type ReviewerContext } from "./reviewer";
 import { ReviewerSwitcher } from "./reviewer-switcher";
 
@@ -83,7 +84,7 @@ function Picker({ ctx }: { ctx: ReviewerContext }) {
       />
       <PracticeBanner>
         Operator applications here are held in this browser. A processing company registering on
-        processing.beldium.com does not appear here until the processing API stores operator
+        {SITES.processing.host} does not appear here until the processing API stores operator
         applications; the sample company Ilesa Mineral Processing Ltd is here to work on.
       </PracticeBanner>
       <ReviewerSwitcher ctx={ctx} />

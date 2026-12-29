@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AppShell } from "@/verticals/finance/app-shell";
+import { AppShell } from "@/shared/sectors/finance/app-shell";
 import { ReviewerSwitch } from "@/verticals/finance/compliance/desk";
 import { DeskMonitoring } from "@/verticals/finance/compliance/desk";
 

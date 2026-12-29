@@ -1,5 +1,6 @@
-import { API_ORIGIN, apiUrl } from "./config";
-import { apiErrorFromBody, networkError } from "./errors";
+import { STAFF_STEP_UP } from "@/lib/deployment/target";
+import { API_ORIGIN, API_PREFIX, apiUrl, browserApiOrigin } from "./config";
+import { ApiError, apiErrorFromBody, networkError } from "./errors";
 import {
   accessExpiresAt,
   expireSession,
@@ -166,18 +167,42 @@ export async function apiFetch<T>(path: string, options: RequestOptions = {}): P
     }
   };
 
-  let response = await send(auth ? (readTokens()?.access ?? null) : null);
+  const attempt = async (): Promise<T> => {
+    let response = await send(auth ? (readTokens()?.access ?? null) : null);
 
-  if (response.status === 401 && auth && hasSession()) {
-    const outcome = await refreshAccessToken();
-    if (outcome.status === "refreshed") response = await send(outcome.tokens.access);
+    if (response.status === 401 && auth && hasSession()) {
+      const outcome = await refreshAccessToken();
+      if (outcome.status === "refreshed") response = await send(outcome.tokens.access);
+    }
+
+    if (response.status === 204 || response.status === 205) return undefined as T;
+
+    const payload = await readBody(response);
+    if (!response.ok) throw apiErrorFromBody(payload, response.status);
+    return payload as T;
+  };
+
+  try {
+    return await attempt();
+  } catch (error) {
+    // A decision that needs a fresh authenticator code. The API refuses before
+    // saving anything, so the same request can be sent again, once.
+    if (STAFF_STEP_UP && stepUpPrompt && isStepUpRequired(error) && (await stepUpPrompt())) {
+      return attempt();
+    }
+    throw error;
   }
+}
 
-  if (response.status === 204 || response.status === 205) return undefined as T;
+let stepUpPrompt: (() => Promise<boolean>) | null = null;
 
-  const payload = await readBody(response);
-  if (!response.ok) throw apiErrorFromBody(payload, response.status);
-  return payload as T;
+/** Set by the code dialog. Resolves true once the API has accepted a code. */
+export function setStepUpPrompt(prompt: (() => Promise<boolean>) | null): void {
+  stepUpPrompt = prompt;
+}
+
+function isStepUpRequired(error: unknown): boolean {
+  return error instanceof ApiError && error.code === "step_up_required";
 }
 
 /**
@@ -186,7 +211,8 @@ export async function apiFetch<T>(path: string, options: RequestOptions = {}): P
  * arrive unauthenticated; this sends the token, retries once after a refresh,
  * and hands back something the caller can turn into an object URL.
  */
-export async function apiFetchBlob(url: string, signal?: AbortSignal): Promise<Blob> {
+export async function apiFetchBlob(address: string, signal?: AbortSignal): Promise<Blob> {
+  const url = throughForwarder(address);
   // The URL comes from an API answer, but it is still only an address: the
   // sign in token goes to the API's own origin and nowhere else.
   const toApi = isApiOrigin(url);
@@ -212,12 +238,21 @@ export async function apiFetchBlob(url: string, signal?: AbortSignal): Promise<B
   return response.blob();
 }
 
-/** True when `url` is on the API's own origin (scheme, host and port). */
+/** File addresses in API answers name the API itself. With the forwarder on, they go through it. */
+function throughForwarder(url: string): string {
+  const own = browserApiOrigin();
+  return url.startsWith(`${API_ORIGIN}${API_PREFIX}/`) ? own + url.slice(API_ORIGIN.length) : url;
+}
+
+/** True when `url` is where API calls go (scheme, host and port), so it may carry the token. */
 function isApiOrigin(url: string): boolean {
   try {
     // A relative address goes to this page's own server, not the API.
     const base = typeof window !== "undefined" ? window.location.href : undefined;
-    return new URL(url, base).origin === new URL(API_ORIGIN).origin;
+    const target = new URL(url, base);
+    if (target.origin !== new URL(browserApiOrigin()).origin) return false;
+    // On this site's own address, only the forwarded paths reach the API.
+    return browserApiOrigin() === API_ORIGIN || target.pathname.startsWith(`${API_PREFIX}/`);
   } catch {
     return false;
   }

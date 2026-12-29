@@ -1,7 +1,7 @@
 import * as React from "react";
 
 import { Button } from "@/components/ui/button";
-import { PageHeader, Panel } from "@/verticals/processing/bpc";
+import { PageHeader, Panel } from "@/shared/sectors/processing/bpc";
 import {
   SAMPLE_ASSIGNMENTS,
   authorizedFacilities,
@@ -12,9 +12,9 @@ import {
   type Batch,
   type Intake,
   type Output,
-} from "@/verticals/processing/practice/data";
+} from "@/shared/sectors/processing/practice/data";
 import { usePracticeOperator } from "@/verticals/processing/practice/operator";
-import { audit, mutate, SELF_ID } from "@/verticals/processing/practice/store";
+import { audit, mutate, SELF_ID } from "@/shared/sectors/processing/practice/store";
 import {
   DataTable,
   Loading,
@@ -23,7 +23,7 @@ import {
   SelectField,
   StatusPill,
   TextField,
-} from "@/verticals/processing/practice/ui";
+} from "@/shared/sectors/processing/practice/ui";
 
 // Intake, production batches and output lots. Only facilities with a final
 // Verified or Conditionally Eligible decision may record operations, and only

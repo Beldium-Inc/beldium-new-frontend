@@ -2,10 +2,10 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
 import { Sparkles } from "lucide-react";
-import { AppShell, Button, DemoNote, SectionCard } from "@/verticals/marketplace/AppShell";
-import { StatusBadge } from "@/verticals/marketplace/StatusBadge";
+import { AppShell, Button, DemoNote, SectionCard } from "@/shared/sectors/marketplace/AppShell";
+import { StatusBadge } from "@/shared/sectors/marketplace/StatusBadge";
 import { Input } from "@/components/ui/input";
-import { fmtDate, fmtTonnes, useDemo } from "@/verticals/marketplace/store";
+import { fmtDate, fmtTonnes, useDemo } from "@/shared/sectors/marketplace/store";
 
 export const Route = createFileRoute("/marketplace/rfqs/")({
   head: () => ({

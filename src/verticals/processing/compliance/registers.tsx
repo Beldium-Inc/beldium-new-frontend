@@ -1,6 +1,7 @@
+import { SITES } from "@/lib/deployment/map";
 import { Link } from "@tanstack/react-router";
 
-import { PageHeader } from "@/verticals/processing/bpc";
+import { PageHeader } from "@/shared/sectors/processing/bpc";
 import {
   allMethods,
   applicableRequirements,
@@ -9,23 +10,22 @@ import {
   statusFor,
   type OperatorApplication,
   type PracticeDb,
-} from "@/verticals/processing/practice/data";
-import { usePracticeDb } from "@/verticals/processing/practice/store";
+} from "@/shared/sectors/processing/practice/data";
+import { usePracticeDb } from "@/shared/sectors/processing/practice/store";
 import {
   DataTable,
   Loading,
   NamedRef,
   PracticeBanner,
   StatusPill,
-} from "@/verticals/processing/practice/ui";
+} from "@/shared/sectors/processing/practice/ui";
 
 // Read-only registers over the practice operator applications, for the
 // compliance desk and regulators: operators, facilities, documents and
 // information requests. The prototype listed these screens without content;
 // they read the same records the verification engine writes.
 
-const PRACTICE_NOTE =
-  "Operator applications here are held in this browser. Applications made on processing.beldium.com appear once the processing API stores them.";
+const PRACTICE_NOTE = `Operator applications here are held in this browser. Applications made on ${SITES.processing.host} appear once the processing API stores them.`;
 
 function submitted(db: PracticeDb): [string, OperatorApplication][] {
   return Object.entries(db.applications).filter(([, a]) => a.status !== "Draft");

@@ -2,7 +2,7 @@ import * as React from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { Plus } from "lucide-react";
-import { AppShell } from "@/verticals/quality/shell";
+import { AppShell } from "@/shared/sectors/quality/shell";
 import {
   EmptyState,
   PageHeader,
@@ -11,11 +11,11 @@ import {
   Stat,
   StatusPill,
   Surface,
-} from "@/verticals/quality/ui";
-import { useBeldium } from "@/verticals/quality/store";
-import { usePendingActions } from "@/verticals/quality/pending-actions";
-import { ReasonDialog } from "@/verticals/quality/reason-dialog";
-import type { NonConformity } from "@/verticals/quality/types";
+} from "@/shared/sectors/quality/ui";
+import { useBeldium } from "@/shared/sectors/quality/store";
+import { usePendingActions } from "@/shared/sectors/quality/pending-actions";
+import { ReasonDialog } from "@/shared/sectors/quality/reason-dialog";
+import type { NonConformity } from "@/shared/sectors/quality/types";
 
 export const Route = createFileRoute("/quality/nonconformities")({
   head: () => ({

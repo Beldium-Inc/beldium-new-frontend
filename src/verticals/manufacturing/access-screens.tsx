@@ -39,8 +39,14 @@ import {
   validAccess,
   type Account,
   type Classification,
-} from "./access";
-import { APPROVER, COMPETENCY_OFFICER, HEAD, ROLES, type Role } from "./domain";
+} from "@/shared/sectors/manufacturing/access";
+import {
+  APPROVER,
+  COMPETENCY_OFFICER,
+  HEAD,
+  ROLES,
+  type Role,
+} from "@/shared/sectors/manufacturing/domain";
 import {
   acceptInvitation,
   approveProfessional,
@@ -65,7 +71,7 @@ import {
   useDesk,
   withdrawMine,
   type Result,
-} from "./store";
+} from "@/shared/sectors/manufacturing/store";
 import { OutOfScope, RoleBar, pickTab } from "./desk";
 import {
   ActionDialog,
@@ -77,7 +83,7 @@ import {
   StatusPill,
   TabBar,
   report,
-} from "./ui";
+} from "@/shared/sectors/manufacturing/ui";
 
 // Professional access for manufacturing compliance personnel, ported from
 // dist/access.js. The prototype's sign in, passwords and codes are left out:

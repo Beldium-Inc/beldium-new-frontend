@@ -22,9 +22,9 @@ import {
   ScoreBar,
   RiskBadge,
   statusTone,
-} from "@/verticals/processing/bpc";
-import { useAppState } from "@/verticals/processing/store";
-import { processingTypeLabel } from "@/verticals/processing/domain";
+} from "@/shared/sectors/processing/bpc";
+import { useAppState } from "@/shared/sectors/processing/store";
+import { processingTypeLabel } from "@/shared/sectors/processing/domain";
 
 export const Route = createFileRoute("/processing/dashboard")({
   head: () => ({

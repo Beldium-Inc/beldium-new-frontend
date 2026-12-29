@@ -2,15 +2,15 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import * as React from "react";
 import { toast } from "sonner";
 import { AlertTriangle, CheckCircle2, CircleDashed, XCircle } from "lucide-react";
-import { AppShell } from "@/verticals/export/AppShell";
-import { useStore } from "@/verticals/export/store";
+import { AppShell } from "@/shared/sectors/export/AppShell";
+import { useStore } from "@/shared/sectors/export/store";
 import {
   ApplicationStatusPill,
   DisclaimerNote,
   FieldGrid,
   Panel,
   Pill,
-} from "@/verticals/export/ui-kit";
+} from "@/shared/sectors/export/ui-kit";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";

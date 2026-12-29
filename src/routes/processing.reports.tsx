@@ -1,9 +1,9 @@
 import * as React from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Download, FileText, Loader2, X } from "lucide-react";
-import { Panel, PanelHeader, PageHeader, Pill } from "@/verticals/processing/bpc";
-import { useAppState } from "@/verticals/processing/store";
-import { type ReportItem } from "@/verticals/processing/domain";
+import { Panel, PanelHeader, PageHeader, Pill } from "@/shared/sectors/processing/bpc";
+import { useAppState } from "@/shared/sectors/processing/store";
+import { type ReportItem } from "@/shared/sectors/processing/domain";
 import type { ReportKind, ReportPeriod } from "@/lib/api/processing";
 import { cn } from "@/lib/utils";
 

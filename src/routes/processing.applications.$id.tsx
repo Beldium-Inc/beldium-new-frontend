@@ -24,8 +24,8 @@ import {
   RegisterState,
   ScoreBar,
   statusTone,
-} from "@/verticals/processing/bpc";
-import { useAppState, useApplicationDetail } from "@/verticals/processing/store";
+} from "@/shared/sectors/processing/bpc";
+import { useAppState, useApplicationDetail } from "@/shared/sectors/processing/store";
 import {
   PROCESSING_TYPES,
   SECTIONS,
@@ -34,7 +34,7 @@ import {
   type DocItem,
   type ReviewState,
   type SectionKey,
-} from "@/verticals/processing/domain";
+} from "@/shared/sectors/processing/domain";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/processing/applications/$id")({

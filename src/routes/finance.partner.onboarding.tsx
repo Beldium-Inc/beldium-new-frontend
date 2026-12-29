@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AppShell } from "@/verticals/finance/app-shell";
+import { AppShell } from "@/shared/sectors/finance/app-shell";
 import { BeldiumOnboarding } from "@/verticals/finance/onboarding";
-import { PracticeBanner } from "@/verticals/finance/kit";
+import { PracticeBanner } from "@/shared/sectors/finance/kit";
 
 export const Route = createFileRoute("/finance/partner/onboarding")({
   validateSearch: (search: Record<string, unknown>): { pathway: "regulatory" | "compliance" } => ({

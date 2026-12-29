@@ -18,8 +18,8 @@ import {
   KeyRound,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { useStore } from "@/verticals/export/store";
-import type { Role } from "@/verticals/export/mock-data";
+import { useStore } from "@/shared/sectors/export/store";
+import type { Role } from "@/shared/sectors/export/mock-data";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,

@@ -23,7 +23,7 @@ import {
   StatusPill,
   TabBar,
   report,
-} from "../ui";
+} from "@/shared/sectors/manufacturing/ui";
 import {
   HUB_ROLES,
   JOURNEY,

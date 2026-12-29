@@ -1,8 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight, Plus } from "lucide-react";
-import { AppShell, Button, Metric, SectionCard } from "@/verticals/marketplace/AppShell";
-import { StatusBadge } from "@/verticals/marketplace/StatusBadge";
-import { ROLE_LABEL, fmtDate, fmtTonnes, fmtUsd, useDemo } from "@/verticals/marketplace/store";
+import { AppShell, Button, Metric, SectionCard } from "@/shared/sectors/marketplace/AppShell";
+import { StatusBadge } from "@/shared/sectors/marketplace/StatusBadge";
+import {
+  ROLE_LABEL,
+  fmtDate,
+  fmtTonnes,
+  fmtUsd,
+  useDemo,
+} from "@/shared/sectors/marketplace/store";
 
 export const Route = createFileRoute("/marketplace/dashboard")({
   head: () => ({

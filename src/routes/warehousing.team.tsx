@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { TeamWorkspace } from "@/components/team/TeamWorkspace";
 import { useSession } from "@/lib/session";
-import { AppShell } from "@/verticals/warehousing/app-shell";
-import type { RoleId } from "@/verticals/warehousing/data";
+import { AppShell } from "@/shared/sectors/warehousing/app-shell";
+import type { RoleId } from "@/shared/sectors/warehousing/data";
 
 export const Route = createFileRoute("/warehousing/team")({ component: TeamPage });
 

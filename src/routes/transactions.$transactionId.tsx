@@ -1,3 +1,4 @@
+import { requireServedHere } from "@/lib/deployment/route-guard";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { ArrowLeft } from "lucide-react";
 
@@ -15,6 +16,7 @@ import { useTransaction } from "@/lib/api/ecosystem-queries";
 import { useInvoice } from "@/lib/api/finance-queries";
 
 export const Route = createFileRoute("/transactions/$transactionId")({
+  beforeLoad: requireServedHere,
   ssr: false,
   component: Page,
 });

@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
-import { requirements, type Requirement } from "../evidence";
+import { requirements, type Requirement } from "@/shared/sectors/finance/evidence";
 import {
   DataTable,
   Facts,
@@ -21,7 +21,7 @@ import {
   useFormDialog,
   type FieldSpec,
   type Values,
-} from "../kit";
+} from "@/shared/sectors/finance/kit";
 import {
   COUNTRIES,
   EXPENDITURE_SECTORS,

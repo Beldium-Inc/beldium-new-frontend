@@ -1,3 +1,4 @@
+import { SITES } from "@/lib/deployment/map";
 import * as React from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
@@ -12,7 +13,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { CATALOG_CLASSES, requirements } from "../evidence";
+import { CATALOG_CLASSES, requirements } from "@/shared/sectors/finance/evidence";
 import {
   DataTable,
   Facts,
@@ -30,7 +31,7 @@ import {
   toCsv,
   today,
   useFormDialog,
-} from "../kit";
+} from "@/shared/sectors/finance/kit";
 import {
   CATS,
   DECISIONS,
@@ -112,7 +113,7 @@ export function DeskBanner({ seat }: { seat: Seat }) {
     <PracticeBanner>
       {seat === "regulator"
         ? "These sample cases show what the finance register will hold. You see them read only. Records stay in this browser until the finance service is live."
-        : 'These are sample cases. Use "Acting as" to try each reviewer role and its limits. Records stay in this browser on this site until the finance service is live, so applications made on finance.beldium.com do not appear here yet.'}
+        : `These are sample cases. Use "Acting as" to try each reviewer role and its limits. Records stay in this browser on this site until the finance service is live, so applications made on ${SITES.finance.host} do not appear here yet.`}
     </PracticeBanner>
   );
 }
@@ -345,8 +346,7 @@ export function CaseRegister({ seat, page, filter }: { seat: Seat; page: string;
       return refuse("Only the Head of Finance Compliance or intake officers receive applications");
     dialog.open({
       title: "Receive an institution application",
-      description:
-        "In the live service, applications from finance.beldium.com arrive here by themselves.",
+      description: `In the live service, applications from ${SITES.finance.host} arrive here by themselves.`,
       fields: [
         { name: "name", label: "Institution or professional name", wide: true },
         {
@@ -1369,7 +1369,7 @@ export function DeskSettings({ tab }: { tab: DeskSetting }) {
           <div className="space-y-4 text-sm">
             <p>
               Both finance hubs use the same evidence catalogue with stable requirement IDs. In the
-              live service, an application submitted on finance.beldium.com opens a case here, and
+              live service, an application submitted on {SITES.finance.host} opens a case here, and
               each decision here updates what the institution may do there.
             </p>
             <div className="flex flex-wrap gap-2">

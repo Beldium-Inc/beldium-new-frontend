@@ -1,3 +1,4 @@
+import { SITES } from "@/lib/deployment/map";
 import * as React from "react";
 import { ArrowLeft, ArrowRight, Check, Plus, Save, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -5,7 +6,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
-import { Panel } from "@/verticals/warehousing/compliance-ui";
+import { Panel } from "@/shared/sectors/warehousing/compliance-ui";
 import {
   EVIDENCE_FIELDS,
   EVIDENCE_STEP,
@@ -27,9 +28,17 @@ import {
   type Evidence,
   type Facility,
   type Values,
-} from "./data";
-import { saveOwnApplication, submitOwnApplication } from "./store";
-import { Detail, ErrorList, FormFields, PracticeBanner } from "./ui";
+} from "@/shared/sectors/warehousing/practice/data";
+import {
+  saveOwnApplication,
+  submitOwnApplication,
+} from "@/shared/sectors/warehousing/practice/store";
+import {
+  Detail,
+  ErrorList,
+  FormFields,
+  PracticeBanner,
+} from "@/shared/sectors/warehousing/practice/ui";
 
 const SUBMIT_DECLARATIONS = ["accuracy", "authority", "notApproval"];
 
@@ -156,8 +165,8 @@ export function OperatorApplicationWizard({
   return (
     <div className="space-y-6">
       <PracticeBanner>
-        This application is held in this browser on warehousing.beldium.com until the warehousing
-        API stores it, so a reviewer on the compliance site does not see it yet. Use details you are
+        This application is held in this browser on {SITES.warehouse.host} until the warehousing API
+        stores it, so a reviewer on the compliance site does not see it yet. Use details you are
         happy to re-enter. No files are uploaded; evidence is declared by reference.
       </PracticeBanner>
 

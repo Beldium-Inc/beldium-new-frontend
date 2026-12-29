@@ -7,9 +7,9 @@ import { useAuditLog } from "@/lib/api/quality-admin-queries";
 import { ServerPager } from "@/components/shared/server-pager";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { AppShell } from "@/verticals/quality/shell";
-import { useBeldium } from "@/verticals/quality/store";
-import { EmptyState, PageHeader, Pill, SectionTitle, Surface } from "@/verticals/quality/ui";
+import { AppShell } from "@/shared/sectors/quality/shell";
+import { useBeldium } from "@/shared/sectors/quality/store";
+import { EmptyState, PageHeader, Pill, SectionTitle, Surface } from "@/shared/sectors/quality/ui";
 
 export const Route = createFileRoute("/quality/audit")({
   head: () => ({

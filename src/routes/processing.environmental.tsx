@@ -9,9 +9,9 @@ import {
   StatCard,
   statusTone,
   RegisterState,
-} from "@/verticals/processing/bpc";
-import { useAppState } from "@/verticals/processing/store";
-import { type EnvAlert } from "@/verticals/processing/domain";
+} from "@/shared/sectors/processing/bpc";
+import { useAppState } from "@/shared/sectors/processing/store";
+import { type EnvAlert } from "@/shared/sectors/processing/domain";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/processing/environmental")({

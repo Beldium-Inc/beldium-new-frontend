@@ -18,14 +18,14 @@ import {
   Pill,
   RegisterState,
   ScoreBar,
-} from "@/verticals/processing/bpc";
-import { useAppState, useApplicationDetail } from "@/verticals/processing/store";
+} from "@/shared/sectors/processing/bpc";
+import { useAppState, useApplicationDetail } from "@/shared/sectors/processing/store";
 import {
   SECTIONS,
   outstandingFromError,
   type DocItem,
   type SectionKey,
-} from "@/verticals/processing/domain";
+} from "@/shared/sectors/processing/domain";
 import { useProcessingChecklist } from "@/lib/api/processing-queries";
 import type { ChecklistSection } from "@/lib/api/processing";
 import { cn } from "@/lib/utils";

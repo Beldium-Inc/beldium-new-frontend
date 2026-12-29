@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Bell, Mail, MessageSquareText } from "lucide-react";
-import { AppShell, Button, SectionCard } from "@/verticals/marketplace/AppShell";
-import { fmtDateTime, useDemo } from "@/verticals/marketplace/store";
+import { AppShell, Button, SectionCard } from "@/shared/sectors/marketplace/AppShell";
+import { fmtDateTime, useDemo } from "@/shared/sectors/marketplace/store";
 
 export const Route = createFileRoute("/marketplace/notifications")({
   head: () => ({

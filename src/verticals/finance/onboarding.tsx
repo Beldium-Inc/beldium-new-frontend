@@ -18,8 +18,12 @@ import {
   isExemptInstitution,
   type FieldSection,
   type FieldValues,
-} from "@/verticals/finance/fields";
-import { downloadJson, useWorkspace, type HubApplication } from "@/verticals/finance/workspace";
+} from "@/shared/sectors/finance/fields";
+import {
+  downloadJson,
+  useWorkspace,
+  type HubApplication,
+} from "@/shared/sectors/finance/workspace";
 
 const REGULATORY_SECTIONS: FieldSection[] = [
   {

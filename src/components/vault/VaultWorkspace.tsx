@@ -29,7 +29,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { EmptyState, Field, PageHeader, Pill, Stat, Surface } from "@/verticals/quality/ui";
+import { EmptyState, Field, PageHeader, Pill, Stat, Surface } from "@/shared/sectors/quality/ui";
 import { ApiError } from "@/lib/api/errors";
 import { useOrganisationDirectory } from "@/lib/api/queries";
 import {

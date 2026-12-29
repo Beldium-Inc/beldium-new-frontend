@@ -2,9 +2,9 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Building2, FileText, Plus, Ship } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { AppShell } from "@/verticals/export/AppShell";
+import { AppShell } from "@/shared/sectors/export/AppShell";
 import { shipmentReadiness, useExportHub } from "@/verticals/export/hub";
-import { useStore } from "@/verticals/export/store";
+import { useStore } from "@/shared/sectors/export/store";
 import {
   ApplicationStatusPill,
   EmptyState,
@@ -12,7 +12,7 @@ import {
   Pill,
   PracticeDataNote,
   Stat,
-} from "@/verticals/export/ui-kit";
+} from "@/shared/sectors/export/ui-kit";
 
 export const Route = createFileRoute("/export/exporter/")({
   head: () => ({

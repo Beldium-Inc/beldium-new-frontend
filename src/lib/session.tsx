@@ -1,5 +1,7 @@
 import * as React from "react";
 
+import { targetServesPath } from "./deployment/map";
+import { DEPLOY_TARGET } from "./deployment/target";
 import { type VerticalSlug, homeFor, roleIn } from "./verticals";
 
 // One sign-in across all seven dashboards. The session records which compliance
@@ -35,6 +37,10 @@ export function readStoredSession(): Session | null {
     if (typeof parsed.vertical !== "string" || typeof parsed.role !== "string") return null;
     // Guard against a stored role that no longer exists in the registry.
     if (!roleIn(parsed.vertical as VerticalSlug, parsed.role)) return null;
+    // A workspace this deployment does not contain would open on a 404 page.
+    if (!targetServesPath(DEPLOY_TARGET, homeFor(parsed.vertical as VerticalSlug, parsed.role))) {
+      return null;
+    }
     return { vertical: parsed.vertical as VerticalSlug, role: parsed.role };
   } catch {
     return null;

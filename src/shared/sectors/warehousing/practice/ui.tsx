@@ -13,7 +13,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { StatusPill } from "@/verticals/warehousing/compliance-ui";
+import { StatusPill } from "@/shared/sectors/warehousing/compliance-ui";
 import {
   facilityName,
   formatTime,

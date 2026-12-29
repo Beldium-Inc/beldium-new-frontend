@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { QrCode } from "lucide-react";
-import { AppShell } from "@/verticals/quality/shell";
+import { AppShell } from "@/shared/sectors/quality/shell";
 import {
   EmptyState,
   PageHeader,
@@ -9,8 +9,8 @@ import {
   StatusPill,
   Surface,
   SectionTitle,
-} from "@/verticals/quality/ui";
-import { useBeldium } from "@/verticals/quality/store";
+} from "@/shared/sectors/quality/ui";
+import { useBeldium } from "@/shared/sectors/quality/store";
 
 export const Route = createFileRoute("/quality/certificates/")({
   head: () => ({

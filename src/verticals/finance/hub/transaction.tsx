@@ -16,7 +16,7 @@ import {
   refuse,
   today,
   useFormDialog,
-} from "../kit";
+} from "@/shared/sectors/finance/kit";
 import {
   ASSESSMENTS,
   SECTORS,

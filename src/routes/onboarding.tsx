@@ -1,9 +1,11 @@
+import { requireServedHere } from "@/lib/deployment/route-guard";
 import { createFileRoute, Outlet } from "@tanstack/react-router";
 
 import { OnboardingProvider } from "@/lib/onboarding/store";
 import { siteTitle } from "@/lib/site-title";
 
 export const Route = createFileRoute("/onboarding")({
+  beforeLoad: requireServedHere,
   ssr: false,
   head: () => ({
     meta: [

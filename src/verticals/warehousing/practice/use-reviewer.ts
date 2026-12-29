@@ -1,5 +1,5 @@
-import { type PracticeDb, type Reviewer } from "./data";
-import { activeReviewer, usePracticeDb } from "./store";
+import { type PracticeDb, type Reviewer } from "@/shared/sectors/warehousing/practice/data";
+import { activeReviewer, usePracticeDb } from "@/shared/sectors/warehousing/practice/store";
 
 export type ReviewerContext = { db: PracticeDb; reviewer: Reviewer | null };
 

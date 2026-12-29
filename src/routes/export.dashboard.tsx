@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AlertTriangle, CheckCircle2, FileStack, Ship } from "lucide-react";
-import { AppShell } from "@/verticals/export/AppShell";
-import { useStore } from "@/verticals/export/store";
+import { AppShell } from "@/shared/sectors/export/AppShell";
+import { useStore } from "@/shared/sectors/export/store";
 import {
   ApplicationStatusPill,
   DisclaimerNote,
@@ -9,7 +9,7 @@ import {
   Pill,
   ScoreBar,
   Stat,
-} from "@/verticals/export/ui-kit";
+} from "@/shared/sectors/export/ui-kit";
 import { Button } from "@/components/ui/button";
 import { EXPORT_DOMAIN_LABELS } from "@/lib/api/export";
 

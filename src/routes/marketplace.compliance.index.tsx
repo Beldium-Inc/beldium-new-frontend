@@ -1,11 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { Search } from "lucide-react";
-import { AppShell, Metric, SectionCard } from "@/verticals/marketplace/AppShell";
-import { StatusBadge } from "@/verticals/marketplace/StatusBadge";
+import { AppShell, Metric, SectionCard } from "@/shared/sectors/marketplace/AppShell";
+import { StatusBadge } from "@/shared/sectors/marketplace/StatusBadge";
 import { Input } from "@/components/ui/input";
-import { fmtDate, fmtUsd, useDemo } from "@/verticals/marketplace/store";
-import type { AppStatus } from "@/verticals/marketplace/demo-data";
+import { fmtDate, fmtUsd, useDemo } from "@/shared/sectors/marketplace/store";
+import type { AppStatus } from "@/shared/sectors/marketplace/demo-data";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/marketplace/compliance/")({

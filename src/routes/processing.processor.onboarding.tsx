@@ -9,9 +9,13 @@ import {
   Loader2,
   ShieldCheck,
 } from "lucide-react";
-import { Panel, PanelHeader, PageHeader, Pill } from "@/verticals/processing/bpc";
-import { useAppState } from "@/verticals/processing/store";
-import { PROCESSING_TYPES, SECTIONS, type ProcessingType } from "@/verticals/processing/domain";
+import { Panel, PanelHeader, PageHeader, Pill } from "@/shared/sectors/processing/bpc";
+import { useAppState } from "@/shared/sectors/processing/store";
+import {
+  PROCESSING_TYPES,
+  SECTIONS,
+  type ProcessingType,
+} from "@/shared/sectors/processing/domain";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/processing/processor/onboarding")({

@@ -1,8 +1,13 @@
 import * as React from "react";
 
-import { useAppState } from "@/verticals/processing/store";
-import { now, type OperatorAccount, type OperatorApplication, type PracticeDb } from "./data";
-import { mutate, SELF_ID, usePracticeDb } from "./store";
+import { useAppState } from "@/shared/sectors/processing/store";
+import {
+  now,
+  type OperatorAccount,
+  type OperatorApplication,
+  type PracticeDb,
+} from "@/shared/sectors/processing/practice/data";
+import { mutate, SELF_ID, usePracticeDb } from "@/shared/sectors/processing/practice/store";
 
 export type PracticeOperator = {
   db: PracticeDb;

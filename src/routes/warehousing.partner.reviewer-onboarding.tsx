@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { AppShell } from "@/verticals/warehousing/app-shell";
+import { AppShell } from "@/shared/sectors/warehousing/app-shell";
 import { ReviewerOnboarding } from "@/verticals/warehousing/practice/reviewer";
 
 export const Route = createFileRoute("/warehousing/partner/reviewer-onboarding")({

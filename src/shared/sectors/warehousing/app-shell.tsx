@@ -27,9 +27,9 @@ import {
   ShieldCheck,
   UserCog,
 } from "lucide-react";
-import { ROLES, roleById, type RoleId } from "@/verticals/warehousing/data";
+import { ROLES, roleById, type RoleId } from "@/shared/sectors/warehousing/data";
 import { useSession } from "@/lib/session";
-import { useDemo } from "@/verticals/warehousing/store";
+import { useDemo } from "@/shared/sectors/warehousing/store";
 import { cn } from "@/lib/utils";
 import {
   DropdownMenu,

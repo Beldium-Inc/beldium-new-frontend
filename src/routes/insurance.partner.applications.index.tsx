@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AppShell } from "@/verticals/insurance/app-shell";
-import { APPLICATION_TABS } from "@/verticals/insurance/compliance-domain";
+import { AppShell } from "@/shared/sectors/insurance/app-shell";
+import { APPLICATION_TABS } from "@/shared/sectors/insurance/compliance-domain";
 import { DeskApplications } from "@/verticals/insurance/desk";
 
 export const Route = createFileRoute("/insurance/partner/applications/")({

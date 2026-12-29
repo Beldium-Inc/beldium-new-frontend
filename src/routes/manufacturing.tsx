@@ -1,3 +1,4 @@
+import { requireServedHere } from "@/lib/deployment/route-guard";
 import { createFileRoute, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
 
@@ -18,6 +19,7 @@ import { useSession } from "@/lib/session";
 import { roleIn } from "@/lib/verticals";
 
 export const Route = createFileRoute("/manufacturing")({
+  beforeLoad: requireServedHere,
   head: () => ({
     meta: [
       { title: "Beldium Manufacturing" },
@@ -91,7 +93,7 @@ function ManufacturingLayout() {
 
   return (
     // data-vertical scopes this dashboard's theme tokens (see src/styles.css).
-    // Practice data lives in src/verticals/manufacturing/store.ts and
+    // Practice data lives in src/shared/sectors/manufacturing/store.ts and
     // src/verticals/manufacturing/hub/store.ts until the API exists.
     <div data-vertical="manufacturing">
       <Outlet />

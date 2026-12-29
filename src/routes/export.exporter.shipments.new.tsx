@@ -3,15 +3,15 @@ import * as React from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { AppShell } from "@/verticals/export/AppShell";
+import { AppShell } from "@/shared/sectors/export/AppShell";
 import {
   SHIPMENT_FORM_FIELDS,
   SHIPMENT_REQUIRED,
   type ShipmentFieldKey,
   useExportHub,
 } from "@/verticals/export/hub";
-import { useStore } from "@/verticals/export/store";
-import { Panel, PracticeDataNote } from "@/verticals/export/ui-kit";
+import { useStore } from "@/shared/sectors/export/store";
+import { Panel, PracticeDataNote } from "@/shared/sectors/export/ui-kit";
 
 export const Route = createFileRoute("/export/exporter/shipments/new")({
   head: () => ({

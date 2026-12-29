@@ -1,9 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import * as React from "react";
 import { Search } from "lucide-react";
-import { AppShell } from "@/verticals/export/AppShell";
-import { useStore } from "@/verticals/export/store";
-import { Panel, Pill } from "@/verticals/export/ui-kit";
+import { AppShell } from "@/shared/sectors/export/AppShell";
+import { useStore } from "@/shared/sectors/export/store";
+import { Panel, Pill } from "@/shared/sectors/export/ui-kit";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 

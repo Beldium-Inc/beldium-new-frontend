@@ -1,8 +1,9 @@
+import { requireServedHere } from "@/lib/deployment/route-guard";
 import { createFileRoute, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
 
-import { DemoProvider } from "@/verticals/warehousing/store";
-import type { RoleId } from "@/verticals/warehousing/data";
+import { DemoProvider } from "@/shared/sectors/warehousing/store";
+import type { RoleId } from "@/shared/sectors/warehousing/data";
 import {
   goToComplianceHost,
   goToWarehouseHost,
@@ -15,6 +16,7 @@ import { useSignOut } from "@/lib/sign-out";
 import { roleIn } from "@/lib/verticals";
 
 export const Route = createFileRoute("/warehousing")({
+  beforeLoad: requireServedHere,
   head: () => ({
     meta: [
       { title: "Beldium Warehousing Compliance" },

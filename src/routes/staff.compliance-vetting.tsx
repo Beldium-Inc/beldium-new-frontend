@@ -1,3 +1,4 @@
+import { requireServedHere } from "@/lib/deployment/route-guard";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { FileSearch, LogOut } from "lucide-react";
@@ -45,7 +46,11 @@ import { EvidenceExportLink } from "@/components/evidence-shell";
 // a server-rendered pass hydrates with useHasTokens() === false, the auth guard
 // below sees "unauthenticated" and bounces to /signin, which then forwards the
 // (perfectly valid) session on to its dashboard instead of this page.
-export const Route = createFileRoute("/staff/compliance-vetting")({ ssr: false, component: Page });
+export const Route = createFileRoute("/staff/compliance-vetting")({
+  beforeLoad: requireServedHere,
+  ssr: false,
+  component: Page,
+});
 
 // Organisation types that gate into the shared compliance-partner audience
 // bucket (see organisations/access.py audience()) once verified: the ones

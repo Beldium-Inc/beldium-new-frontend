@@ -21,7 +21,12 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { allowedNav, inScope, validAccess, type Account } from "./access";
+import {
+  allowedNav,
+  inScope,
+  validAccess,
+  type Account,
+} from "@/shared/sectors/manufacturing/access";
 import {
   APPLICATION_TAB_STATUSES,
   CAPACITY_LABELS,
@@ -40,7 +45,7 @@ import {
   type Capacity,
   type Rec,
   type RegisterKey,
-} from "./domain";
+} from "@/shared/sectors/manufacturing/domain";
 import {
   checkReadiness,
   createMonitoring,
@@ -59,7 +64,7 @@ import {
   useAccess,
   useActing,
   useDesk,
-} from "./store";
+} from "@/shared/sectors/manufacturing/store";
 import {
   ActionDialog,
   DataTable,
@@ -72,7 +77,7 @@ import {
   TabBar,
   WorkingAs,
   report,
-} from "./ui";
+} from "@/shared/sectors/manufacturing/ui";
 
 // The manufacturing compliance desk on the compliance site, ported from the
 // Manufacturing Compliance Hub v3 prototype (dist/app.js and dist/access.js).

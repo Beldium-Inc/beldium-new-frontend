@@ -9,8 +9,8 @@ import {
   Pill,
   RegisterState,
   statusTone,
-} from "@/verticals/processing/bpc";
-import { useAppState } from "@/verticals/processing/store";
+} from "@/shared/sectors/processing/bpc";
+import { useAppState } from "@/shared/sectors/processing/store";
 import { cn } from "@/lib/utils";
 
 const CHECKLIST = [

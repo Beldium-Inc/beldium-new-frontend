@@ -23,15 +23,23 @@ import {
   submissionGaps,
   type AppField,
   type InsuranceRole,
-} from "./domain";
+} from "@/shared/sectors/insurance/domain";
 import {
   discardApplication,
   saveApplication,
   startApplication,
   submitApplication,
   useApplication,
-} from "./store";
-import { ActionDialog, DataTable, Definitions, PageTitle, Panel, StatusPill, report } from "./ui";
+} from "@/shared/sectors/insurance/store";
+import {
+  ActionDialog,
+  DataTable,
+  Definitions,
+  PageTitle,
+  Panel,
+  StatusPill,
+  report,
+} from "@/shared/sectors/insurance/ui";
 
 // The institution's own application, ported from the Insurance Hub v5
 // prototype (dist/onboarding.js). Account creation and the email code are the

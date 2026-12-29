@@ -1,10 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import { Lock } from "lucide-react";
 
-import { Panel } from "@/verticals/processing/bpc";
-import { DECISION_AUTHORITY } from "@/verticals/processing/practice/data";
-import { mutate } from "@/verticals/processing/practice/store";
-import { SelectField } from "@/verticals/processing/practice/ui";
+import { Panel } from "@/shared/sectors/processing/bpc";
+import { DECISION_AUTHORITY } from "@/shared/sectors/processing/practice/data";
+import { mutate } from "@/shared/sectors/processing/practice/store";
+import { SelectField } from "@/shared/sectors/processing/practice/ui";
 import type { ReviewerContext } from "./reviewer";
 
 export function ReviewerSwitcher({ ctx }: { ctx: ReviewerContext }) {

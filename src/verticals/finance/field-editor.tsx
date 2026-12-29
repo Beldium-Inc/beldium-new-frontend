@@ -3,8 +3,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
-import { INSTITUTION_CLASSIFICATIONS } from "@/verticals/finance/data";
-import { PRODUCT_OPTIONS, REVIEW_SECTIONS, type FieldValues } from "@/verticals/finance/fields";
+import { INSTITUTION_CLASSIFICATIONS } from "@/shared/sectors/finance/data";
+import {
+  PRODUCT_OPTIONS,
+  REVIEW_SECTIONS,
+  type FieldValues,
+} from "@/shared/sectors/finance/fields";
 
 const options: Record<string, string[]> = {
   "Institution classification": [...INSTITUTION_CLASSIFICATIONS],

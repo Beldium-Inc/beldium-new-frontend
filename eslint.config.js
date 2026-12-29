@@ -5,6 +5,8 @@ import reactHooks from "eslint-plugin-react-hooks";
 import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 
+import deploymentGroups from "./tools/eslint-deployment-groups.js";
+
 export default tseslint.config(
   {
     // Folders that are not part of this app: other projects in the same repo,
@@ -52,6 +54,12 @@ export default tseslint.config(
       "react-refresh/only-export-components": ["warn", { allowConstantExport: true }],
       "@typescript-eslint/no-unused-vars": "off",
     },
+  },
+  {
+    // Hubs, compliance and money are deployed apart, so their code stays apart.
+    files: ["src/**/*.{ts,tsx}"],
+    plugins: { beldium: deploymentGroups },
+    rules: { "beldium/no-cross-group-imports": "error" },
   },
   eslintPluginPrettier,
 );

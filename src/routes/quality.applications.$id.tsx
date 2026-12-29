@@ -12,7 +12,7 @@ import {
   UserCheck,
   XCircle,
 } from "lucide-react";
-import { AppShell } from "@/verticals/quality/shell";
+import { AppShell } from "@/shared/sectors/quality/shell";
 import {
   EmptyState,
   Field,
@@ -21,10 +21,10 @@ import {
   SectionTitle,
   StatusPill,
   Surface,
-} from "@/verticals/quality/ui";
-import { useBeldium } from "@/verticals/quality/store";
-import { usePendingActions } from "@/verticals/quality/pending-actions";
-import type { ApplicationStatus, PartnerDocument } from "@/verticals/quality/types";
+} from "@/shared/sectors/quality/ui";
+import { useBeldium } from "@/shared/sectors/quality/store";
+import { usePendingActions } from "@/shared/sectors/quality/pending-actions";
+import type { ApplicationStatus, PartnerDocument } from "@/shared/sectors/quality/types";
 
 export const Route = createFileRoute("/quality/applications/$id")({
   head: () => ({

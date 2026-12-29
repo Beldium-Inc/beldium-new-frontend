@@ -15,7 +15,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
-import { Panel } from "@/verticals/warehousing/compliance-ui";
+import { Panel } from "@/shared/sectors/warehousing/compliance-ui";
 import {
   EXAMPLE_VALUES,
   INVITATIONS,
@@ -25,10 +25,19 @@ import {
   missingFields,
   type Reviewer,
   type Values,
-} from "./data";
-import { activateInvitation, saveReviewerOnboarding, setActiveReviewer } from "./store";
+} from "@/shared/sectors/warehousing/practice/data";
+import {
+  activateInvitation,
+  saveReviewerOnboarding,
+  setActiveReviewer,
+} from "@/shared/sectors/warehousing/practice/store";
 import { useReviewer, type ReviewerContext } from "./use-reviewer";
-import { Detail, ErrorList, FormFields, PracticeBanner } from "./ui";
+import {
+  Detail,
+  ErrorList,
+  FormFields,
+  PracticeBanner,
+} from "@/shared/sectors/warehousing/practice/ui";
 
 /** Which reviewer profile is acting, its authority, and a way to switch. */
 export function ReviewerBar({ db, reviewer }: ReviewerContext) {

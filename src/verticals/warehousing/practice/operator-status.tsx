@@ -1,3 +1,4 @@
+import { SITES } from "@/lib/deployment/map";
 import * as React from "react";
 import { ClipboardCheck, FileText, ShieldCheck } from "lucide-react";
 
@@ -11,7 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Panel, StatCard, StatusPill } from "@/verticals/warehousing/compliance-ui";
+import { Panel, StatCard, StatusPill } from "@/shared/sectors/warehousing/compliance-ui";
 import {
   PERSONNEL_ROLES,
   currentEvidence,
@@ -20,10 +21,18 @@ import {
   formatTime,
   type Application,
   type PracticeDb,
-} from "./data";
-import { addPersonnel, requestReassessment, SELF } from "./store";
-import { attempt } from "./attempt";
-import { DecisionHistory, PracticeBanner, RequestList } from "./ui";
+} from "@/shared/sectors/warehousing/practice/data";
+import {
+  addPersonnel,
+  requestReassessment,
+  SELF,
+} from "@/shared/sectors/warehousing/practice/store";
+import { attempt } from "@/shared/sectors/warehousing/practice/attempt";
+import {
+  DecisionHistory,
+  PracticeBanner,
+  RequestList,
+} from "@/shared/sectors/warehousing/practice/ui";
 
 /**
  * The operator's view of a submitted application: status, evidence readiness,
@@ -50,8 +59,8 @@ export function OperatorApplicationStatus({
   return (
     <div className="space-y-6">
       <PracticeBanner>
-        This application is held in this browser on warehousing.beldium.com until the warehousing
-        API stores it. Compliance decisions remain independent; no government licence or approval is
+        This application is held in this browser on {SITES.warehouse.host} until the warehousing API
+        stores it. Compliance decisions remain independent; no government licence or approval is
         issued.
       </PracticeBanner>
 

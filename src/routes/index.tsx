@@ -13,8 +13,8 @@ import {
   isExportHost,
   isFinanceHost,
   isInsuranceHost,
-  isManufacturingHost,
   isMarketplaceHost,
+  isManufacturingHost,
   isProcessingHost,
   isQcHost,
   isWarehouseHost,
@@ -85,21 +85,21 @@ const highlights = [
   },
 ];
 
+// Only the landing pages of this build's own group are kept: the build replaces
+// __DEPLOY_TARGET__ with a fixed value, so the other branches and the pages
+// they import are dropped.
+const HUBS = __DEPLOY_TARGET__ === "all" || __DEPLOY_TARGET__ === "hubs";
+const MONEY = __DEPLOY_TARGET__ === "all" || __DEPLOY_TARGET__ === "money";
+
+/** Each sector site has its own front door. Everywhere else is the compliance platform. */
 function EntryPage() {
-  // warehouse.beldium.com is the warehouse operators' own front door.
-  if (isWarehouseHost()) return <WarehouseLanding />;
-  // processing.beldium.com is the processing companies' own front door.
-  if (isProcessingHost()) return <ProcessingLanding />;
-  // export.beldium.com is the exporters' own front door (the Export Hub).
-  if (isExportHost()) return <ExportLanding />;
-  // finance.beldium.com is the financing institutions' own front door.
-  if (isFinanceHost()) return <FinanceLanding />;
-  // insurance.beldium.com is the insurance institutions' own front door.
-  if (isInsuranceHost()) return <InsuranceLanding />;
-  // manufacturing.beldium.com is the manufacturing institutions' own front door.
-  if (isManufacturingHost()) return <ManufacturingLanding />;
-  // marketplace.beldium.com is the buyer institutions' own front door.
-  if (isMarketplaceHost()) return <MarketplaceLanding />;
+  if (HUBS && isWarehouseHost()) return <WarehouseLanding />;
+  if (HUBS && isProcessingHost()) return <ProcessingLanding />;
+  if (HUBS && isExportHost()) return <ExportLanding />;
+  if (HUBS && isManufacturingHost()) return <ManufacturingLanding />;
+  if (HUBS && isMarketplaceHost()) return <MarketplaceLanding />;
+  if (MONEY && isFinanceHost()) return <FinanceLanding />;
+  if (MONEY && isInsuranceHost()) return <InsuranceLanding />;
   return <ComplianceEntryPage />;
 }
 

@@ -1,9 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
-import { AppShell } from "@/verticals/warehousing/app-shell";
-import { Panel, StatCard, StatusPill, toneForStatus } from "@/verticals/warehousing/compliance-ui";
-import { useDemo } from "@/verticals/warehousing/store";
+import { AppShell } from "@/shared/sectors/warehousing/app-shell";
+import {
+  Panel,
+  StatCard,
+  StatusPill,
+  toneForStatus,
+} from "@/shared/sectors/warehousing/compliance-ui";
+import { useDemo } from "@/shared/sectors/warehousing/store";
 import {
   Table,
   TableBody,

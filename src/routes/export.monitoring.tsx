@@ -1,8 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Bell, BellRing, CheckCircle2 } from "lucide-react";
-import { AppShell } from "@/verticals/export/AppShell";
-import { useStore } from "@/verticals/export/store";
-import { DisclaimerNote, Panel, Pill, Stat } from "@/verticals/export/ui-kit";
+import { AppShell } from "@/shared/sectors/export/AppShell";
+import { useStore } from "@/shared/sectors/export/store";
+import { DisclaimerNote, Panel, Pill, Stat } from "@/shared/sectors/export/ui-kit";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/export/monitoring")({

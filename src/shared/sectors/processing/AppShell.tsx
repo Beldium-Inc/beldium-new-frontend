@@ -31,8 +31,8 @@ import {
   Truck,
   Workflow,
 } from "lucide-react";
-import { useAppState } from "@/verticals/processing/store";
-import { Pill } from "@/verticals/processing/bpc";
+import { useAppState } from "@/shared/sectors/processing/store";
+import { Pill } from "@/shared/sectors/processing/bpc";
 import { cn } from "@/lib/utils";
 import { BeldiumLogo } from "@/components/beldium-logo";
 import { Button } from "@/components/ui/button";

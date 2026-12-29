@@ -1,3 +1,4 @@
+import { SITES } from "@/lib/deployment/map";
 import * as React from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Building2, ClipboardList, Warehouse } from "lucide-react";
@@ -14,7 +15,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { Panel, StatCard, StatusPill } from "@/verticals/warehousing/compliance-ui";
+import { Panel, StatCard, StatusPill } from "@/shared/sectors/warehousing/compliance-ui";
 import {
   DECISIONS,
   VERIFICATION_METHODS,
@@ -28,12 +29,22 @@ import {
   latestVerification,
   type Decision,
   type PracticeDb,
-} from "./data";
-import { raiseRequest, recordDecision, recordVerification, resetPractice } from "./store";
+} from "@/shared/sectors/warehousing/practice/data";
+import {
+  raiseRequest,
+  recordDecision,
+  recordVerification,
+  resetPractice,
+} from "@/shared/sectors/warehousing/practice/store";
 import { NeedsOnboarding, ReviewerBar } from "./reviewer";
 import { useReviewer } from "./use-reviewer";
-import { attempt } from "./attempt";
-import { DecisionHistory, Detail, PracticeBanner, RequestList } from "./ui";
+import { attempt } from "@/shared/sectors/warehousing/practice/attempt";
+import {
+  DecisionHistory,
+  Detail,
+  PracticeBanner,
+  RequestList,
+} from "@/shared/sectors/warehousing/practice/ui";
 
 export type QueueSurface = "applications" | "operators" | "facilities" | "requests";
 
@@ -47,8 +58,7 @@ const SURFACE_NOTES: Record<QueueSurface, string> = {
   requests: "Information requests raised by reviewers and the operators' responses.",
 };
 
-const PRACTICE_NOTE =
-  "These records are held in this browser on the compliance site until the warehousing API stores them. Operators register on warehousing.beldium.com, so their practice applications do not reach this queue yet; the sample operator, Sahel Minerals Storage Ltd, is here to review.";
+const PRACTICE_NOTE = `These records are held in this browser on the compliance site until the warehousing API stores them. Operators register on ${SITES.warehouse.host}, so their practice applications do not reach this queue yet; the sample operator, Sahel Minerals Storage Ltd, is here to review.`;
 
 /** The review queue, seen through one surface of the verification engine. */
 export function VerificationQueue({ surface }: { surface: QueueSurface }) {

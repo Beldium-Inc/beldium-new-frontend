@@ -4,7 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
-import { PageHeader, Panel, StatCard } from "@/verticals/processing/bpc";
+import { PageHeader, Panel, StatCard } from "@/shared/sectors/processing/bpc";
 import {
   allMethods,
   evidenceReadiness,
@@ -12,12 +12,17 @@ import {
   now,
   statusFor,
   type InformationRequest,
-} from "@/verticals/processing/practice/data";
+} from "@/shared/sectors/processing/practice/data";
 import {
   usePracticeOperator,
   type PracticeOperator,
 } from "@/verticals/processing/practice/operator";
-import { audit, loadSampleIntoSelf, mutate, SELF_ID } from "@/verticals/processing/practice/store";
+import {
+  audit,
+  loadSampleIntoSelf,
+  mutate,
+  SELF_ID,
+} from "@/shared/sectors/processing/practice/store";
 import {
   DataTable,
   Loading,
@@ -25,7 +30,7 @@ import {
   Notice,
   PracticeBanner,
   StatusPill,
-} from "@/verticals/processing/practice/ui";
+} from "@/shared/sectors/processing/practice/ui";
 
 /**
  * The processing operator workspace overview: organisation, facilities,

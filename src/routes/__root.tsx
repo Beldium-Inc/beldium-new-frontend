@@ -14,8 +14,11 @@ import appCss from "../styles.css?url";
 import { AuthProvider } from "../lib/auth";
 import { SessionProvider } from "../lib/session";
 import { SessionTimeout } from "../components/session-timeout";
+import { StepUpDialog } from "../components/step-up-dialog";
 import { Toaster } from "../components/ui/sonner";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { guardEveryPage } from "@/lib/deployment/route-guard";
+import { STAFF_STEP_UP } from "@/lib/deployment/target";
 import { siteTitle } from "@/lib/site-title";
 
 function NotFoundComponent() {
@@ -79,6 +82,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  beforeLoad: guardEveryPage,
   head: () => ({
     meta: [
       { charSet: "utf-8" },
@@ -149,6 +153,7 @@ function RootComponent() {
           <Toaster position="top-right" />
           {/* Idle sign-out and proactive token refresh; inert while signed out. */}
           <SessionTimeout />
+          {STAFF_STEP_UP && <StepUpDialog />}
         </SessionProvider>
       </AuthProvider>
     </QueryClientProvider>

@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { BeldiumLogo } from "@/components/beldium-logo";
 import { useSession } from "@/lib/session";
 import { homeFor } from "@/lib/verticals";
-import { CLASSIFICATIONS, PRODUCTS, PROFESSIONS } from "@/verticals/insurance/domain";
+import { CLASSIFICATIONS, PRODUCTS, PROFESSIONS } from "@/shared/sectors/insurance/domain";
 
 const GROUPS = [
   {

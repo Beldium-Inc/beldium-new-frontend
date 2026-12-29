@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { InspectionsScreen } from "@/verticals/processing/screens/inspections";
+import { InspectionsScreen } from "@/shared/sectors/processing/screens/inspections";
 
 export const Route = createFileRoute("/processing/inspections")({
   /** `?ref=` deep-links a single record, so the notification bell can open it. */

@@ -4,7 +4,7 @@ import { FlaskConical } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
-import { Panel, Pill } from "@/verticals/processing/bpc";
+import { Panel, Pill } from "@/shared/sectors/processing/bpc";
 
 // Form and table pieces for the practice-data processing screens, built on the
 // app's own inputs and the processing theme (bpc.tsx).

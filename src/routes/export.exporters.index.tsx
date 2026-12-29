@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { AppShell } from "@/verticals/export/AppShell";
-import { useStore } from "@/verticals/export/store";
-import { ApplicationStatusPill, Panel, ScoreBar } from "@/verticals/export/ui-kit";
+import { AppShell } from "@/shared/sectors/export/AppShell";
+import { useStore } from "@/shared/sectors/export/store";
+import { ApplicationStatusPill, Panel, ScoreBar } from "@/shared/sectors/export/ui-kit";
 
 export const Route = createFileRoute("/export/exporters/")({
   head: () => ({

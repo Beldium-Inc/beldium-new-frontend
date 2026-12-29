@@ -23,7 +23,7 @@ import {
   usd,
   type Action,
   type HubDb,
-} from "./domain";
+} from "@/shared/sectors/insurance/domain";
 import {
   addProduct,
   advanceClaim,
@@ -43,7 +43,7 @@ import {
   setWorkingRole,
   useApplication,
   useHub,
-} from "./store";
+} from "@/shared/sectors/insurance/store";
 import {
   ActionDialog,
   DataTable,
@@ -56,7 +56,7 @@ import {
   TabBar,
   WorkingAs,
   report,
-} from "./ui";
+} from "@/shared/sectors/insurance/ui";
 
 // The Insurance Hub workspace for an insurance institution, ported from the
 // Insurance Hub v5 prototype (dist/app.js). It works on a sample institution

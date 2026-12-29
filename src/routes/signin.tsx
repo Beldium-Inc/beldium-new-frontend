@@ -34,7 +34,7 @@ import {
 import { rememberOnboardingSector } from "@/lib/onboarding/store";
 import { fetchOnboardingMe } from "@/lib/api/onboarding";
 import { pendingInvitation } from "@/lib/onboarding/invite";
-import { governanceSeat, pendingGovernanceInvitation } from "@/verticals/governance/access";
+import { governanceSeat, pendingGovernanceInvitation } from "@/shared/sectors/governance/access";
 import {
   complianceUrl,
   exportUrl,
@@ -103,7 +103,7 @@ const DISCLAIMER =
 // qualitycontrol.beldium.com only signs people in to Quality & Control, and
 // the compliance site no longer offers it: labs sign in on their own site.
 const ON_QC_HOST = typeof window !== "undefined" && isQcHost();
-// warehouse.beldium.com only signs warehouse operators in. The compliance
+// warehousing.beldium.com only signs warehouse operators in. The compliance
 // partners and regulators who review warehouses sign in on the compliance site.
 const ON_WAREHOUSE_HOST = typeof window !== "undefined" && isWarehouseHost();
 // processing.beldium.com only signs processing companies in. The compliance

@@ -1,15 +1,15 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import * as React from "react";
 import { AlertTriangle, Clock, Filter, Ship } from "lucide-react";
-import { AppShell } from "@/verticals/export/AppShell";
-import { useStore } from "@/verticals/export/store";
+import { AppShell } from "@/shared/sectors/export/AppShell";
+import { useStore } from "@/shared/sectors/export/store";
 import {
   ApplicationStatusPill,
   DisclaimerNote,
   Panel,
   Pill,
   Stat,
-} from "@/verticals/export/ui-kit";
+} from "@/shared/sectors/export/ui-kit";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/export/queue")({

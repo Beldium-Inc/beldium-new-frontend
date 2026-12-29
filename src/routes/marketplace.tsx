@@ -1,8 +1,9 @@
+import { requireServedHere } from "@/lib/deployment/route-guard";
 import { createFileRoute, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
 
-import { DemoProvider } from "@/verticals/marketplace/store";
-import type { Role } from "@/verticals/marketplace/demo-data";
+import { DemoProvider } from "@/shared/sectors/marketplace/store";
+import type { Role } from "@/shared/sectors/marketplace/demo-data";
 import {
   goToComplianceHost,
   goToMarketplaceHost,
@@ -15,6 +16,7 @@ import { useSignOut } from "@/lib/sign-out";
 import { homeFor, roleIn } from "@/lib/verticals";
 
 export const Route = createFileRoute("/marketplace")({
+  beforeLoad: requireServedHere,
   head: () => ({
     meta: [
       { title: "Beldium Marketplace" },

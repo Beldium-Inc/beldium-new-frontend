@@ -1,3 +1,4 @@
+import { requireServedHere } from "@/lib/deployment/route-guard";
 import { Link, createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 
@@ -19,7 +20,11 @@ import { useTransactions } from "@/lib/api/ecosystem-queries";
 import { useInvoices } from "@/lib/api/finance-queries";
 
 // Client-only: the auth guard reads the token from localStorage.
-export const Route = createFileRoute("/transactions/")({ ssr: false, component: Page });
+export const Route = createFileRoute("/transactions/")({
+  beforeLoad: requireServedHere,
+  ssr: false,
+  component: Page,
+});
 
 function Page() {
   return (
