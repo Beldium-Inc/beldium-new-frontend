@@ -1,6 +1,7 @@
 name: Frontend checks
 
-# Runs on every pull request and on every push to main.
+# Runs on every pull request and on every push to main. Nothing built here is
+# deployed.
 on:
   pull_request:
   push:
@@ -13,19 +14,17 @@ concurrency:
   group: frontend-${{ github.ref }}
   cancel-in-progress: true
 
+env:
+  # A placeholder API address is fine here when the repository variable
+  # VITE_API_URL is not set. Real deploys set their own value, and the build
+  # still refuses to run without one outside CI.
+  VITE_API_URL: ${{ vars.VITE_API_URL || 'http://localhost:8000' }}
+
 jobs:
   check:
-    name: Install, lint, type check and build
+    name: Lint, type check and unit tests
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-    env:
-      # This job only checks that the code builds; nothing it builds is deployed,
-      # so a placeholder API address is fine when the repository variable
-      # VITE_API_URL is not set. Real deploys set their own value, and the
-      # build still refuses to run without one outside CI.
-      VITE_API_URL: ${{ vars.VITE_API_URL || 'http://localhost:8000' }}
-      # Every build has to name the sites it serves (src/lib/deployment/map.ts).
-      DEPLOY_TARGET: all
+    timeout-minutes: 15
     steps:
       - name: Check out the code
         uses: actions/checkout@v4
@@ -34,6 +33,11 @@ jobs:
         uses: oven-sh/setup-bun@v2
         with:
           bun-version: "1.3.1"
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
 
       - name: Install dependencies
         run: bun install --frozen-lockfile
@@ -44,5 +48,44 @@ jobs:
       - name: Type check
         run: bunx tsc --noEmit
 
+      - name: Unit tests
+        run: bun run test
+
+  build:
+    name: Build and test (${{ matrix.target }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      # One target failing should not hide the result of the others.
+      fail-fast: false
+      matrix:
+        # Remove "all" once the original project has moved to "hubs"
+        # (docs/deployment-split.md).
+        target: [hubs, compliance, money, all]
+    env:
+      DEPLOY_TARGET: ${{ matrix.target }}
+      DEPLOY_ENV: production
+      # A plain Node server, as on AWS, so the tests can start it.
+      NITRO_PRESET: node-server
+    steps:
+      - name: Check out the code
+        uses: actions/checkout@v4
+
+      - name: Set up Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.3.1"
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install dependencies
+        run: bun install --frozen-lockfile
+
       - name: Build
         run: bun run build
+
+      - name: Test the built server
+        run: bun run test:server
