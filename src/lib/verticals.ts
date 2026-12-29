@@ -17,6 +17,7 @@ export type VerticalSlug =
   | "warehousing"
   | "finance"
   | "insurance"
+  | "manufacturing"
   | "governance";
 
 export type VerticalRole = {
@@ -285,6 +286,43 @@ export const VERTICALS: Vertical[] = [
         id: "regulator",
         label: "Regulatory Oversight",
         blurb: "Read-only oversight of the eligibility register, monitoring and audit history.",
+        home: "/regulator",
+      },
+    ],
+  },
+  {
+    // Manufacturing compliance professionals and regulators work on the
+    // compliance site; manufacturing institutions work on the Manufacturing
+    // Hub (manufacturing.beldium.com) on the hidden "operator" seat.
+    slug: "manufacturing",
+    name: "Manufacturing Compliance",
+    tagline: "Industrial facility, capacity and professional assurance for mineral manufacturing.",
+    roles: [
+      {
+        // Not called "Compliance Partner": that label opens the shared
+        // compliance application on sign-in (needsComplianceSetup).
+        // Manufacturing professionals apply through their own 16 stage
+        // professional application inside this workspace.
+        id: "partner",
+        label: "Manufacturing Compliance Professional",
+        blurb:
+          "Reviews manufacturing applications, inspects facilities, assesses capacity and issues independent eligibility decisions.",
+        home: "/partner",
+      },
+      {
+        id: "operator",
+        label: "Manufacturing Institution",
+        blurb:
+          "Manufacturers and institutional mineral buyers: application, procurement, production, quality release and dispatch.",
+        home: "/operator",
+        // Manufacturing institutions sign in on their own site (manufacturing.beldium.com).
+        hiddenOnSignIn: true,
+      },
+      {
+        id: "regulator",
+        label: "Regulatory Oversight",
+        blurb:
+          "Read-only oversight of manufacturing eligibility records, restrictions and monitoring.",
         home: "/regulator",
       },
     ],

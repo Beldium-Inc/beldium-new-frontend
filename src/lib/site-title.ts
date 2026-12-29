@@ -5,6 +5,7 @@ import {
   isExportHostname,
   isFinanceHostname,
   isInsuranceHostname,
+  isManufacturingHostname,
   isMarketplaceHostname,
   isProcessingHostname,
   isQcHostname,
@@ -24,6 +25,7 @@ const PROCESSING = "Beldium Processing";
 const EXPORT_HUB = "Beldium Export Hub";
 const FINANCE = "Beldium Finance Hub";
 const INSURANCE = "Beldium Insurance Hub";
+const MANUFACTURING = "Beldium Manufacturing Hub";
 const MARKETPLACE = "Beldium Marketplace";
 
 /**
@@ -40,6 +42,8 @@ export function siteTitle(title: string): string {
   if (isExportHostname(host)) return title.replace(/Beldium Compliance( Platform)?/, EXPORT_HUB);
   if (isFinanceHostname(host)) return title.replace(/Beldium Compliance( Platform)?/, FINANCE);
   if (isInsuranceHostname(host)) return title.replace(/Beldium Compliance( Platform)?/, INSURANCE);
+  if (isManufacturingHostname(host))
+    return title.replace(/Beldium Compliance( Platform)?/, MANUFACTURING);
   if (isMarketplaceHostname(host))
     return title.replace(/Beldium Compliance( Platform)?/, MARKETPLACE);
   return title;

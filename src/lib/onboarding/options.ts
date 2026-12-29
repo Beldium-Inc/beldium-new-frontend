@@ -16,6 +16,7 @@ import {
   isExportHost,
   isFinanceHost,
   isInsuranceHost,
+  isManufacturingHost,
   isMarketplaceHost,
   isProcessingHost,
   isQcHost,
@@ -166,6 +167,19 @@ export const FALLBACK: Record<VerticalSlug, OnboardingDashboard[]> = {
       label: "Insurance oversight",
       description:
         "Government regulators and oversight agencies with read-only access to insurance eligibility.",
+      options: [REGULATORY, REGULATOR_OFFICER],
+    },
+  ],
+  // Manufacturing compliance professionals are appointed through their own
+  // professional access pathway inside the workspace (invitation, entitlement
+  // request, preliminary review), so sign up here only offers regulator
+  // access. Manufacturing institutions sign up on manufacturing.beldium.com.
+  manufacturing: [
+    {
+      key: "partner",
+      label: "Manufacturing oversight",
+      description:
+        "Government regulators and oversight agencies with read-only access to manufacturing eligibility.",
       options: [REGULATORY, REGULATOR_OFFICER],
     },
   ],
@@ -419,6 +433,42 @@ export const INSURANCE_INSTITUTION_SIDE: OnboardingDashboard = {
 };
 
 /**
+ * What manufacturing.beldium.com offers: the manufacturing institutions
+ * themselves (lithium chemical, battery, metallurgical and industrial materials
+ * manufacturers, and institutional mineral buyers). They register their institution and complete the 18 stage
+ * institutional application, or join one already on Beldium. Independent
+ * manufacturing professionals pick the professional application inside the hub.
+ */
+export const MANUFACTURING_INSTITUTION_SIDE: OnboardingDashboard = {
+  key: "applicant",
+  label: "Manufacturing institution",
+  description:
+    "Lithium chemical, battery, metallurgical and industrial materials manufacturers, institutional mineral buyers and manufacturing professionals.",
+  options: [
+    {
+      key: "register",
+      kind: "register",
+      label: "Register a manufacturing institution",
+      description:
+        "Your institution is not on Beldium yet. Register it, then complete the institutional application. You become its administrator.",
+      role: "participant",
+      org_path: "new",
+      note: "Institution · you become the admin",
+    },
+    {
+      key: "join",
+      kind: "join",
+      label: "Join your institution",
+      description:
+        "Your institution is already on Beldium. Use the join code from your administrator, or the link in your invitation email.",
+      role: "participant-member",
+      org_path: "existing",
+      note: "Your administrator approves your role",
+    },
+  ],
+};
+
+/**
  * What marketplace.beldium.com offers: buyer institutions (industrial buyers,
  * manufacturers, offtakers, trading houses). They register their institution
  * and complete the institutional buyer application inside the Marketplace Hub,
@@ -468,6 +518,8 @@ function forThisSite(
   if (isExportHost()) return sector === "export" ? [EXPORTER_SIDE] : [];
   if (isFinanceHost()) return sector === "finance" ? [FINANCE_INSTITUTION_SIDE] : [];
   if (isInsuranceHost()) return sector === "insurance" ? [INSURANCE_INSTITUTION_SIDE] : [];
+  if (isManufacturingHost())
+    return sector === "manufacturing" ? [MANUFACTURING_INSTITUTION_SIDE] : [];
   if (isMarketplaceHost()) return sector === "marketplace" ? [MARKETPLACE_INSTITUTION_SIDE] : [];
   if (isQcHost()) {
     return dashboards.map((d) => ({

@@ -29,6 +29,10 @@ export const FINANCE_HOST = "finance.beldium.com";
 // work on the Insurance Hub. The insurance compliance reviewers and the
 // regulators who read along stay on compliance.
 export const INSURANCE_HOST = "insurance.beldium.com";
+// Manufacturing institutions (manufacturers and institutional mineral buyers)
+// work on the Manufacturing Hub. The manufacturing compliance professionals and
+// the regulators who read along stay on compliance.
+export const MANUFACTURING_HOST = "manufacturing.beldium.com";
 // Buyer institutions (industrial buyers, manufacturers, offtakers) work on the
 // Marketplace Hub. The marketplace compliance personnel and the financial
 // institutions that assess purchasing capacity stay on compliance.
@@ -40,6 +44,7 @@ const PROCESSING_PREFIXES = ["processing."];
 const EXPORT_PREFIXES = ["export."];
 const FINANCE_PREFIXES = ["finance."];
 const INSURANCE_PREFIXES = ["insurance."];
+const MANUFACTURING_PREFIXES = ["manufacturing."];
 const MARKETPLACE_PREFIXES = ["marketplace."];
 
 function hostname(): string | null {
@@ -115,6 +120,17 @@ export function isInsuranceHost(): boolean {
   return host !== null && isInsuranceHostname(host);
 }
 
+/** True when the given hostname is the Manufacturing Hub for manufacturing institutions. */
+export function isManufacturingHostname(host: string): boolean {
+  return MANUFACTURING_PREFIXES.some((p) => host.startsWith(p));
+}
+
+/** True on manufacturing.beldium.com, manufacturing.localhost and their staging hosts. */
+export function isManufacturingHost(): boolean {
+  const host = hostname();
+  return host !== null && isManufacturingHostname(host);
+}
+
 /** True when the given hostname is the Marketplace Hub for buyer institutions. */
 export function isMarketplaceHostname(host: string): boolean {
   return MARKETPLACE_PREFIXES.some((p) => host.startsWith(p));
@@ -129,7 +145,7 @@ export function isMarketplaceHost(): boolean {
 /**
  * True on a deployed Beldium host other than the Quality & Control, warehouse
  * operator, processing company, Export Hub, Finance Hub, Insurance Hub and
- * Marketplace Hub ones. False on
+ * Manufacturing Hub and Marketplace Hub ones. False on
  * localhost and preview URLs, so local work and previews never bounce away.
  */
 export function isOtherBeldiumHost(): boolean {
@@ -142,6 +158,7 @@ export function isOtherBeldiumHost(): boolean {
     isExportHost() ||
     isFinanceHost() ||
     isInsuranceHost() ||
+    isManufacturingHost() ||
     isMarketplaceHost()
   ) {
     return false;
@@ -290,6 +307,27 @@ export function insuranceUrl(path: string): string {
 /** Sends the browser to the Insurance Hub, keeping the given path. */
 export function goToInsuranceHost(path: string): void {
   window.location.replace(insuranceUrl(path));
+}
+
+/**
+ * Full URL of a path on the Manufacturing Hub. Locally that is
+ * manufacturing.localhost on the same port.
+ */
+export function manufacturingUrl(path: string): string {
+  const configured = import.meta.env["VITE_MANUFACTURING_SITE_URL"] as string | undefined;
+  if (configured) return `${configured.replace(/\/$/, "")}${path}`;
+  if (typeof window !== "undefined") {
+    const { protocol, hostname, port } = window.location;
+    if (hostname === "localhost" || hostname === "127.0.0.1" || hostname.endsWith(".localhost")) {
+      return `${protocol}//manufacturing.localhost${port ? `:${port}` : ""}${path}`;
+    }
+  }
+  return `https://${MANUFACTURING_HOST}${path}`;
+}
+
+/** Sends the browser to the Manufacturing Hub, keeping the given path. */
+export function goToManufacturingHost(path: string): void {
+  window.location.replace(manufacturingUrl(path));
 }
 
 /**

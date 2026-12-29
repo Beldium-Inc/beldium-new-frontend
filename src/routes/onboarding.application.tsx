@@ -56,6 +56,8 @@ function ApplicationPage() {
   if (sector === "finance") return <FinanceApplicationHandoff role={role} />;
   if (sector === "insurance" && (role === "participant" || role === "participant-member"))
     return <InsuranceApplicationHandoff joining={role === "participant-member"} />;
+  if (sector === "manufacturing" && (role === "participant" || role === "participant-member"))
+    return <ManufacturingApplicationHandoff joining={role === "participant-member"} />;
   if (
     sector === "marketplace" &&
     isMarketplaceHost() &&
@@ -179,6 +181,31 @@ function InsuranceApplicationHandoff({ joining }: { joining: boolean }) {
     <AuthShell eyebrow="Insurance Application" title="Opening your application" width="lg">
       <p className="flex items-center gap-2 text-sm text-muted-foreground">
         <Loader2 className="size-4 animate-spin" /> Taking you to the Insurance Hub.
+      </p>
+    </AuthShell>
+  );
+}
+
+/**
+ * The Manufacturing Hub has no application API yet (see the manufacturing back
+ * end list for Leke, items 109 onwards), so a verified institution account is
+ * opened on its manufacturing seat and fills in its 18 stage application inside
+ * the hub, where the draft is held in the browser until that API exists.
+ */
+function ManufacturingApplicationHandoff({ joining }: { joining: boolean }) {
+  const { signIn } = useSession();
+  const navigate = useNavigate();
+  React.useEffect(() => {
+    signIn("manufacturing", "operator");
+    navigate({
+      to: joining ? "/manufacturing/operator" : "/manufacturing/operator/application",
+      replace: true,
+    });
+  }, [joining, signIn, navigate]);
+  return (
+    <AuthShell eyebrow="Manufacturing Application" title="Opening your application" width="lg">
+      <p className="flex items-center gap-2 text-sm text-muted-foreground">
+        <Loader2 className="size-4 animate-spin" /> Taking you to the Manufacturing Hub.
       </p>
     </AuthShell>
   );
