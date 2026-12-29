@@ -9,6 +9,8 @@
     "build:dev": "vite build --mode development",
     "preview": "vite preview",
     "lint": "eslint .",
+    "test": "bun test tests/unit",
+    "test:server": "bun test tests/server",
     "format": "prettier --write ."
   },
   "overrides": {
