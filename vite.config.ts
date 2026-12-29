@@ -98,6 +98,23 @@ function deployEnv(): DeployEnv {
 const target = deployTarget();
 const env = deployEnv();
 
+// Phase 3 switches, off unless set to "on". Both need the API changes in
+// docs/backend-changes-for-leke.md first.
+function isOn(name: string): boolean {
+  const value = process.env[name]?.trim() ?? "";
+  if (value === "" || value === "off") return false;
+  if (value === "on") return true;
+  throw new Error(`${name} is "${value}". Set it to "on" or "off".`);
+}
+const apiForwarder = isOn("API_FORWARDER");
+const staffStepUp = isOn("STAFF_STEP_UP");
+if (apiForwarder && target !== "compliance" && target !== "money") {
+  throw new Error(
+    `API_FORWARDER=on is only for the compliance and money targets (this is "${target}"). ` +
+      "The hubs call the API directly.",
+  );
+}
+
 // Leave the other groups' pages out of the build, so their code is not even
 // downloadable. The route list for a single group is written outside src/, and
 // the committed src/routeTree.gen.ts keeps describing every page.
@@ -113,6 +130,8 @@ export default defineConfig({
     define: {
       __DEPLOY_TARGET__: JSON.stringify(target),
       __DEPLOY_ENV__: JSON.stringify(env),
+      __API_FORWARDER__: JSON.stringify(apiForwarder),
+      __STAFF_STEP_UP__: JSON.stringify(staffStepUp),
     },
     ...(groupRouteTree
       ? { resolve: { alias: [{ find: "./routeTree.gen", replacement: groupRouteTree }] } }

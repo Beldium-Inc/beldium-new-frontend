@@ -1,3 +1,5 @@
+import { API_FORWARDER } from "@/lib/deployment/target";
+
 // Where the Django API lives. `VITE_API_URL` is the origin only; the version
 // prefix is owned here so callers pass paths like "/auth/me/".
 //
@@ -17,7 +19,15 @@ export const API_ORIGIN = (hasConfigured ? configured.trim() : DEV_ORIGIN).repla
 
 export const API_PREFIX = "/api/v1";
 
+/**
+ * Where the browser sends API calls: this site's own address when the
+ * forwarder is on (src/lib/deployment/forwarder.ts), else the API itself.
+ */
+export function browserApiOrigin(): string {
+  return API_FORWARDER && typeof window !== "undefined" ? window.location.origin : API_ORIGIN;
+}
+
 /** Absolute URL for an API path. Accepts "/auth/me/" or "auth/me/". */
 export function apiUrl(path: string): string {
-  return `${API_ORIGIN}${API_PREFIX}/${path.replace(/^\/+/, "")}`;
+  return `${browserApiOrigin()}${API_PREFIX}/${path.replace(/^\/+/, "")}`;
 }

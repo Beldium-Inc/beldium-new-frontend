@@ -1,8 +1,9 @@
 import "./lib/error-capture";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
+import { API_PATH, forwardToApi } from "./lib/deployment/forwarder";
 import { judge } from "./lib/deployment/guard";
-import { DEPLOY_ENV, DEPLOY_TARGET } from "./lib/deployment/target";
+import { API_FORWARDER, DEPLOY_ENV, DEPLOY_TARGET } from "./lib/deployment/target";
 import { renderErrorPage, renderNotFoundPage } from "./lib/error-page";
 
 type ServerEntry = {
@@ -86,7 +87,8 @@ function contentSecurityPolicy(nonce: string): string {
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' data: https://fonts.gstatic.com",
     "img-src 'self' data: blob: https:",
-    `connect-src 'self' ${apiOrigin()}`.trim(),
+    // With the forwarder on, pages only ever call their own address.
+    `connect-src 'self' ${API_FORWARDER ? "" : apiOrigin()}`.trim(),
     "frame-src 'self' blob:",
     "object-src 'none'",
     "base-uri 'self'",
@@ -146,10 +148,26 @@ function refusal(request: Request): Response | null {
   });
 }
 
+/** Settings read while running, so the secret is never part of a build. */
+function forward(request: Request): Promise<Response> {
+  const hops = Number(process.env["CLIENT_IP_HOPS"] ?? "1");
+  return forwardToApi(request, {
+    target: DEPLOY_TARGET,
+    env: DEPLOY_ENV,
+    apiOrigin: apiOrigin(),
+    key: process.env["API_FORWARDER_KEY"]?.trim(),
+    clientIpHops: Number.isInteger(hops) ? hops : 0,
+  });
+}
+
 export default {
   async fetch(request: Request) {
     const nonce = makeNonce();
     try {
+      // Checks the hostname itself. With the switch off, /api paths are a 404.
+      if (API_FORWARDER && new URL(request.url).pathname.startsWith(API_PATH)) {
+        return await forward(request);
+      }
       const refused = refusal(request);
       if (refused) return withSecurityHeaders(refused, nonce);
       const handler = await getServerEntry();

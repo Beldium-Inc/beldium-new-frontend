@@ -18,3 +18,5 @@ interface ImportMetaEnv {
 /** Set at build time by vite.config.ts. Read them through src/lib/deployment/target.ts. */
 declare const __DEPLOY_TARGET__: import("./lib/deployment/map").DeployTarget;
 declare const __DEPLOY_ENV__: import("./lib/deployment/map").DeployEnv;
+declare const __API_FORWARDER__: boolean;
+declare const __STAFF_STEP_UP__: boolean;

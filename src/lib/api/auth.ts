@@ -135,6 +135,11 @@ export async function verifyMfa(input: { mfa_token: string; code: string }): Pro
   return tokens;
 }
 
+/** A fresh code before approving, rejecting or releasing. Good for a few minutes on this session. */
+export function stepUp(code: string): Promise<{ valid_until: string }> {
+  return apiFetch("/auth/step-up/", { method: "POST", body: { code } });
+}
+
 // --- managing the authenticator app (signed in) ---
 
 export interface MfaStatus {
