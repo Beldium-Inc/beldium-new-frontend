@@ -14,3 +14,7 @@ interface ImportMetaEnv {
   /** Where "Get help" points: an https:// or mailto: link. See src/lib/support.ts. */
   readonly VITE_SUPPORT_URL?: string;
 }
+
+/** Set at build time by vite.config.ts. Read them through src/lib/deployment/target.ts. */
+declare const __DEPLOY_TARGET__: import("./lib/deployment/map").DeployTarget;
+declare const __DEPLOY_ENV__: import("./lib/deployment/map").DeployEnv;
