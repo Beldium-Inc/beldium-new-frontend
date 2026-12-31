@@ -235,6 +235,7 @@ export type Decisions = {
   eligibility:
     | "Verified"
     | "Conditionally approved"
+    | "Restricted"
     | "Pending independent assessment"
     | "Suspended"
     | "Not assessed";
@@ -856,6 +857,38 @@ export const APPLICATION_STATUSES = [
   "Additional information required",
   "Approved",
   "Conditionally approved",
+  "Suspended",
+  "Deferred",
+  "Declined",
+  "Withdrawn",
+] as const;
+
+/**
+ * What each compliance decision does to the institution's application and to its
+ * eligibility here (back end list v1.2, item 114). Only Approved opens the hub.
+ */
+export const INSTITUTION_DECISIONS: Record<
+  string,
+  { application: (typeof APPLICATION_STATUSES)[number]; eligibility: Decisions["eligibility"] }
+> = {
+  Approved: { application: "Approved", eligibility: "Verified" },
+  "Conditionally approved": {
+    application: "Conditionally approved",
+    eligibility: "Conditionally approved",
+  },
+  Restricted: { application: "Suspended", eligibility: "Restricted" },
+  Deferred: { application: "Deferred", eligibility: "Restricted" },
+  Declined: { application: "Declined", eligibility: "Restricted" },
+  "Additional information required": {
+    application: "Additional information required",
+    eligibility: "Pending independent assessment",
+  },
+};
+
+export const PROFESSIONAL_DECISIONS = [
+  "Approved",
+  "Conditionally approved",
+  "Additional information required",
   "Suspended",
 ] as const;
 

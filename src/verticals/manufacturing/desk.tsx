@@ -1124,7 +1124,7 @@ function DecisionPage({ title, readOnly = false }: { title: string; readOnly?: b
             <ActionDialog
               trigger="Review eligibility"
               title="Independent eligibility decision"
-              description={`Decision scope: North facility, verified lines A1 and A2 and lithium concentrate capability only. East line B excluded. Not a statutory licence or mineral purchasing authority.`}
+              description={`Decision scope: North facility, verified lines A1 and A2 and lithium concentrate capability only. East line B excluded. Not a statutory licence or mineral purchasing authority. Once the manufacturing service is live, this step asks for your second factor again.`}
               submitLabel="Issue eligibility record"
               fields={[
                 {
@@ -1164,6 +1164,8 @@ function DecisionPage({ title, readOnly = false }: { title: string; readOnly?: b
         <div className="mt-4">
           <Notice>
             Only independently verified scope may be activated. Restricted areas stay excluded.
+            {!readOnly &&
+              " Approved and Conditionally approved wait until every check passes. Restricted, Deferred and Declined can be given at any point, with a written rationale."}
           </Notice>
         </div>
       </Panel>

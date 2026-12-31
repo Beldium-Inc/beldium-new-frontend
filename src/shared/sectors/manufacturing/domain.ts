@@ -276,12 +276,21 @@ export const OUTCOMES: Partial<Record<RegisterKey, readonly string[]>> = {
   requests: ["Submitted", "Under review", "Responded"],
 };
 
+/** The outcomes only the Senior Approver can give (back end list v1.2, item 105). */
 export const DECISION_OUTCOMES = [
+  "Approved",
   "Conditionally approved",
   "Restricted",
   "Deferred",
   "Declined",
 ] as const;
+
+export type DecisionOutcome = (typeof DECISION_OUTCOMES)[number];
+
+/** The outcomes that let an institution take part, so they wait for every check. */
+const APPROVING_OUTCOMES: readonly string[] = ["Approved", "Conditionally approved"];
+
+export const isApproval = (outcome: string) => APPROVING_OUTCOMES.includes(outcome);
 
 /** Which application statuses each Applications tab lists (app.js page). */
 export const APPLICATION_TAB_STATUSES: Record<string, readonly string[]> = {
@@ -292,7 +301,13 @@ export const APPLICATION_TAB_STATUSES: Record<string, readonly string[]> = {
   "Additional information requests": ["Additional information required"],
   "Assessment pending": ["Assessment in progress", "Assessment assigned"],
   "Approval pending": ["Awaiting independent approval"],
-  "Completed applications": ["Approved", "Conditionally approved", "Declined", "Restricted"],
+  "Completed applications": [
+    "Approved",
+    "Conditionally approved",
+    "Restricted",
+    "Deferred",
+    "Declined",
+  ],
   "Withdrawn applications": ["Withdrawn"],
 };
 
@@ -357,9 +372,8 @@ export type TxInput = {
 /** Every gate a simulated transaction fails. Empty means ready. */
 export function readinessFaults(db: DeskDb, tx: TxInput): string[] {
   const faults: string[] = [];
-  if (
-    !db.decisions.some((d) => /approved/i.test(d.status) && !/restricted|declined/i.test(d.status))
-  )
+  // Newest first: a later refusal replaces an earlier approval.
+  if (!isApproval(db.decisions[0]?.status ?? ""))
     faults.push("No active manufacturing eligibility record");
   const facility = db.facilities.find((f) => f.id === tx.facility);
   if (tx.facility !== "FAC-001" || facility?.status !== "Verified")
@@ -376,14 +390,21 @@ export function readinessFaults(db: DeskDb, tx: TxInput): string[] {
 }
 
 // ---------------------------------------------------------------------------
-// Eligibility decision (app.js decision and issueDecision)
+// Eligibility decision (app.js decision and issueDecision, changed by back end
+// list v1.2, item 105: Approved is new, and a refusal no longer waits)
 
-/** Why an eligibility decision cannot be issued yet, or null. */
-export function decisionRefusal(db: DeskDb, role: Role): string | null {
+/**
+ * Why this eligibility decision cannot be issued yet, or null. Approved and
+ * Conditionally approved wait for every check. Restricted, Deferred and
+ * Declined can be given at any point.
+ */
+export function decisionRefusal(db: DeskDb, role: Role, outcome: string): string | null {
   if (role !== APPROVER)
     return "Only the Senior Manufacturing Compliance Approver issues an eligibility decision.";
+  if (!(DECISION_OUTCOMES as readonly string[]).includes(outcome)) return "Choose an outcome.";
+  if (!isApproval(outcome)) return null;
   if (db.assessments.some((a) => a.status === "Under review"))
-    return "Resolve pending specialist findings before independent approval.";
+    return `${outcome} has to wait: some specialist assessments are still under review.`;
   const firstFacility = db.facilities[0];
   const mandatory = db.assessments.filter((a) =>
     ["Corporate verification", "Ownership and governance", "Regulatory compliance"].includes(
@@ -391,7 +412,7 @@ export function decisionRefusal(db: DeskDb, role: Role): string | null {
     ),
   );
   if (firstFacility?.status !== "Verified" || mandatory.some((a) => a.status !== "Verified"))
-    return "Mandatory institutional and facility gates are not satisfied.";
+    return `${outcome} has to wait: corporate verification, ownership and governance, regulatory compliance and the facility must all be verified.`;
   return null;
 }
 
