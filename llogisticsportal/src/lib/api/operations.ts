@@ -85,7 +85,7 @@ export const MOVEMENT_TRANSITIONS: Record<MovementStatus, MovementStatus[]> = {
   cancelled: [],
 };
 
-export interface Movement extends Stamp, Meta {
+export interface Movement extends Stamp, Meta, MovementCheckFields {
   reference: string;
   request: UUID | null;
   batch_id: string;
@@ -113,6 +113,88 @@ export interface Movement extends Stamp, Meta {
   last_gps_at: string | null;
 }
 
+// --- trip checks (HOLD, seals, weights, swaps) ---------------------------------
+// Not served yet: the backend adds these fields and endpoints. While they are
+// missing the movement page says the checks are off and shows none of them.
+
+export interface MovementHold {
+  id: UUID;
+  reason: string;
+  reason_label: string;
+  detail: string;
+  automatic: boolean;
+  raised_by_name: string;
+  raised_at: string;
+  trip_status: MovementStatus;
+  released_by_name: string;
+  released_at: string | null;
+  release_reason: string;
+  is_open: boolean;
+}
+
+export type WeighingPoint = "loading" | "arrival";
+
+/** One reading of the seal and the weighbridge. Weights are tonnes, sent as strings. */
+export interface Weighing {
+  id: UUID;
+  point: WeighingPoint;
+  gross_tonnes: string;
+  tare_tonnes: string;
+  net_tonnes: string;
+  weighbridge_reference: string;
+  seal_number: string;
+  seal_intact: boolean;
+  recorded_by_name: string;
+  recorded_at: string;
+  occurred_at: string | null;
+  evidence_name: string;
+  /** Set on a correction: the reading it replaces, and why. */
+  replaces: UUID | null;
+  reason: string;
+  is_current: boolean;
+}
+
+export interface MovementAssignment {
+  id: UUID;
+  vehicle: UUID | null;
+  vehicle_registration: string;
+  driver: UUID | null;
+  driver_name: string;
+  previous_vehicle_registration: string;
+  previous_driver_name: string;
+  reason: string;
+  assigned_by_name: string;
+  assigned_at: string;
+}
+
+/** What the signed-in person may do on this trip. The endpoint still checks. */
+export interface MovementCan {
+  assign: boolean;
+  update_status: boolean;
+  raise_hold: boolean;
+  release_hold: boolean;
+  record_loading: boolean;
+  record_arrival: boolean;
+  complete_delivery: boolean;
+  confirm_receipt: boolean;
+  approve_dispatch: boolean;
+}
+
+export interface MovementCheckFields {
+  on_hold?: boolean | undefined;
+  open_holds?: MovementHold[] | undefined;
+  /** The reading that counts at each point, or null while there is none. */
+  loading?: Weighing | null | undefined;
+  arrival?: Weighing | null | undefined;
+  weight_difference_tonnes?: string | null | undefined;
+  /** Null while nobody has set how much the weights may differ. */
+  weight_tolerance_percent?: string | null | undefined;
+  receiver_organisation?: UUID | null | undefined;
+  receiver_name?: string | undefined;
+  payload_limit_tonnes?: string | null | undefined;
+  can?: MovementCan | undefined;
+}
+
 export const listMovements = (query: OpsListQuery = {}) =>
   apiFetch<Paginated<Movement>>(`${BASE}/movements/`, { query });
 
@@ -125,7 +207,7 @@ export const getMovement = (id: UUID) => apiFetch<Movement>(`${BASE}/movements/$
  */
 export const assignMovement = (
   id: UUID,
-  input: { vehicle?: UUID | undefined; driver?: UUID | undefined },
+  input: { vehicle?: UUID | undefined; driver?: UUID | undefined; reason?: string | undefined },
 ) => apiFetch<Movement>(`${BASE}/movements/${id}/assign/`, { method: "POST", body: input });
 
 export interface MovementStatusInput {
@@ -141,10 +223,83 @@ export interface MovementStatusInput {
 export const setMovementStatus = (id: UUID, input: MovementStatusInput) =>
   apiFetch<Movement>(`${BASE}/movements/${id}/status/`, { method: "POST", body: input });
 
+function toForm(input: object) {
+  const form = new FormData();
+  for (const [key, value] of Object.entries(input)) {
+    if (value === undefined || value === "") continue;
+    form.append(key, value instanceof File ? value : String(value));
+  }
+  return form;
+}
+
+/** Every hold on the trip, released ones included. */
+export const listHolds = (id: UUID) => apiFetch<MovementHold[]>(`${BASE}/movements/${id}/holds/`);
+
+export type RaisedHoldReason = "manual" | "documents" | "route_blocked";
+
+export const raiseHold = (id: UUID, input: { reason: RaisedHoldReason; detail: string }) =>
+  apiFetch<unknown>(`${BASE}/movements/${id}/holds/`, { method: "POST", body: input });
+
+/** Refused for anyone in the haulage company and for whoever raised a hold by hand. */
+export const releaseHold = (id: UUID, holdId: UUID, reason: string) =>
+  apiFetch<unknown>(`${BASE}/movements/${id}/holds/${holdId}/release/`, {
+    method: "POST",
+    body: { reason },
+  });
+
+/** Every reading, corrected ones included. */
+export const listWeighings = (id: UUID) =>
+  apiFetch<Weighing[]>(`${BASE}/movements/${id}/weighings/`);
+
+export interface NewWeighingInput {
+  point: WeighingPoint;
+  gross_tonnes: string;
+  tare_tonnes: string;
+  weighbridge_reference: string;
+  seal_number: string;
+  seal_intact: boolean;
+  evidence?: File | undefined;
+  replaces?: UUID | undefined;
+  reason?: string | undefined;
+}
+
+/** Saves the reading. A mismatch is saved too, and the trip goes on HOLD. */
+export const recordWeighing = (id: UUID, input: NewWeighingInput) =>
+  apiFetch<unknown>(`${BASE}/movements/${id}/weighings/`, { method: "POST", body: toForm(input) });
+
+export const listAssignments = (id: UUID) =>
+  apiFetch<MovementAssignment[]>(`${BASE}/movements/${id}/assignments/`);
+
+export const downloadWeighingEvidence = (id: UUID, weighing: Weighing) =>
+  apiDownload(
+    `${BASE}/movements/${id}/weighings/${weighing.id}/evidence/`,
+    weighing.evidence_name || "weighbridge-ticket",
+  );
+
 // --- deliveries ----------------------------------------------------------------
 
 export type DeliveryStatus =
-  "pending" | "in_transit" | "arrived" | "completed" | "variance_flagged" | "cancelled";
+  | "pending"
+  | "in_transit"
+  | "arrived"
+  | "awaiting_receipt"
+  | "completed"
+  | "variance_flagged"
+  | "cancelled";
+
+export type ReceiptCondition = "good" | "damaged" | "disputed";
+
+/** The receiver's own answer, separate from the haulier's handover. */
+export interface DeliveryReceipt {
+  received_by_name: string;
+  condition: ReceiptCondition;
+  note: string;
+  confirmed_by_name: string;
+  confirmed_at: string;
+  /** True when compliance confirmed for a receiver who is not on Beldium. */
+  on_behalf: boolean;
+  proof_name: string;
+}
 
 export interface Delivery extends Stamp, Meta {
   reference: string;
@@ -161,6 +316,8 @@ export interface Delivery extends Stamp, Meta {
   custody_transferred_at: string | null;
   status: DeliveryStatus;
   variance: string | null;
+  /** Missing until the backend serves receiver confirmation. */
+  receipt?: DeliveryReceipt | null | undefined;
 }
 
 export const listDeliveries = (query: OpsListQuery = {}) =>
@@ -179,6 +336,27 @@ export const completeDelivery = (
     custody_transferred_at?: string | undefined;
   },
 ) => apiFetch<Delivery>(`${BASE}/deliveries/${id}/complete/`, { method: "POST", body: input });
+
+export interface ConfirmReceiptInput {
+  received_quantity: string;
+  received_by_name: string;
+  condition: ReceiptCondition;
+  receipt_reference?: string | undefined;
+  note?: string | undefined;
+  proof_file: File;
+}
+
+export const confirmReceipt = (id: UUID, input: ConfirmReceiptInput) =>
+  apiFetch<Delivery>(`${BASE}/deliveries/${id}/confirm-receipt/`, {
+    method: "POST",
+    body: toForm(input),
+  });
+
+export const downloadProof = (delivery: Delivery) =>
+  apiDownload(
+    `${BASE}/deliveries/${delivery.id}/proof/`,
+    delivery.receipt?.proof_name || `${delivery.reference}-proof`,
+  );
 
 // --- transactions & payments ---------------------------------------------------
 
@@ -305,14 +483,9 @@ export interface NewOperationsDocumentInput {
 
 /** Uploads go multipart (the file); JSON is accepted for metadata-only edits. */
 export function uploadOperationsDocument(input: NewOperationsDocumentInput) {
-  const form = new FormData();
-  for (const [key, value] of Object.entries(input)) {
-    if (value === undefined || value === "") continue;
-    form.append(key, value instanceof File ? value : String(value));
-  }
   return apiFetch<OperationsDocument>(`${BASE}/operations-documents/`, {
     method: "POST",
-    body: form,
+    body: toForm(input),
   });
 }
 

@@ -20,10 +20,20 @@ import { StatusBadge } from "@/components/beldium/status-badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  AssignTripDialog,
+  AssignmentsPanel,
+  CargoChecksPanel,
+  HoldBanner,
+  RaiseHoldDialog,
+  ReceiptPanel,
+  ReleasedHoldsPanel,
+} from "@/components/beldium/trip-checks";
 import { TripStepper } from "@/components/beldium/trip-stepper";
 import { listDrivers, listVehicles } from "@/lib/api/logistics";
 import {
-  MOVEMENT_TRANSITIONS,
+  downloadProof,
+  downloadWeighingEvidence,
   listDeliveries,
   listIncidents,
   type Delivery,
@@ -34,12 +44,20 @@ import {
 } from "@/lib/api/operations";
 import {
   useAssignMovement,
+  useCompleteDelivery,
+  useConfirmReceipt,
   useMovement,
+  useMovementCheckRecord,
   useOpsList,
+  useRaiseHold,
+  useRecordWeighing,
+  useReleaseHold,
   useReportIncident,
   useSetMovementStatus,
 } from "@/lib/api/operations-queries";
+import { assignStopped, checksServed, fmtTonnes, statusMoves } from "@/lib/trips/checks";
 import { stageForMovement } from "@/lib/trips/model";
+import { useWorkspace } from "@/lib/workspace";
 
 export const Route = createFileRoute("/portal/movements_/$movementId")({
   head: () => ({ meta: [{ title: "Movement - Beldium Logistics Hub" }] }),
@@ -68,10 +86,18 @@ const incidentColumns: Column<Incident>[] = [
 function MovementPage() {
   const { movementId } = Route.useParams();
   const movement = useMovement(movementId);
+  const workspace = useWorkspace();
   const deliveries = useOpsList("deliveries", listDeliveries, { movement: movementId });
   const incidents = useOpsList("incidents", listIncidents, { movement: movementId });
-  const [dialog, setDialog] = useState<null | "assign" | "status" | "incident">(null);
+  const [dialog, setDialog] = useState<null | "assign" | "status" | "incident" | "hold">(null);
   const m = movement.data;
+  const checks = m !== undefined && checksServed(m);
+  const record = useMovementCheckRecord(movementId, checks);
+  const raiseHold = useRaiseHold();
+  const releaseHold = useReleaseHold();
+  const weigh = useRecordWeighing();
+  const handover = useCompleteDelivery();
+  const confirm = useConfirmReceipt();
 
   if (movement.isLoading) return <p className="text-sm text-muted-foreground">Loading movement…</p>;
   if (movement.error || !m)
@@ -86,6 +112,12 @@ function MovementPage() {
     (d) => d.status === "completed" || d.status === "variance_flagged",
   );
   const lifecycle = stageForMovement(m.status, custodyDone);
+  const delivery = deliveries.data?.results[0] ?? null;
+  // Until the backend says who may do what, the buttons stay as they were.
+  const mayAssign = m.can ? m.can.assign && !assignStopped(m) : !closed;
+  // Incidents belong to the haulage company, so a receiver isn't offered one.
+  const mayReport = !m.can || m.company === workspace.record?.companyId;
+  const mayMove = m.can ? m.can.update_status && !closed : !closed;
   const hasFix = m.last_latitude && m.last_longitude;
 
   return (
@@ -101,23 +133,35 @@ function MovementPage() {
         description={`${m.origin} → ${m.destination}`}
         actions={
           <div className="flex flex-wrap items-center gap-2">
+            {m.on_hold ? <StatusBadge value="On HOLD" /> : null}
             <StatusBadge value={pretty(m.status)} />
-            {!closed ? (
-              <>
-                <Button variant="outline" onClick={() => setDialog("assign")}>
-                  {m.vehicle || m.driver ? "Reassign" : "Assign vehicle & driver"}
-                </Button>
-                <Button onClick={() => setDialog("status")}>Update status</Button>
-              </>
+            {mayAssign ? (
+              <Button variant="outline" onClick={() => setDialog("assign")}>
+                {m.vehicle || m.driver ? "Reassign" : "Assign vehicle & driver"}
+              </Button>
             ) : null}
-            <Button variant="outline" onClick={() => setDialog("incident")}>
-              Report incident
-            </Button>
+            {mayMove ? <Button onClick={() => setDialog("status")}>Update status</Button> : null}
+            {m.can?.raise_hold ? (
+              <Button variant="outline" onClick={() => setDialog("hold")}>
+                Put on HOLD
+              </Button>
+            ) : null}
+            {mayReport ? (
+              <Button variant="outline" onClick={() => setDialog("incident")}>
+                Report incident
+              </Button>
+            ) : null}
           </div>
         }
       />
 
       <div className="space-y-4">
+        <HoldBanner
+          movement={m}
+          onRelease={async (input) => {
+            await releaseHold.mutateAsync({ id: m.id, ...input });
+          }}
+        />
         <Panel
           title="Trip lifecycle"
           description="Requested → Accepted → Scheduled → Mobilized → Arrived at Pickup → Loaded → In Transit → Arrived at Destination → Delivered → Closed"
@@ -136,7 +180,9 @@ function MovementPage() {
                 ? `“${lifecycle.stage}” is inferred: the movement API has no separate status for it. `
                 : ""}
             {m.status === "delivered" && !custodyDone
-              ? "Confirm the received quantity under Deliveries to finish custody."
+              ? checks
+                ? "The trip closes when the receiver confirms the load."
+                : "Confirm the received quantity under Deliveries to finish custody."
               : null}
           </p>
         </Panel>
@@ -153,6 +199,12 @@ function MovementPage() {
               ["RFQ", m.rfq_id],
               ["Vehicle", m.vehicle_registration],
               ["Driver", m.driver_name],
+              ...(checks
+                ? ([
+                    ["Receiver", m.receiver_name],
+                    ["Load limit", fmtTonnes(m.payload_limit_tonnes)],
+                  ] as [string, React.ReactNode][])
+                : []),
               ["Pickup", fmtDateTime(m.pickup_at)],
               ["ETA", fmtDateTime(m.eta_at)],
               ["Delivered", fmtDateTime(m.delivered_at)],
@@ -168,6 +220,63 @@ function MovementPage() {
             </Link>
           ) : null}
         </Panel>
+
+        {checks ? (
+          <>
+            <CargoChecksPanel
+              movement={m}
+              weighings={record.weighings.data ?? []}
+              onRecord={async (weighing) => {
+                await weigh.mutateAsync({ id: m.id, weighing });
+              }}
+              onOpenEvidence={(weighing) => {
+                downloadWeighingEvidence(m.id, weighing).catch((e) => toast.error(errorMessage(e)));
+              }}
+            />
+            <ReceiptPanel
+              movement={m}
+              delivery={delivery}
+              onHandover={async ({ received, receipt }) => {
+                if (!delivery) return;
+                await handover.mutateAsync({
+                  id: delivery.id,
+                  received_quantity: received,
+                  receipt_reference: receipt || undefined,
+                });
+              }}
+              onConfirm={async (receipt) => {
+                if (delivery) await confirm.mutateAsync({ id: delivery.id, receipt });
+              }}
+              onOpenProof={
+                delivery
+                  ? () => {
+                      downloadProof(delivery).catch((e) => toast.error(errorMessage(e)));
+                    }
+                  : undefined
+              }
+            />
+            {record.assignments.data ? (
+              <AssignmentsPanel assignments={record.assignments.data} />
+            ) : null}
+            <ReleasedHoldsPanel holds={record.holds.data ?? []} />
+            {record.holds.error || record.weighings.error || record.assignments.error ? (
+              <p className="text-sm text-destructive">
+                Part of this trip's record could not be loaded. Refresh the page to try again.
+              </p>
+            ) : null}
+          </>
+        ) : (
+          <Panel title="Seal, weights, HOLD and receipt">
+            <p className="text-sm text-muted-foreground">
+              These checks are not switched on yet, so nothing is recorded or stopped here. You can
+              try them on the{" "}
+              <Link to="/practice-trip" className="font-medium text-primary hover:underline">
+                practice trip
+              </Link>
+              .
+            </p>
+          </Panel>
+        )}
 
         <Panel title="Last position">
           {hasFix ? (
@@ -215,6 +324,15 @@ function MovementPage() {
 
       {dialog === "assign" ? <AssignDialog movement={m} onClose={() => setDialog(null)} /> : null}
       {dialog === "status" ? <StatusDialog movement={m} onClose={() => setDialog(null)} /> : null}
+      {dialog === "hold" ? (
+        <RaiseHoldDialog
+          reference={m.reference}
+          onClose={() => setDialog(null)}
+          onSubmit={async (input) => {
+            await raiseHold.mutateAsync({ id: m.id, ...input });
+          }}
+        />
+      ) : null}
       {dialog === "incident" ? (
         <IncidentDialog movement={m} onClose={() => setDialog(null)} />
       ) : null}
@@ -234,68 +352,42 @@ function AssignDialog({ movement, onClose }: { movement: Movement; onClose: () =
     page_size: 100,
   });
   const assign = useAssignMovement();
-  const [vehicle, setVehicle] = useState(movement.vehicle ?? "");
-  const [driver, setDriver] = useState(movement.driver ?? "");
-  const [error, setError] = useState("");
-
-  const eligible = (status: string) => status !== "expired";
+  const label = (text: string, status: string) =>
+    status === "expired" ? `${text} (credentials expired)` : text;
 
   return (
-    <FormDialog
-      open
+    <AssignTripDialog
+      movement={movement}
+      vehicles={(vehicles.data?.results ?? []).map((v) => ({
+        id: v.id,
+        label: label(
+          `${v.registration} · ${v.vehicle_type} · ${v.capacity} ${v.capacity_unit}`,
+          v.credential_status,
+        ),
+        disabled: v.credential_status === "expired",
+      }))}
+      drivers={(drivers.data?.results ?? []).map((d) => ({
+        id: d.id,
+        label: label(`${d.full_name} · class ${d.licence_class}`, d.credential_status),
+        disabled: d.credential_status === "expired",
+      }))}
       onClose={onClose}
-      title={`Assign ${movement.reference}`}
-      submitLabel="Assign"
-      busy={assign.isPending}
-      error={error}
-      onSubmit={() => {
-        if (!vehicle && !driver) return setError("Choose a vehicle, a driver, or both.");
-        assign.mutate(
-          { id: movement.id, vehicle: vehicle || undefined, driver: driver || undefined },
-          {
-            onSuccess: () => {
-              toast.success(`${movement.reference} assigned`);
-              onClose();
-            },
-            onError: (e) => setError(errorMessage(e)),
-          },
-        );
+      onSubmit={async ({ vehicle, driver, reason }) => {
+        await assign.mutateAsync({
+          id: movement.id,
+          vehicle: vehicle || undefined,
+          driver: driver || undefined,
+          reason: reason || undefined,
+        });
       }}
-    >
-      <Field label="Vehicle">
-        <select className={fieldCls} value={vehicle} onChange={(e) => setVehicle(e.target.value)}>
-          <option value="">Keep current / none</option>
-          {(vehicles.data?.results ?? []).map((v) => (
-            <option key={v.id} value={v.id} disabled={!eligible(v.credential_status)}>
-              {v.registration} · {v.vehicle_type} · {v.capacity} {v.capacity_unit}
-              {eligible(v.credential_status) ? "" : " (credentials expired)"}
-            </option>
-          ))}
-        </select>
-      </Field>
-      <Field label="Driver">
-        <select className={fieldCls} value={driver} onChange={(e) => setDriver(e.target.value)}>
-          <option value="">Keep current / none</option>
-          {(drivers.data?.results ?? []).map((d) => (
-            <option key={d.id} value={d.id} disabled={!eligible(d.credential_status)}>
-              {d.full_name} · class {d.licence_class}
-              {eligible(d.credential_status) ? "" : " (credentials expired)"}
-            </option>
-          ))}
-        </select>
-      </Field>
-      <p className="text-xs text-muted-foreground">
-        Vehicles and drivers with expired insurance, roadworthiness, licence or medical can't be
-        assigned.
-      </p>
-    </FormDialog>
+    />
   );
 }
 
 function StatusDialog({ movement, onClose }: { movement: Movement; onClose: () => void }) {
   const setStatus = useSetMovementStatus();
-  // Only the moves the backend allows from the current status.
-  const options = MOVEMENT_TRANSITIONS[movement.status];
+  // Only the moves the backend allows from here, with what has to happen first.
+  const { offer: options, stopped } = statusMoves(movement);
   const [status, setStatusValue] = useState<MovementStatus | "">(options[0] ?? "");
   // datetime-local works in the viewer's local time; the API speaks UTC.
   const initialEta = toLocalInput(movement.eta_at);
@@ -325,7 +417,7 @@ function StatusDialog({ movement, onClose }: { movement: Movement; onClose: () =
       busy={setStatus.isPending}
       error={error}
       onSubmit={() => {
-        if (!status) return setError("This movement is closed; its status can't change.");
+        if (!status) return setError(stopped[0] ?? "This movement's status can't change now.");
         if ((latitude && !longitude) || (!latitude && longitude))
           return setError("Enter both latitude and longitude, or neither.");
         setStatus.mutate(
@@ -340,7 +432,9 @@ function StatusDialog({ movement, onClose }: { movement: Movement; onClose: () =
             onSuccess: () => {
               toast.success(
                 status === "arrived" || status === "delivered"
-                  ? `${movement.reference}: ${pretty(status)}. Confirm the received quantity under Deliveries to complete handover.`
+                  ? checksServed(movement)
+                    ? `${movement.reference}: ${pretty(status)}. Record the arrival check and the handover next.`
+                    : `${movement.reference}: ${pretty(status)}. Confirm the received quantity under Deliveries to complete handover.`
                   : `${movement.reference}: ${pretty(status)}`,
               );
               onClose();
@@ -350,6 +444,13 @@ function StatusDialog({ movement, onClose }: { movement: Movement; onClose: () =
         );
       }}
     >
+      {stopped.length ? (
+        <ul className="space-y-1 rounded-md border border-border bg-muted/50 p-3 text-sm">
+          {stopped.map((why) => (
+            <li key={why}>{why}</li>
+          ))}
+        </ul>
+      ) : null}
       <Field label="Status">
         <select
           className={fieldCls}

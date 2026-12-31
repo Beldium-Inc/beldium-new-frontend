@@ -62,12 +62,9 @@ const CREDENTIAL: Record<CredentialValidity, { label: string; tone: string }> = 
 };
 
 const REVIEW_TONE: Record<string, string> = {
-  eligible: "success",
-  restricted: "danger",
-  info_requested: "warning",
-  under_review: "info",
-  submitted: "info",
-  draft: "neutral",
+  verified: "success",
+  rejected: "danger",
+  pending: "info",
 };
 
 type Target = { kind: "vehicles"; row: ReviewedVehicle } | { kind: "drivers"; row: ReviewedDriver };
@@ -88,7 +85,7 @@ function ReadinessPage() {
   const vehicleRows = (vehicles.data?.results ?? []) as ReviewedVehicle[];
   const driverRows = (drivers.data?.results ?? []) as ReviewedDriver[];
   // The decision controls switch on by themselves once the backend serves
-  // review_status (task BE-L1); until then this page is the credential check.
+  // review_status; until then this page is the credential check.
   const reviewLive = hasAssetReview([...vehicleRows, ...driverRows]);
 
   const q = search.trim().toLowerCase();
@@ -128,13 +125,12 @@ function ReadinessPage() {
     >
       <PageHeader
         title="Fleet & driver readiness"
-        description="Every vehicle and driver across applicants, checked on its own. Only an eligible vehicle and driver can be put on a trip."
+        description="Every vehicle and driver across applicants, checked on its own. Only a verified vehicle and driver can be put on a trip."
       />
       {!reviewLive && (
         <div className="mb-5 rounded-xl border border-warning/60 bg-warning/10 px-4 py-3 text-sm">
-          Per-vehicle and per-driver decisions switch on when the backend review endpoint is live
-          (task BE-L1). Until then this page shows each asset's credential status from its declared
-          dates.
+          Per-vehicle and per-driver decisions switch on when the backend review endpoint is live.
+          Until then this page shows each asset's credential status from its declared dates.
         </div>
       )}
       <div className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -249,7 +245,7 @@ function ReadinessPage() {
                           <StatusCell
                             credential={v.credential_status}
                             review={v.review_status}
-                            reason={v.review_reason}
+                            notes={v.review_notes}
                           />
                         </td>
                         {reviewLive && (
@@ -329,7 +325,7 @@ function ReadinessPage() {
                           <StatusCell
                             credential={d.credential_status}
                             review={d.review_status}
-                            reason={d.review_reason}
+                            notes={d.review_notes}
                           />
                         </td>
                         {reviewLive && (
@@ -372,11 +368,11 @@ function Declared({ ok, label }: { ok: boolean; label: string }) {
 function StatusCell({
   credential,
   review,
-  reason,
+  notes,
 }: {
   credential: CredentialValidity;
   review?: string | undefined;
-  reason?: string | undefined;
+  notes?: string | undefined;
 }) {
   return (
     <div className="space-y-1">
@@ -386,14 +382,14 @@ function StatusCell({
           {ASSET_REVIEW_LABEL[review as keyof typeof ASSET_REVIEW_LABEL] ?? review}
         </Pill>
       )}
-      {reason && <p className="max-w-[14rem] text-xs text-muted-foreground">{reason}</p>}
+      {notes && <p className="max-w-[14rem] text-xs text-muted-foreground">{notes}</p>}
     </div>
   );
 }
 
 function ReviewDialog({ target, onClose }: { target: Target | null; onClose: () => void }) {
   const review = useReviewAsset();
-  const [reason, setReason] = useState("");
+  const [notes, setNotes] = useState("");
   const label = target
     ? target.kind === "vehicles"
       ? target.row.registration
@@ -402,13 +398,13 @@ function ReviewDialog({ target, onClose }: { target: Target | null; onClose: () 
 
   const decide = async (decision: AssetDecision) => {
     if (!target) return;
-    if (decision !== "eligible" && !reason.trim()) {
+    if (decision === "rejected" && !notes.trim()) {
       toast.error("Give a reason", { description: "The company is told why." });
       return;
     }
-    if (decision === "eligible" && target.row.credential_status === "expired") {
+    if (decision === "verified" && target.row.credential_status === "expired") {
       toast.error("This asset has an expired credential", {
-        description: "It cannot be made eligible until a current document is on file.",
+        description: "It cannot be verified until a current document is on file.",
       });
       return;
     }
@@ -417,10 +413,10 @@ function ReviewDialog({ target, onClose }: { target: Target | null; onClose: () 
         kind: target.kind,
         id: target.row.id,
         decision,
-        reason: reason.trim(),
+        notes: notes.trim(),
       });
-      toast.success(`${label} marked ${ASSET_REVIEW_LABEL[decision].toLowerCase()}`);
-      setReason("");
+      toast.success(`${label}: ${ASSET_REVIEW_LABEL[decision].toLowerCase()}`);
+      setNotes("");
       onClose();
     } catch (err) {
       toast.error("Could not record the decision", {
@@ -435,36 +431,25 @@ function ReviewDialog({ target, onClose }: { target: Target | null; onClose: () 
         <DialogHeader>
           <DialogTitle>Review {label}</DialogTitle>
           <DialogDescription>
-            Eligible means it can be assigned to a trip. Restricted blocks assignment until the
-            issue is fixed.
+            Verified means it can be assigned to a trip. Rejected blocks assignment until the issue
+            is fixed.
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-1.5">
-          <Label htmlFor="asset-reason">Reason</Label>
+          <Label htmlFor="asset-notes">Notes</Label>
           <Textarea
-            id="asset-reason"
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
-            placeholder="Required for restricted or information requested"
+            id="asset-notes"
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
+            placeholder="Required when you reject"
           />
         </div>
         <DialogFooter className="gap-2">
-          <Button
-            variant="outline"
-            disabled={review.isPending}
-            onClick={() => decide("info_requested")}
-          >
-            Request information
+          <Button variant="outline" disabled={review.isPending} onClick={() => decide("rejected")}>
+            Reject
           </Button>
-          <Button
-            variant="outline"
-            disabled={review.isPending}
-            onClick={() => decide("restricted")}
-          >
-            Restrict
-          </Button>
-          <Button disabled={review.isPending} onClick={() => decide("eligible")}>
-            Mark eligible
+          <Button disabled={review.isPending} onClick={() => decide("verified")}>
+            Verify
           </Button>
         </DialogFooter>
       </DialogContent>

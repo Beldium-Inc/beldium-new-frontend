@@ -68,3 +68,19 @@ Stop at the first failure and note the step number, what you saw, and the consol
 
 - Mining approve/reject still return 500 on PostgreSQL (`mining/views.py:728`).
 - Fleet changes after approval, payment actions and upstream record creation are not built yet.
+
+## Practice trip (no backend, no sign in)
+
+Open `/practice-trip`. One made up load, held in this browser only. **Start again** clears it.
+
+| # | Acting as | Do | Expect |
+|---|-----------|----|--------|
+| 1 | Haulier | Assign PRC-104-XA, then Practice Driver Three | Refused: insurance expired, licence expired |
+| 2 | Haulier | Assign PRC-103-XA | Refused: the load is over the truck's limit |
+| 3 | Haulier | Assign PRC-101-XA and Practice Driver One, then record loading: seal BLD-0042, gross 45, tare 15 | Net weight 30 t |
+| 4 | Haulier | Mark In transit, mark Arrived | Trip arrives, handover waits for the arrival check |
+| 5 | Receiver | Record arrival with seal BLD-0043 | Trip goes on HOLD and shows both seals |
+| 6 | Haulier | Look for a release button | There is none |
+| 7 | Compliance officer | Release with a reason | HOLD moves to Released HOLDs |
+| 8 | Haulier, then Receiver | Record handover, then confirm receipt of 28 t with any file attached | HOLD again for the shortfall; releasing it completes the delivery |
+| 9 | Haulier | Start again, assign, then change the truck | A reason is required, and the old truck stays on the record |

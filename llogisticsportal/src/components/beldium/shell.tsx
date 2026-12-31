@@ -6,11 +6,13 @@ import {
   CarFront,
   ClipboardCheck,
   FileText,
+  FlaskConical,
   Inbox,
   LayoutDashboard,
   LogOut,
   Map,
   PackageCheck,
+  PackageOpen,
   Receipt,
   Settings,
   ShieldCheck,
@@ -40,11 +42,26 @@ import {
 } from "@/components/ui/sidebar";
 import { fullName } from "@/lib/api/types";
 import { useAuth } from "@/lib/auth";
-import { useOperationsDashboard } from "@/lib/api/operations-queries";
+import { listMovements } from "@/lib/api/operations";
+import { useOperationsDashboard, useOpsList } from "@/lib/api/operations-queries";
+import { checksServed } from "@/lib/trips/checks";
 import { STAGE_LABELS, isVerified, useWorkspace, type WorkspaceStage } from "@/lib/workspace";
 import { GetHelpLink } from "@/components/get-help-link";
 
 type NavItem = { title: string; url: string; icon: typeof LayoutDashboard };
+
+const practiceTrip: NavItem = {
+  title: "Practice trip",
+  url: "/practice-trip",
+  icon: FlaskConical,
+};
+
+/** Loads on their way to this account's organisation, from any haulier. */
+const incomingLoads: NavItem = {
+  title: "Incoming loads",
+  url: "/portal/incoming",
+  icon: PackageOpen,
+};
 
 const reviewNav: NavItem[] = [
   { title: "Review overview", url: "/portal", icon: LayoutDashboard },
@@ -67,6 +84,7 @@ const verifiedNav: { group: string; items: NavItem[] }[] = [
       { title: "Movements", url: "/portal/movements", icon: Truck },
       { title: "Tracking", url: "/portal/tracking", icon: Map },
       { title: "Deliveries", url: "/portal/deliveries", icon: PackageCheck },
+      practiceTrip,
     ],
   },
   {
@@ -115,7 +133,14 @@ export function Shell({ children }: { children: React.ReactNode }) {
 
   const stage = record?.stage ?? (pendingJoin ? "join_pending" : "none");
   const verified = isVerified(stage);
-  const groups = verified ? verifiedNav : [{ group: "Verification", items: reviewNav }];
+  // A receiver needs no haulage company. The link appears once the backend
+  // serves trip checks on a movement this account can see.
+  const visible = useOpsList("movements", listMovements, { page_size: 1 }).data?.results[0];
+  const receiving = visible !== undefined && checksServed(visible);
+  const groups = [
+    ...(verified ? verifiedNav : [{ group: "Verification", items: reviewNav }]),
+    ...(receiving ? [{ group: "Receiving", items: [incomingLoads] }] : []),
+  ];
   const dashboard = useOperationsDashboard({ enabled: verified });
   const stats = dashboard.data?.stats;
   const unread = verified ? (stats?.unread_notifications ?? 0) + (stats?.unread_events ?? 0) : 0;

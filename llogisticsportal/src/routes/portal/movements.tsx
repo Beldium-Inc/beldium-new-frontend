@@ -47,7 +47,15 @@ export const movementColumns: Column<Movement>[] = [
     cell: (m) => `${m.vehicle_registration ?? "-"} / ${m.driver_name ?? "-"}`,
   },
   { header: "ETA", cell: (m) => fmtDateTime(m.eta_at) },
-  { header: "Status", cell: (m) => <StatusBadge value={pretty(m.status)} /> },
+  {
+    header: "Status",
+    cell: (m) => (
+      <span className="flex flex-wrap gap-1.5">
+        {m.on_hold ? <StatusBadge value="On HOLD" /> : null}
+        <StatusBadge value={pretty(m.status)} />
+      </span>
+    ),
+  },
 ];
 
 function MovementsPage() {
