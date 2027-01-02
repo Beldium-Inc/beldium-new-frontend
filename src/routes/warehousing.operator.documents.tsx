@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
+import { useSaveAndTell } from "@/hooks/use-save-and-tell";
 import { AppShell } from "@/shared/sectors/warehousing/app-shell";
 import { Panel, StatusPill, toneForStatus } from "@/shared/sectors/warehousing/compliance-ui";
 import { useDemo } from "@/shared/sectors/warehousing/store";
@@ -45,6 +46,7 @@ export const Route = createFileRoute("/warehousing/operator/documents")({
 
 function DocumentsPage() {
   const { state, myApplication, uploadDocument } = useDemo();
+  const { busy, save } = useSaveAndTell();
   const documents = state.documents.filter((d) => d.application === myApplication?.id);
   const [open, setOpen] = useState(false);
   const [domain, setDomain] = useState<WarehousingDomainKey>(WAREHOUSING_DOMAIN_KEYS[0]!);
@@ -164,22 +166,27 @@ function DocumentsPage() {
             </Button>
             <Button
               className="rounded-xl bg-link text-link-foreground hover:bg-link/90"
-              onClick={() => {
+              disabled={busy}
+              onClick={async () => {
                 if (!myApplication || !file || !title.trim() || !documentType.trim()) {
                   toast.error("Fill in the document details and choose a file");
                   return;
                 }
-                uploadDocument(myApplication.id, {
-                  domain,
-                  document_type: documentType.trim(),
-                  title: title.trim(),
-                  file,
-                });
+                const uploaded = await save(
+                  () =>
+                    uploadDocument(myApplication.id, {
+                      domain,
+                      document_type: documentType.trim(),
+                      title: title.trim(),
+                      file,
+                    }),
+                  "Document uploaded for review",
+                );
+                if (!uploaded) return;
                 setOpen(false);
                 setTitle("");
                 setDocumentType("");
                 setFile(null);
-                toast.success("Document uploaded for review");
               }}
             >
               Upload

@@ -103,15 +103,19 @@ type Ctx = {
   audit: ReturnType<typeof useExportAudit>["data"];
 
   createApplication: (exporterId: string) => Promise<string>;
-  saveSection: (appId: string, key: ExportDomainKey, data: Record<string, unknown>) => void;
+  saveSection: (
+    appId: string,
+    key: ExportDomainKey,
+    data: Record<string, unknown>,
+  ) => Promise<unknown>;
   reviewSection: (
     appId: string,
     key: ExportDomainKey,
     input: { status: ExportDomainStatus; score: number; notes: string; applicable?: boolean },
-  ) => void;
-  assignReviewer: (appId: string, reviewer: string) => void;
-  startReview: (appId: string) => void;
-  submitApplication: (appId: string) => void;
+  ) => Promise<unknown>;
+  assignReviewer: (appId: string, reviewer: string) => Promise<unknown>;
+  startReview: (appId: string) => Promise<unknown>;
+  submitApplication: (appId: string) => Promise<unknown>;
   decide: (
     appId: string,
     input: {
@@ -124,7 +128,7 @@ type Ctx = {
         domain?: ExportDomainKey | "";
       }[];
     },
-  ) => void;
+  ) => Promise<unknown>;
   uploadDocument: (
     appId: string,
     input: {
@@ -139,25 +143,27 @@ type Ctx = {
       condition?: string | null;
       file: File;
     },
-  ) => void;
-  reviewDocument: (id: string, status: "verified" | "rejected", notes: string) => void;
+  ) => Promise<unknown>;
+  reviewDocument: (id: string, status: "verified" | "rejected", notes: string) => Promise<unknown>;
   createRequest: (
     appId: string,
     input: { reason: string; message: string; items: string[]; due_date: string },
-  ) => void;
-  respondToRequest: (requestId: string, message: string, documents: string[]) => void;
-  reviewRequestResponse: (requestId: string, accepted: boolean, notes: string) => void;
+  ) => Promise<unknown>;
+  respondToRequest: (requestId: string, message: string, documents: string[]) => Promise<unknown>;
+  reviewRequestResponse: (requestId: string, accepted: boolean, notes: string) => Promise<unknown>;
   createCondition: (
     appId: string,
     input: { title: string; description: string; due_date: string; domain?: ExportDomainKey | "" },
-  ) => void;
-  reviewCondition: (conditionId: string, notes: string) => void;
+  ) => Promise<unknown>;
+  reviewCondition: (conditionId: string, notes: string) => Promise<unknown>;
   markNotificationRead: (id: string) => void;
-  generateReport: () => void;
+  generateReport: () => Promise<unknown>;
   createShipment: (input: Parameters<typeof createExportShipment>[0]) => Promise<string>;
-  updateShipmentStatus: (id: string, status: ExportShipment["status"]) => void;
-  createProduct: (input: Omit<ExportProduct, "id" | "created_at" | "updated_at">) => void;
-  createBuyer: (input: Omit<ExportBuyer, "id" | "created_at" | "updated_at">) => void;
+  updateShipmentStatus: (id: string, status: ExportShipment["status"]) => Promise<unknown>;
+  createProduct: (
+    input: Omit<ExportProduct, "id" | "created_at" | "updated_at">,
+  ) => Promise<unknown>;
+  createBuyer: (input: Omit<ExportBuyer, "id" | "created_at" | "updated_at">) => Promise<unknown>;
   /** True until the first read of every list has settled. */
   isLoading: boolean;
   /** The first failure across the loaded queries, or null. */
@@ -280,64 +286,33 @@ export function StoreProvider({
       const created = await createApplicationFor.mutateAsync(exporterId);
       return created.id;
     },
-    saveSection: (appId, key, data) => {
-      void saveSectionFor.mutateAsync({ id: appId, key, data });
-    },
-    reviewSection: (appId, key, input) => {
-      void reviewSectionFor.mutateAsync({ id: appId, key, ...input });
-    },
-    assignReviewer: (appId, reviewer) => {
-      void assignReviewerFor.mutateAsync({ id: appId, reviewer });
-    },
-    startReview: (appId) => {
-      void startReviewFor.mutateAsync(appId);
-    },
-    submitApplication: (appId) => {
-      void submitApplicationFor.mutateAsync(appId);
-    },
-    decide: (appId, input) => {
-      void decideFor.mutateAsync({ id: appId, ...input });
-    },
-    uploadDocument: (appId, input) => {
-      void uploadDocumentFor.mutateAsync({ id: appId, ...input });
-    },
-    reviewDocument: (id, status, notes) => {
-      void reviewDocumentFor.mutateAsync({ id, status, notes });
-    },
-    createRequest: (appId, input) => {
-      void createRequestFor.mutateAsync({ id: appId, ...input });
-    },
-    respondToRequest: (requestId, message, documents) => {
-      void respondToRequestFor.mutateAsync({ requestId, message, documents });
-    },
-    reviewRequestResponse: (requestId, accepted, notes) => {
-      void reviewRequestResponseFor.mutateAsync({ requestId, accepted, notes });
-    },
-    createCondition: (appId, input) => {
-      void createConditionFor.mutateAsync({ id: appId, ...input });
-    },
-    reviewCondition: (conditionId, notes) => {
-      void reviewConditionFor.mutateAsync({ conditionId, notes });
-    },
+    saveSection: (appId, key, data) => saveSectionFor.mutateAsync({ id: appId, key, data }),
+    reviewSection: (appId, key, input) =>
+      reviewSectionFor.mutateAsync({ id: appId, key, ...input }),
+    assignReviewer: (appId, reviewer) => assignReviewerFor.mutateAsync({ id: appId, reviewer }),
+    startReview: (appId) => startReviewFor.mutateAsync(appId),
+    submitApplication: (appId) => submitApplicationFor.mutateAsync(appId),
+    decide: (appId, input) => decideFor.mutateAsync({ id: appId, ...input }),
+    uploadDocument: (appId, input) => uploadDocumentFor.mutateAsync({ id: appId, ...input }),
+    reviewDocument: (id, status, notes) => reviewDocumentFor.mutateAsync({ id, status, notes }),
+    createRequest: (appId, input) => createRequestFor.mutateAsync({ id: appId, ...input }),
+    respondToRequest: (requestId, message, documents) =>
+      respondToRequestFor.mutateAsync({ requestId, message, documents }),
+    reviewRequestResponse: (requestId, accepted, notes) =>
+      reviewRequestResponseFor.mutateAsync({ requestId, accepted, notes }),
+    createCondition: (appId, input) => createConditionFor.mutateAsync({ id: appId, ...input }),
+    reviewCondition: (conditionId, notes) => reviewConditionFor.mutateAsync({ conditionId, notes }),
     markNotificationRead: (id) => {
       void markNotificationReadFor.mutateAsync(id);
     },
-    generateReport: () => {
-      void generateReportFor.mutateAsync();
-    },
+    generateReport: () => generateReportFor.mutateAsync(),
     createShipment: async (input) => {
       const created = await createShipmentFor.mutateAsync(input);
       return created.id;
     },
-    updateShipmentStatus: (id, status) => {
-      void updateShipmentFor.mutateAsync({ id, patch: { status } });
-    },
-    createProduct: (input) => {
-      void createProductFor.mutateAsync(input);
-    },
-    createBuyer: (input) => {
-      void createBuyerFor.mutateAsync(input);
-    },
+    updateShipmentStatus: (id, status) => updateShipmentFor.mutateAsync({ id, patch: { status } }),
+    createProduct: (input) => createProductFor.mutateAsync(input),
+    createBuyer: (input) => createBuyerFor.mutateAsync(input),
     isLoading,
     error: firstError instanceof ApiError ? firstError : null,
   };

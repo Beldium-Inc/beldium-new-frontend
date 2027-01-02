@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
+import { useSaveAndTell } from "@/hooks/use-save-and-tell";
 import { Sparkles } from "lucide-react";
 import { AppShell, Button, DemoNote, SectionCard } from "@/shared/sectors/marketplace/AppShell";
 import { StatusBadge } from "@/shared/sectors/marketplace/StatusBadge";
@@ -29,6 +30,7 @@ export const Route = createFileRoute("/marketplace/rfqs/")({
 
 function RfqsPage() {
   const { state, createRfq, autoAggregate } = useDemo();
+  const { busy, save } = useSaveAndTell();
   const navigate = useNavigate();
 
   const [form, setForm] = useState({
@@ -51,19 +53,20 @@ function RfqsPage() {
       toast.error("Volume and target price are required.");
       return;
     }
-    const id = await createRfq({
-      commodity: form.commodity,
-      grade: form.grade,
-      volumeTonnes: volume,
-      incoterm: form.incoterm,
-      destination: form.destination,
-      deliveryWindow: form.deliveryWindow,
-      targetPriceUsd: price,
-    });
-    autoAggregate(id);
-    toast.success(`${id} published to verified supply`, {
-      description: "Matching verified miners aggregated by available capacity.",
-    });
+    let id = "";
+    const published = await save(async () => {
+      id = await createRfq({
+        commodity: form.commodity,
+        grade: form.grade,
+        volumeTonnes: volume,
+        incoterm: form.incoterm,
+        destination: form.destination,
+        deliveryWindow: form.deliveryWindow,
+        targetPriceUsd: price,
+      });
+    }, "RFQ published");
+    if (!published) return;
+    void save(() => autoAggregate(id), "Matching run against verified miners");
     navigate({ to: "/marketplace/rfqs/$id", params: { id } });
   };
 
@@ -137,7 +140,7 @@ function RfqsPage() {
               value={form.deliveryWindow}
               onChange={set("deliveryWindow")}
             />
-            <Button onClick={submit}>
+            <Button onClick={submit} disabled={busy}>
               <Sparkles className="size-4" /> Publish & aggregate supply
             </Button>
             <DemoNote>

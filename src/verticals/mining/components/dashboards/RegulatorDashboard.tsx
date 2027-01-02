@@ -1,6 +1,4 @@
-import { useState } from "react";
 import { Link } from "@tanstack/react-router";
-import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
   Table,
@@ -20,44 +18,22 @@ export function RegulatorDashboard() {
     nonConformities,
     inspections,
     activity,
-    regulatorAction,
     envRecords,
     licences,
     organisations,
     safetyIncidents,
   } = useStore();
-  const [busy, setBusy] = useState<string | null>(null);
-
-  const act = async (
-    kind: "Send Reminder" | "Request Information" | "Flag Site" | "Acknowledge Submission",
-    siteId: string,
-  ) => {
-    setBusy(siteId + kind);
-    try {
-      await regulatorAction(kind, siteId);
-      toast.success(`${kind} recorded`, {
-        description: `${siteId}: oversight action logged to the audit history.`,
-      });
-    } catch (err) {
-      toast.error(`${kind} failed`, {
-        description: err instanceof Error ? err.message : "Please try again.",
-      });
-    } finally {
-      setBusy(null);
-    }
-  };
-
   return (
     <>
       <PageHeader
         eyebrow="Federal Ministry of Solid Minerals Development"
         title="Regulatory oversight dashboard"
-        description="Sector-wide view of organisations, sites, licences and compliance signals. Oversight actions are limited to reminders, information requests, flags and acknowledgements."
+        description="Sector-wide view of organisations, sites, licences and compliance signals."
       />
       <div className="mb-5">
         <DemoNote>
-          Oversight role is read-mostly: no verification, rejection or scoring changes are available
-          here.
+          Oversight is read only: reminders, information requests, flags and acknowledgements can't
+          be sent from here yet.
         </DemoNote>
       </div>
 
@@ -102,7 +78,6 @@ export function RegulatorDashboard() {
                   <TableHead>Score</TableHead>
                   <TableHead>Risk</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Oversight action</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -122,26 +97,6 @@ export function RegulatorDashboard() {
                     </TableCell>
                     <TableCell>
                       <StatusChip value={o.status} />
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <div className="flex flex-wrap justify-end gap-1.5">
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          disabled={busy !== null}
-                          onClick={() => act("Send Reminder", o.id)}
-                        >
-                          Send reminder
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          disabled={busy !== null}
-                          onClick={() => act("Request Information", o.id)}
-                        >
-                          Request information
-                        </Button>
-                      </div>
                     </TableCell>
                   </TableRow>
                 ))}
@@ -188,20 +143,6 @@ export function RegulatorDashboard() {
                             <Link to="/mining/sites/$siteId" params={{ siteId: s.id }}>
                               View status
                             </Link>
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => act("Flag Site", s.id)}
-                          >
-                            Flag site
-                          </Button>
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            onClick={() => act("Acknowledge Submission", s.id)}
-                          >
-                            Acknowledge
                           </Button>
                         </div>
                       </TableCell>

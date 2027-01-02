@@ -28,7 +28,6 @@ import {
   useReviewSiteSection,
   useSafetyIncidents,
   useSubmitMiningNonConformityEvidence,
-  useUpdateMineSite,
   useUpdatePendingReview,
 } from "@/lib/api/mining-queries";
 import type { MiningAudience, SectionKey as ApiSectionKey } from "@/lib/api/mining";
@@ -163,11 +162,6 @@ interface Ctx {
   requestInspection: (siteId: string, type: string, note: string) => Promise<void>;
   completeReview: (reviewId: string) => Promise<void>;
   startReview: (reviewId: string) => Promise<void>;
-  regulatorAction: (
-    kind: "Send Reminder" | "Request Information" | "Flag Site" | "Acknowledge Submission",
-    siteId: string,
-    note?: string,
-  ) => Promise<void>;
   logActivity: (entry: Omit<ActivityEntry, "id" | "at" | "role" | "actor">) => void;
 }
 
@@ -205,7 +199,6 @@ export function PrototypeStoreProvider({
   const auditQuery = useMiningAudit();
 
   const reviewSection = useReviewSiteSection();
-  const updateSite = useUpdateMineSite();
   const createInspectionFor = useCreateInspection();
   const createInfoRequestFor = useCreateInfoRequest();
   const respondToInfoRequestFor = useRespondToInfoRequest();
@@ -482,21 +475,6 @@ export function PrototypeStoreProvider({
     [updateReviewFor],
   );
 
-  const regulatorAction = useCallback<Ctx["regulatorAction"]>(
-    async (kind, siteId) => {
-      if (kind === "Flag Site") {
-        await updateSite.mutateAsync({
-          id: siteId,
-          patch: { status: "under_review", risk: "high" },
-        });
-      }
-      // Send Reminder / Request Information / Acknowledge Submission have no
-      // dedicated write endpoint yet; real oversight actions are recorded
-      // through the flows above instead.
-    },
-    [updateSite],
-  );
-
   const value: Ctx = {
     role: effectiveRole,
     user,
@@ -533,7 +511,6 @@ export function PrototypeStoreProvider({
     requestInspection,
     completeReview,
     startReview,
-    regulatorAction,
     logActivity,
   };
 

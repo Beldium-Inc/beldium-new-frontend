@@ -1,6 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
+import { useSaveAndTell } from "@/hooks/use-save-and-tell";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -60,6 +61,7 @@ function ReviewDetail() {
   const { id } = Route.useParams();
   const { state, applyOperatorAction, updateLimits, addNonConformity, advanceNonConformity } =
     useDemo();
+  const { busy, save } = useSaveAndTell();
   const app = state.applications.find((a) => a.id === id);
   const isOperator = state.role === "operator";
 
@@ -71,12 +73,12 @@ function ReviewDetail() {
 
   if (!app) throw notFound();
 
-  const run = (action: OperatorAction) => {
-    applyOperatorAction(app.id, action, note);
-    toast.success(`${action.replace(/_/g, " ")} recorded on ${app.id}`, {
-      description: note || "Status updated and audit trail entry created.",
-    });
-    setNote("");
+  const run = async (action: OperatorAction) => {
+    const recorded = await save(
+      () => applyOperatorAction(app.id, action, note),
+      `${action.replace(/_/g, " ")} recorded on ${app.id}`,
+    );
+    if (recorded) setNote("");
   };
 
   return (
@@ -333,17 +335,21 @@ function ReviewDetail() {
                       />
                     </label>
                     <Button
-                      onClick={() => {
+                      disabled={busy}
+                      onClick={async () => {
                         const s = Number(single) * 1e6;
                         const m = Number(monthly) * 1e6;
                         if (!s || !m) {
                           toast.error("Enter both limits in $ millions.");
                           return;
                         }
-                        updateLimits(app.id, s, m);
+                        const updated = await save(
+                          () => updateLimits(app.id, s, m),
+                          "Transaction limits updated",
+                        );
+                        if (!updated) return;
                         setSingle("");
                         setMonthly("");
-                        toast.success("Transaction limits updated");
                       }}
                     >
                       Apply limits
@@ -377,14 +383,15 @@ function ReviewDetail() {
                           variant="outline"
                           size="sm"
                           className="mt-3"
-                          onClick={() => {
-                            advanceNonConformity(app.id, nc.id);
-                            toast.success(
+                          disabled={busy}
+                          onClick={() =>
+                            void save(
+                              () => advanceNonConformity(app.id, nc.id),
                               nc.status === "open"
                                 ? `${nc.id} moved to remediation`
                                 : `${nc.id} closed`,
-                            );
-                          }}
+                            )
+                          }
                         >
                           {nc.status === "open" ? "Move to remediation" : "Close non-conformity"}
                         </Button>
@@ -415,19 +422,23 @@ function ReviewDetail() {
                       <Button
                         size="sm"
                         className="ml-auto"
-                        onClick={() => {
+                        disabled={busy}
+                        onClick={async () => {
                           if (!ncTitle.trim()) {
                             toast.error("Describe the non-conformity first.");
                             return;
                           }
-                          addNonConformity(
-                            app.id,
-                            ncTitle,
-                            ncSeverity,
-                            note || "Remediation evidence required from applicant.",
+                          const raised = await save(
+                            () =>
+                              addNonConformity(
+                                app.id,
+                                ncTitle,
+                                ncSeverity,
+                                note || "Remediation evidence required from applicant.",
+                              ),
+                            `${ncSeverity} non-conformity raised`,
                           );
-                          setNcTitle("");
-                          toast.success(`${ncSeverity} non-conformity raised`);
+                          if (raised) setNcTitle("");
                         }}
                       >
                         <AlertTriangle className="size-4" /> Raise
@@ -471,7 +482,12 @@ function ReviewDetail() {
               />
               <div className="mt-3 grid gap-2">
                 {ACTIONS.map((a) => (
-                  <Button key={a.key} variant={a.variant} onClick={() => run(a.key)}>
+                  <Button
+                    key={a.key}
+                    variant={a.variant}
+                    disabled={busy}
+                    onClick={() => void run(a.key)}
+                  >
                     <a.icon className="size-4" /> {a.label}
                   </Button>
                 ))}

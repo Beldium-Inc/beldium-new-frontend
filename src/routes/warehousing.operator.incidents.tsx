@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
+import { useSaveAndTell } from "@/hooks/use-save-and-tell";
 import { AppShell } from "@/shared/sectors/warehousing/app-shell";
 import { Panel, StatusPill, toneForStatus } from "@/shared/sectors/warehousing/compliance-ui";
 import { useDemo } from "@/shared/sectors/warehousing/store";
@@ -38,6 +39,7 @@ const SEVERITIES: WarehousingIncidentSeverity[] = ["low", "medium", "high"];
 function IncidentsPage() {
   const { state, myWarehouse, myApplication, reportIncident, closeIncident, respondToRequest } =
     useDemo();
+  const { busy, save } = useSaveAndTell();
   const requests = useWarehousingApplicationRequests(myApplication?.id ?? null);
   const [message, setMessage] = useState<Record<string, string>>({});
 
@@ -128,21 +130,24 @@ function IncidentsPage() {
         />
         <Button
           className="mt-3"
-          disabled={!form.title.trim() || !form.facility || !myWarehouse}
-          onClick={() => {
-            reportIncident({
-              warehouse: myWarehouse!.id,
-              facility: form.facility,
-              lot: null,
-              title: form.title,
-              category: form.category,
-              severity: form.severity,
-              occurred_on: form.occurred_on,
-              location: form.location,
-              description: form.description,
-            });
-            setForm((f) => ({ ...f, title: "", location: "", description: "" }));
-            toast.success("Incident reported");
+          disabled={busy || !form.title.trim() || !form.facility || !myWarehouse}
+          onClick={async () => {
+            const reported = await save(
+              () =>
+                reportIncident({
+                  warehouse: myWarehouse!.id,
+                  facility: form.facility,
+                  lot: null,
+                  title: form.title,
+                  category: form.category,
+                  severity: form.severity,
+                  occurred_on: form.occurred_on,
+                  location: form.location,
+                  description: form.description,
+                }),
+              "Incident reported",
+            );
+            if (reported) setForm((f) => ({ ...f, title: "", location: "", description: "" }));
           }}
         >
           Report incident
@@ -173,10 +178,10 @@ function IncidentsPage() {
                   size="sm"
                   variant="outline"
                   className="mt-3"
-                  onClick={() => {
-                    closeIncident(i.id, "Resolved");
-                    toast.success(`${i.title} closed`);
-                  }}
+                  disabled={busy}
+                  onClick={() =>
+                    void save(() => closeIncident(i.id, "Resolved"), `${i.title} closed`)
+                  }
                 >
                   Close incident
                 </Button>
@@ -220,8 +225,10 @@ function IncidentsPage() {
                         toast.error("Write a response first");
                         return;
                       }
-                      respondToRequest(r.id, message[r.id]!, []);
-                      toast.success("Response submitted");
+                      void save(
+                        () => respondToRequest(r.id, message[r.id]!, []),
+                        "Response submitted",
+                      );
                     }}
                   >
                     Respond

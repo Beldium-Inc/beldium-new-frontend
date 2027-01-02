@@ -65,15 +65,15 @@ type Ctx = {
   state: State;
   hydrated: boolean;
   logout: () => void;
-  applyOperatorAction: (id: string, action: OperatorAction, note: string) => void;
-  updateLimits: (id: string, single: number, monthly: number) => void;
+  applyOperatorAction: (id: string, action: OperatorAction, note: string) => Promise<unknown>;
+  updateLimits: (id: string, single: number, monthly: number) => Promise<unknown>;
   addNonConformity: (
     id: string,
     title: string,
     severity: "Minor" | "Major" | "Critical",
     note: string,
-  ) => void;
-  advanceNonConformity: (appId: string, ncId: string) => void;
+  ) => Promise<unknown>;
+  advanceNonConformity: (appId: string, ncId: string) => Promise<unknown>;
   createRfq: (input: {
     commodity: string;
     grade: string;
@@ -83,13 +83,13 @@ type Ctx = {
     deliveryWindow: string;
     targetPriceUsd: number;
   }) => Promise<string>;
-  autoAggregate: (rfqId: string) => void;
+  autoAggregate: (rfqId: string) => Promise<unknown>;
   toggleAllocation: (rfqId: string, minerId: string) => void;
   setAllocationTonnes: (rfqId: string, minerId: string, tonnes: number) => void;
-  dispatchNotifications: (rfqId: string) => void;
-  acceptAggregation: (rfqId: string) => void;
-  saveServices: (rfqId: string, services: TransactionServices) => void;
-  submitFinance: (rfqId: string, pkg: FinancePackage) => void;
+  dispatchNotifications: (rfqId: string) => Promise<unknown>;
+  acceptAggregation: (rfqId: string) => Promise<unknown>;
+  saveServices: (rfqId: string, services: TransactionServices) => Promise<unknown>;
+  submitFinance: (rfqId: string, pkg: FinancePackage) => Promise<unknown>;
   markAllRead: () => void;
 
   error: ApiError | null;
@@ -365,23 +365,17 @@ export function DemoProvider({
     hydrated: !isLoading,
     logout: onSignOut,
 
-    applyOperatorAction: (id, action, note) => {
-      void decideFor.mutateAsync({ id, action, note });
-    },
+    applyOperatorAction: (id, action, note) => decideFor.mutateAsync({ id, action, note }),
 
-    updateLimits: (id, single, monthly) => {
-      void updateLimitsFor.mutateAsync({ id, single, monthly });
-    },
+    updateLimits: (id, single, monthly) => updateLimitsFor.mutateAsync({ id, single, monthly }),
 
     addNonConformity: (id, title, severity, note) => {
       const apiSeverity =
         severity === "Minor" ? "minor" : severity === "Major" ? "major" : "critical";
-      void addNonConformityFor.mutateAsync({ id, title, severity: apiSeverity, note });
+      return addNonConformityFor.mutateAsync({ id, title, severity: apiSeverity, note });
     },
 
-    advanceNonConformity: (appId, ncId) => {
-      void advanceNonConformityFor.mutateAsync({ id: appId, ncId });
-    },
+    advanceNonConformity: (appId, ncId) => advanceNonConformityFor.mutateAsync({ id: appId, ncId }),
 
     createRfq: async (input) => {
       const rfq = await createRfqFor.mutateAsync({
@@ -396,9 +390,7 @@ export function DemoProvider({
       return rfq.id;
     },
 
-    autoAggregate: (rfqId) => {
-      void autoAggregateFor.mutateAsync(rfqId);
-    },
+    autoAggregate: (rfqId) => autoAggregateFor.mutateAsync(rfqId),
 
     toggleAllocation: (rfqId, minerId) => {
       const rfq = rfqsRaw.find((r) => r.id === rfqId);
@@ -411,20 +403,14 @@ export function DemoProvider({
       void setAllocationFor.mutateAsync({ id: rfqId, miner: minerId, tonnes });
     },
 
-    dispatchNotifications: (rfqId) => {
-      void dispatchFor.mutateAsync(rfqId);
-    },
+    dispatchNotifications: (rfqId) => dispatchFor.mutateAsync(rfqId),
 
-    acceptAggregation: (rfqId) => {
-      void acceptAggregationFor.mutateAsync(rfqId);
-    },
+    acceptAggregation: (rfqId) => acceptAggregationFor.mutateAsync(rfqId),
 
-    saveServices: (rfqId, services) => {
-      void saveServicesFor.mutateAsync({ id: rfqId, services });
-    },
+    saveServices: (rfqId, services) => saveServicesFor.mutateAsync({ id: rfqId, services }),
 
     submitFinance: (rfqId, pkg) => {
-      void submitFinanceFor.mutateAsync({
+      return submitFinanceFor.mutateAsync({
         id: rfqId,
         pkg: {
           total_commitment_usd: pkg.totalCommitmentUsd,

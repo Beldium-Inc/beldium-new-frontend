@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import * as React from "react";
-import { toast } from "sonner";
+import { useSaveAndTell } from "@/hooks/use-save-and-tell";
 import { AppShell } from "@/shared/sectors/warehousing/app-shell";
 import { Panel, StatusPill, toneForStatus } from "@/shared/sectors/warehousing/compliance-ui";
 import { useDemo } from "@/shared/sectors/warehousing/store";
@@ -31,6 +31,7 @@ export const Route = createFileRoute("/warehousing/operator/releases")({
 
 function ReleasesPage() {
   const { state, myWarehouse, requestRelease, decideRelease } = useDemo();
+  const { busy, save } = useSaveAndTell();
   const lots = state.lots.filter((l) => l.warehouse === myWarehouse?.id);
   const releasable = lots.filter((l) => l.status === "stored");
   const releases = state.releaseRequests.filter((r) => r.warehouse === myWarehouse?.id);
@@ -91,18 +92,21 @@ function ReleasesPage() {
                   <TableCell className="text-right">
                     <Button
                       className="h-8 rounded-lg bg-link text-xs text-link-foreground hover:bg-link/90"
-                      disabled={!f.destination.trim()}
-                      onClick={() => {
-                        requestRelease({
-                          warehouse: myWarehouse!.id,
-                          lot: l.id,
-                          requested_by_name: f.requestedBy || l.owner_name,
-                          destination: f.destination,
-                          declared_quantity: l.quantity,
-                          unit: l.unit,
-                        });
-                        toast.success(`Release requested for ${l.reference}`);
-                      }}
+                      disabled={busy || !f.destination.trim()}
+                      onClick={() =>
+                        void save(
+                          () =>
+                            requestRelease({
+                              warehouse: myWarehouse!.id,
+                              lot: l.id,
+                              requested_by_name: f.requestedBy || l.owner_name,
+                              destination: f.destination,
+                              declared_quantity: l.quantity,
+                              unit: l.unit,
+                            }),
+                          `Release requested for ${l.reference}`,
+                        )
+                      }
                     >
                       Request release
                     </Button>
@@ -187,23 +191,34 @@ function ReleasesPage() {
                   <TableCell className="flex justify-end gap-2 text-right">
                     <Button
                       className="h-8 rounded-lg bg-link text-xs text-link-foreground hover:bg-link/90"
-                      onClick={() => {
-                        decideRelease(r.id, {
-                          status: "authorised",
-                          actual_weighbridge_quantity: actual ? Number(actual) : undefined,
-                        });
-                        toast.success(`${lot?.reference ?? r.id} authorised for release`);
-                      }}
+                      disabled={busy}
+                      onClick={() =>
+                        void save(
+                          () =>
+                            decideRelease(r.id, {
+                              status: "authorised",
+                              actual_weighbridge_quantity: actual ? Number(actual) : undefined,
+                            }),
+                          `${lot?.reference ?? r.id} authorised for release`,
+                        )
+                      }
                     >
                       Authorise
                     </Button>
                     <Button
                       variant="outline"
                       className="h-8 text-xs text-destructive"
-                      onClick={() => {
-                        decideRelease(r.id, { status: "declined", reason: "Declined by operator" });
-                        toast.error(`Release declined for ${lot?.reference ?? r.id}`);
-                      }}
+                      disabled={busy}
+                      onClick={() =>
+                        void save(
+                          () =>
+                            decideRelease(r.id, {
+                              status: "declined",
+                              reason: "Declined by operator",
+                            }),
+                          `Release declined for ${lot?.reference ?? r.id}`,
+                        )
+                      }
                     >
                       Decline
                     </Button>

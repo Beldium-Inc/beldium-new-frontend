@@ -1,8 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Download, FileSpreadsheet } from "lucide-react";
-import { toast } from "sonner";
 import { AppShell } from "@/verticals/logistics/AppShell";
-import { PageHeader, Panel, Pill, ReadOnlyNotice } from "@/verticals/logistics/bits";
+import { PageHeader, ReadOnlyNotice } from "@/verticals/logistics/bits";
+import {
+  GeneratedReportsPanel,
+  GenerateRegisterExportButton,
+} from "@/verticals/logistics/register-reports";
 
 export const Route = createFileRoute("/logistics/regulator/reports")({
   head: () => ({
@@ -10,8 +12,7 @@ export const Route = createFileRoute("/logistics/regulator/reports")({
       { title: "Reports | Beldium Regulatory Portal" },
       {
         name: "description",
-        content:
-          "Downloadable oversight reports on operator compliance, restrictions and expiries.",
+        content: "Downloadable register exports on operator compliance and risk.",
       },
       { property: "og:title", content: "Reports | Beldium Regulatory Portal" },
       { property: "og:description", content: "Oversight reports for regulatory review." },
@@ -19,13 +20,6 @@ export const Route = createFileRoute("/logistics/regulator/reports")({
   }),
   component: RegulatorReports,
 });
-
-const REPORTS = [
-  { name: "Sector compliance snapshot, Aug 2026", type: "PDF", scope: "All registered operators" },
-  { name: "Operators under restriction", type: "XLSX", scope: "Restricted scopes" },
-  { name: "Mineral transport authorisation register", type: "PDF", scope: "Mineral haulers" },
-  { name: "Expiring credentials (90 days)", type: "XLSX", scope: "All operators" },
-];
 
 function RegulatorReports() {
   return (
@@ -38,30 +32,11 @@ function RegulatorReports() {
     >
       <PageHeader
         title="Reports"
-        description="Export read-only oversight reports for internal regulatory use."
+        description="Generated from the live compliance register."
+        actions={<GenerateRegisterExportButton />}
       />
-      <ReadOnlyNotice text="Exports are watermarked and logged in the Beldium audit trail." />
-      <Panel className="mt-4" bodyClassName="p-0" title="Available reports">
-        <ul className="divide-y divide-border">
-          {REPORTS.map((r) => (
-            <li key={r.name} className="flex flex-wrap items-center gap-3 px-5 py-3.5">
-              <FileSpreadsheet className="h-4 w-4 text-link" />
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium text-brand">{r.name}</p>
-                <p className="text-xs text-muted-foreground">{r.scope}</p>
-              </div>
-              <Pill tone="info">{r.type}</Pill>
-              <button
-                type="button"
-                onClick={() => toast.success(`${r.name} exported (read-only)`)}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-brand hover:border-link/50"
-              >
-                <Download className="h-3.5 w-3.5" /> Download
-              </button>
-            </li>
-          ))}
-        </ul>
-      </Panel>
+      <ReadOnlyNotice text="An export lists every operator you can see, with its application status, compliance score, risk band, and number of active vehicles and drivers." />
+      <GeneratedReportsPanel />
     </AppShell>
   );
 }

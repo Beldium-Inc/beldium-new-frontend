@@ -1,6 +1,6 @@
 import { createFileRoute, Link, notFound, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
-import { toast } from "sonner";
+import { useSaveAndTell } from "@/hooks/use-save-and-tell";
 import { ArrowLeft, Bell, CheckCheck, Mail, MessageSquareText, Radio, Send } from "lucide-react";
 import {
   AppShell,
@@ -44,6 +44,7 @@ function RfqDetail() {
     dispatchNotifications,
     acceptAggregation,
   } = useDemo();
+  const { busy, save } = useSaveAndTell();
   const rfq = state.rfqs.find((r) => r.id === id);
   if (!rfq) throw notFound();
 
@@ -104,18 +105,20 @@ function RfqDetail() {
           description="Verified miner capacity rolling up to the requested volume"
           actions={
             <div className="flex flex-wrap gap-2">
-              <Button variant="outline" size="sm" onClick={() => autoAggregate(rfq.id)}>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={busy}
+                onClick={() => void save(() => autoAggregate(rfq.id), "Matching run again")}
+              >
                 Re-run matching
               </Button>
               <Button
                 size="sm"
-                onClick={() => {
-                  dispatchNotifications(rfq.id);
-                  toast.success("Notifications dispatched", {
-                    description:
-                      "SMS, email and in-app messages queued to eligible verified miners.",
-                  });
-                }}
+                disabled={busy}
+                onClick={() =>
+                  void save(() => dispatchNotifications(rfq.id), "Notifications dispatched")
+                }
               >
                 <Send className="size-4" /> Notify eligible miners
               </Button>
@@ -288,13 +291,10 @@ function RfqDetail() {
 
             <div className="mt-4 grid gap-2">
               <Button
-                disabled={allocations.length === 0}
-                onClick={() => {
-                  acceptAggregation(rfq.id);
-                  toast.success("Aggregated supply accepted", {
-                    description: `${fmtTonnes(filled)} confirmed, buyer notified. Continue to transaction services.`,
-                  });
-                }}
+                disabled={busy || allocations.length === 0}
+                onClick={() =>
+                  void save(() => acceptAggregation(rfq.id), "Aggregated supply accepted")
+                }
               >
                 <CheckCheck className="size-4" /> Accept aggregated supply
               </Button>

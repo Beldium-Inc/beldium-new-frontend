@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { toast } from "sonner";
+import { useSaveAndTell } from "@/hooks/use-save-and-tell";
 import { AppShell } from "@/shared/sectors/warehousing/app-shell";
 import { Panel, StatCard, StatusPill } from "@/shared/sectors/warehousing/compliance-ui";
 import { useDemo } from "@/shared/sectors/warehousing/store";
@@ -31,6 +31,7 @@ export const Route = createFileRoute("/warehousing/partner/non-conformities")({
 
 function ConditionsPage() {
   const { state, reviewCondition } = useDemo();
+  const { busy, save } = useSaveAndTell();
   const [note, setNote] = useState<Record<string, string>>({});
 
   const applicationsById = Object.fromEntries(state.applications.map((a) => [a.id, a]));
@@ -114,13 +115,17 @@ function ConditionsPage() {
                           <Button
                             variant="outline"
                             className="h-8 rounded-lg text-xs"
-                            onClick={() => {
-                              reviewCondition(
-                                c.id,
-                                note[c.id] || "Cleared with verified evidence.",
-                              );
-                              toast.success("Condition cleared");
-                            }}
+                            disabled={busy}
+                            onClick={() =>
+                              void save(
+                                () =>
+                                  reviewCondition(
+                                    c.id,
+                                    note[c.id] || "Cleared with verified evidence.",
+                                  ),
+                                "Condition cleared",
+                              )
+                            }
                           >
                             Clear
                           </Button>

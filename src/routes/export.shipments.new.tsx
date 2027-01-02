@@ -1,6 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import * as React from "react";
 import { toast } from "sonner";
+import { useSaveAndTell } from "@/hooks/use-save-and-tell";
 import { AppShell } from "@/shared/sectors/export/AppShell";
 import { useStore } from "@/shared/sectors/export/store";
 import { DisclaimerNote, Panel } from "@/shared/sectors/export/ui-kit";
@@ -21,6 +22,7 @@ export const Route = createFileRoute("/export/shipments/new")({
 
 function NewShipmentPage() {
   const { state, user, createShipment } = useStore();
+  const { busy, save } = useSaveAndTell();
   const navigate = useNavigate();
   const myProducts = state.products.filter((p) => p.exporter === user?.exporterId);
   const myBuyers = state.buyers.filter((b) => b.exporter === user?.exporterId);
@@ -44,26 +46,29 @@ function NewShipmentPage() {
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user?.exporterId || !form.product || !form.buyer) {
+    const exporter = user?.exporterId;
+    if (!exporter || !form.product || !form.buyer) {
       toast.error("Register a product and a buyer before submitting a shipment.");
       return;
     }
-    void createShipment({
-      exporter: user.exporterId,
-      product: form.product,
-      buyer: form.buyer,
-      destination_country: form.destination_country || "-",
-      port_of_loading: form.port_of_loading,
-      port_of_discharge: form.port_of_discharge || "-",
-      quantity: form.quantity || "0",
-      unit: form.unit,
-      estimated_value: form.estimated_value || "0",
-      currency: form.currency,
-      expected_ship_date: form.expected_ship_date || new Date().toISOString().slice(0, 10),
-      status: "planned",
-    }).then((id) => {
-      toast.success("Shipment recorded");
-      navigate({ to: "/export/shipments/$id", params: { id } });
+    let id = "";
+    void save(async () => {
+      id = await createShipment({
+        exporter,
+        product: form.product,
+        buyer: form.buyer,
+        destination_country: form.destination_country || "-",
+        port_of_loading: form.port_of_loading,
+        port_of_discharge: form.port_of_discharge || "-",
+        quantity: form.quantity || "0",
+        unit: form.unit,
+        estimated_value: form.estimated_value || "0",
+        currency: form.currency,
+        expected_ship_date: form.expected_ship_date || new Date().toISOString().slice(0, 10),
+        status: "planned",
+      });
+    }, "Shipment recorded").then((recorded) => {
+      if (recorded) navigate({ to: "/export/shipments/$id", params: { id } });
     });
   };
 
@@ -175,7 +180,7 @@ function NewShipmentPage() {
               </li>
             </ol>
             <DisclaimerNote className="mt-4" />
-            <Button type="submit" className="mt-4 w-full" size="lg">
+            <Button type="submit" className="mt-4 w-full" size="lg" disabled={busy}>
               Record shipment
             </Button>
           </Panel>

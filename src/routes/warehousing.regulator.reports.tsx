@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { toast } from "sonner";
+import { useSaveAndTell } from "@/hooks/use-save-and-tell";
 import { AppShell } from "@/shared/sectors/warehousing/app-shell";
 import { Panel } from "@/shared/sectors/warehousing/compliance-ui";
 import { useDemo } from "@/shared/sectors/warehousing/store";
@@ -18,6 +18,7 @@ export const Route = createFileRoute("/warehousing/regulator/reports")({
 
 function RegulatorReports() {
   const { generateReport } = useDemo();
+  const { busy, save } = useSaveAndTell();
   const reports = useWarehousingReports();
 
   return (
@@ -31,10 +32,8 @@ function RegulatorReports() {
         description="Generate a CSV register export spanning every warehouse you can see."
         actions={
           <Button
-            onClick={() => {
-              generateReport();
-              toast.success("Report generation started");
-            }}
+            disabled={busy}
+            onClick={() => void save(generateReport, "Register export generated")}
           >
             Generate register export
           </Button>

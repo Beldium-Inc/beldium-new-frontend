@@ -1,9 +1,9 @@
 import * as React from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Download, FileText, Upload } from "lucide-react";
-import { toast } from "sonner";
+import { Download, FileText } from "lucide-react";
 import { AppShell } from "@/verticals/logistics/AppShell";
 import { DocStatusBadge, PageHeader, Panel } from "@/verticals/logistics/bits";
+import { openProtected } from "@/verticals/logistics/conditions";
 import { RequiredDocumentsPanel } from "@/verticals/logistics/partner-documents";
 import { useApp } from "@/verticals/logistics/store";
 
@@ -40,15 +40,12 @@ function PartnerDocuments() {
   return (
     <AppShell
       role="partner"
-      breadcrumbs={[
-        { label: "Sahel Haulage & Minerals Ltd", to: "/logistics/partner" },
-        { label: "Documents" },
-      ]}
+      breadcrumbs={[{ label: c.name, to: "/logistics/partner" }, { label: "Documents" }]}
       search={{ value: query, onChange: setQuery, placeholder: "Search documents…" }}
     >
       <PageHeader
         title="Documents"
-        description="Verified documents are locked. Rejected or replacement-requested documents must be re-uploaded."
+        description="Verified documents are locked. Replace a rejected document under Required documents below."
       />
       <RequiredDocumentsPanel />
       <Panel bodyClassName="p-0" title="Document library" description={`${docs.length} documents`}>
@@ -87,20 +84,11 @@ function PartnerDocuments() {
                     <div className="inline-flex gap-1.5">
                       <button
                         type="button"
-                        onClick={() => toast.success(`${d.name} downloaded`)}
+                        onClick={() => void openProtected(d)}
                         className="inline-flex items-center gap-1 rounded-md border border-border px-2 py-1 text-[11px] font-medium text-brand hover:border-link/60"
                       >
                         <Download className="h-3 w-3" /> Download
                       </button>
-                      {d.status === "rejected" || d.status === "replacement" ? (
-                        <button
-                          type="button"
-                          onClick={() => toast.success(`Replacement uploaded for ${d.name}`)}
-                          className="inline-flex items-center gap-1 rounded-md bg-brand px-2 py-1 text-[11px] font-medium text-white hover:bg-brand/90"
-                        >
-                          <Upload className="h-3 w-3" /> Re-upload
-                        </button>
-                      ) : null}
                     </div>
                   </td>
                 </tr>

@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
+import { useSaveAndTell } from "@/hooks/use-save-and-tell";
 import { AppShell } from "@/shared/sectors/warehousing/app-shell";
 import {
   Panel,
@@ -51,6 +52,7 @@ export const Route = createFileRoute("/warehousing/partner/alerts")({
 
 function AlertsPage() {
   const { state, markNotificationRead } = useDemo();
+  const { busy, save } = useSaveAndTell();
   const resolveAlert = useResolveWarehousingMonitoringAlert();
   const unreadNotifications = state.notifications.filter((n) => !n.read_at);
   const openAlerts = state.monitoringAlerts.filter((a) => !a.resolved_at);
@@ -177,10 +179,10 @@ function AlertsPage() {
                   <Button
                     variant="outline"
                     className="rounded-xl"
-                    onClick={() => {
-                      markNotificationRead(n.id);
-                      toast.success("Notification acknowledged");
-                    }}
+                    disabled={busy}
+                    onClick={() =>
+                      void save(() => markNotificationRead(n.id), "Notification acknowledged")
+                    }
                   >
                     Acknowledge
                   </Button>
