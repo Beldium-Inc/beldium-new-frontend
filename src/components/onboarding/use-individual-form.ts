@@ -2,7 +2,7 @@ import { useCallback, useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { reportError } from "@/components/onboarding/OrgApplicationFlow";
-import type { FieldErrors, PersonalForm } from "@/lib/onboarding/individual";
+import { inputForPath, type FieldErrors } from "@/lib/onboarding/individual";
 
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
 const NEEDS_ATTENTION = "Some entries need attention: see the highlighted fields.";
@@ -12,7 +12,7 @@ const NEEDS_ATTENTION = "Some entries need attention: see the highlighted fields
  * errors. In `preview` the steps can be read in any order and nothing is
  * checked or sent.
  */
-export function useIndividualForm<T extends { personal: PersonalForm }>({
+export function useIndividualForm<T extends { personal: object }>({
   initial,
   preview,
   validate,
@@ -50,7 +50,7 @@ export function useIndividualForm<T extends { personal: PersonalForm }>({
     for (const name of Object.keys(patch)) clearError(name);
     setForm((current) => ({ ...current, ...patch }));
   };
-  const setPersonal = (patch: Partial<PersonalForm>) =>
+  const setPersonal = (patch: Partial<T["personal"]>) =>
     setForm((current) => ({ ...current, personal: { ...current.personal, ...patch } }));
 
   const goTo = (target: number) => {
@@ -97,14 +97,9 @@ export function useIndividualForm<T extends { personal: PersonalForm }>({
       const reported = reportError(error, "The application could not be submitted.");
       const target = stepForErrors(reported);
       if (target !== null) setStep(target);
-      // The API names a nested field by its path (`personal.id_number`); the
-      // inputs here are named by the last part alone.
       setErrors(
         Object.fromEntries(
-          Object.entries(reported).map(([path, message]) => [
-            path.split(".").pop() ?? path,
-            message,
-          ]),
+          Object.entries(reported).map(([path, message]) => [inputForPath(path), message]),
         ),
       );
     } finally {
