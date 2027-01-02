@@ -24,6 +24,7 @@ import {
   capacityRefusal,
   decisionRefusal,
   effectiveInput,
+  isApproval,
   num,
   outcomeRefusal,
   readinessFaults,
@@ -237,7 +238,16 @@ export function receiveApplication(input: {
     return no("Intake authority required.");
   const name = input.name.trim();
   if (!name || !input.location.trim() || !input.type.trim()) return no("Fill in every field.");
-  if (desk.read().applications.some((a) => a.name.toLowerCase() === name.toLowerCase()))
+  // A declined or withdrawn institution can apply again (item 93).
+  if (
+    desk
+      .read()
+      .applications.some(
+        (a) =>
+          a.name.toLowerCase() === name.toLowerCase() &&
+          !["Declined", "Withdrawn"].includes(a.status),
+      )
+  )
     return no("Potential duplicate institution; application blocked.");
   const id = rid("MCA");
   desk.update((db) => {
@@ -330,34 +340,34 @@ export function issueEligibilityDecision(
 ): Result {
   const role = actingRole();
   if (!role) return no("Your professional access is not active.");
-  const refusal = decisionRefusal(desk.read(), role);
+  const refusal = decisionRefusal(desk.read(), role, outcome);
   if (refusal) return no(refusal);
   if (!reason.trim()) return no("Record the independent decision rationale.");
   if (!confirmed) return no("Confirm you hold delegated approval authority for this case.");
   desk.update((db) => {
     const id = `MER-${String(db.decisions.length + 1).padStart(3, "0")}`;
+    const app = db.applications.find((a) => a.id === DOSSIER.application);
+    const previous = app?.status ?? "Awaiting independent approval";
+    // A refusal carries no scope and no capacity, whatever is already verified.
+    const scope =
+      outcome === "Approved"
+        ? DOSSIER.approvedScope
+        : outcome === "Conditionally approved"
+          ? DOSSIER.conditionalScope
+          : "No new activation";
+    const limit = isApproval(outcome) ? effectiveInput(db.capacity) : 0;
     db.decisions.unshift({
       id,
       name: DOSSIER.institution,
-      scope: outcome === "Conditionally approved" ? DOSSIER.conditionalScope : "No new activation",
+      scope,
       status: outcome,
-      detail: `${reason.trim()} · Purchasing eligibility excluded · Capacity limit ${num(
-        effectiveInput(db.capacity),
-      )} MT/month`,
+      detail: `${reason.trim()} · Purchasing eligibility excluded · Capacity limit ${num(limit)} MT/month`,
       version: db.decisions.length + 1,
       date: now(),
       actor: actorLabel(),
     });
-    const app = db.applications.find((a) => a.id === DOSSIER.application);
     if (app) app.status = outcome;
-    audit(
-      db,
-      "Manufacturing eligibility decision",
-      id,
-      "Awaiting approval",
-      outcome,
-      reason.trim(),
-    );
+    audit(db, "Manufacturing eligibility decision", id, previous, outcome, reason.trim());
   });
   return ok("Versioned eligibility record issued");
 }

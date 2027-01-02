@@ -166,6 +166,7 @@ export function PracticeControls() {
                 [
                   "Verified",
                   "Conditionally approved",
+                  "Restricted",
                   "Pending independent assessment",
                   "Suspended",
                   "Not assessed",

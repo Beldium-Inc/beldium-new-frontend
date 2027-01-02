@@ -1,7 +1,9 @@
 import * as React from "react";
 
 import {
+  INSTITUTION_DECISIONS,
   INSTITUTION_STAGES,
+  PARTICIPATION_MODELS,
   PROFESSIONAL_STAGES,
   bidRefusal,
   requiredDocuments,
@@ -513,18 +515,21 @@ export function withdrawApplication(kind: "institution" | "professional") {
 export function practiceDecision(kind: "institution" | "professional", status: string): Result {
   const a = apps.read()[kind];
   if (!a || a.status === "Draft") return no("Submit the application first.");
+  const result = kind === "institution" ? INSTITUTION_DECISIONS[status] : undefined;
+  if (kind === "institution" && !result) return no("Choose a decision.");
   apps.update((d) => {
-    d[kind]!.status = status;
+    d[kind]!.status = result?.application ?? status;
   });
-  if (kind === "institution")
+  if (result) {
+    const stage = INSTITUTION_STAGES.findIndex((s) => s.fields.some((f) => f.key === "model"));
+    const model = PARTICIPATION_MODELS.find((m) => m === a.data[stage]?.["model"]);
     hub.update((d) => {
-      d.decisions.eligibility =
-        status === "Approved"
-          ? "Verified"
-          : status === "Conditionally approved" || status === "Suspended"
-            ? status
-            : "Pending independent assessment";
-      log(d, "Practice compliance decision received", "MER-001", "", status);
+      const before = d.decisions.eligibility;
+      d.decisions.eligibility = result.eligibility;
+      // Approved also confirms the participation model the institution asked for.
+      if (status === "Approved" && model) d.profile.model = model;
+      log(d, "Practice compliance decision received", "MER-001", before, status);
     });
+  }
   return ok(`Practice decision recorded: ${status}`);
 }

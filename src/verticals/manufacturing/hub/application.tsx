@@ -23,7 +23,9 @@ import {
 } from "@/shared/sectors/manufacturing/ui";
 import {
   ACCESS_PATHS,
+  INSTITUTION_DECISIONS,
   INSTITUTION_STAGES,
+  PROFESSIONAL_DECISIONS,
   PROFESSIONAL_STAGES,
   requiredDocuments,
   type Stage,
@@ -486,6 +488,13 @@ function Tracking({ kind, app, title }: { kind: Kind; app: Application; title: s
             </Button>
           </div>
         )}
+        {app.status === "Declined" && (
+          <div className="mt-4">
+            <Button size="sm" onClick={() => withdrawApplication(kind)}>
+              Start a new application
+            </Button>
+          </div>
+        )}
       </Panel>
       <Panel
         title="Practice: the compliance decision"
@@ -496,12 +505,9 @@ function Tracking({ kind, app, title }: { kind: Kind; app: Application; title: s
             <Pick
               id="hub-practice-decision"
               value={decision}
-              options={[
-                "Approved",
-                "Conditionally approved",
-                "Additional information required",
-                "Suspended",
-              ]}
+              options={
+                kind === "institution" ? Object.keys(INSTITUTION_DECISIONS) : PROFESSIONAL_DECISIONS
+              }
               onChange={setDecision}
             />
           </div>
