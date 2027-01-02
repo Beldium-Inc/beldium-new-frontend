@@ -46,14 +46,15 @@ function NewShipmentPage() {
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user?.exporterId || !form.product || !form.buyer) {
+    const exporter = user?.exporterId;
+    if (!exporter || !form.product || !form.buyer) {
       toast.error("Register a product and a buyer before submitting a shipment.");
       return;
     }
     let id = "";
     void save(async () => {
       id = await createShipment({
-        exporter: user.exporterId,
+        exporter,
         product: form.product,
         buyer: form.buyer,
         destination_country: form.destination_country || "-",
