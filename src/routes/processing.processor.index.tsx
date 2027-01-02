@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+import { OperatorApplicationNotice } from "@/components/onboarding/operator-application-notice";
 import { ApplicantDashboard } from "@/verticals/processing/processor/applicant-dashboard";
 import { PracticeOverview } from "@/verticals/processing/processor/practice-overview";
 
@@ -24,6 +25,7 @@ export const Route = createFileRoute("/processing/processor/")({
 function ProcessorDashboard() {
   return (
     <>
+      <OperatorApplicationNotice sector="processing" />
       <ApplicantDashboard />
       <div className="border-t border-border pt-6">
         <PracticeOverview />

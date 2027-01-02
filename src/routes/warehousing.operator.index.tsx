@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import { OperatorApplicationNotice } from "@/components/onboarding/operator-application-notice";
 import { AppShell } from "@/shared/sectors/warehousing/app-shell";
 import {
   Panel,
@@ -55,6 +56,7 @@ function OperatorDashboard() {
       }
     >
       <div className="space-y-6">
+        <OperatorApplicationNotice sector="warehousing" />
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
           <StatCard
             label="Stored quantity"

@@ -90,10 +90,28 @@ export type ParticipantSection =
   "company" | "operations" | "sites" | "representative" | "declarations";
 export type Answer = string | number | boolean | string[] | null;
 
+/** Where an eight step application stands with the sector's review desk. */
+export type OperatorReviewStatus =
+  | "under_review"
+  | "information_requested"
+  | "resubmitted"
+  | "verification_completed"
+  | "decision_recorded"
+  | "verified"
+  | "conditionally_eligible"
+  | "rejected"
+  | "restricted";
+
 export interface ParticipantApplication {
   id: UUID;
   sector: ParticipantSector;
-  status: "draft" | "submitted";
+  /** The eight step applications also report how their review is going. */
+  status: "draft" | "submitted" | OperatorReviewStatus;
+  /** 2 for the eight step application (operator-application.ts). Older APIs leave it out. */
+  flow_version?: number;
+  steps?: Record<string, unknown>;
+  last_step?: number;
+  reference?: string | null;
   participant_subtype: ParticipantSubtype | "";
   organisation: {
     id: UUID;
@@ -112,6 +130,9 @@ export interface ParticipantApplication {
     id: UUID;
     title: string;
     file_name: string;
+    facility_id?: string;
+    equipment_id?: string;
+    is_current?: boolean;
     created_at: Timestamp;
     updated_at: Timestamp;
   }[];
