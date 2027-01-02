@@ -1,5 +1,5 @@
 import * as React from "react";
-import { createFileRoute, Link, useNavigate, useParams } from "@tanstack/react-router";
+import { createFileRoute, Link, useParams } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { ArrowLeft, ShieldCheck, Truck } from "lucide-react";
 import { AppShell } from "@/shared/sectors/quality/shell";
@@ -14,6 +14,8 @@ import {
 } from "@/shared/sectors/quality/ui";
 import { useBeldium, useBuyerSpecList } from "@/shared/sectors/quality/store";
 import { usePendingActions } from "@/shared/sectors/quality/pending-actions";
+import { CustodyForm } from "@/shared/sectors/quality/custody-form";
+import { GivenFields, joinGiven } from "@/shared/sectors/quality/given";
 import { useVerifiedLaboratories } from "@/lib/api/quality-queries";
 import type { TestResult } from "@/shared/sectors/quality/types";
 
@@ -51,17 +53,8 @@ const methodOptions = [
 
 function SampleDetail() {
   const { id } = useParams({ from: "/quality/samples/$id" });
-  const navigate = useNavigate();
-  const {
-    state,
-    role,
-    addCustody,
-    createTestRequest,
-    updateResult,
-    submitQualityReview,
-    issueCertificate,
-    raiseNonConformity,
-  } = useBeldium();
+  const { state, role, createTestRequest, updateResult, submitQualityReview, raiseNonConformity } =
+    useBeldium();
   const buyerSpecs = useBuyerSpecList();
   const actions = usePendingActions();
 
@@ -70,6 +63,7 @@ function SampleDetail() {
   const [priority, setPriority] = React.useState<"standard" | "expedited">("standard");
   const [reviewNote, setReviewNote] = React.useState("");
   const [laboratory, setLaboratory] = React.useState("");
+  const [custody, setCustody] = React.useState<string | null>(null);
   const isOperatorView = role === "operator";
   // Only the quality desk assigns laboratories, so the list is fetched for it alone.
   const laboratories = useVerifiedLaboratories(isOperatorView);
@@ -104,7 +98,14 @@ function SampleDetail() {
       <PageHeader
         eyebrow={sample.ref}
         title={`${sample.material} · lot ${sample.lot}`}
-        description={`${sample.mineSite}, ${sample.origin} · ${sample.massKg} kg · registered ${sample.registeredAt}`}
+        description={joinGiven(
+          [
+            joinGiven([sample.mineSite, sample.origin]),
+            `${sample.massKg} kg`,
+            `registered ${sample.registeredAt}`,
+          ],
+          " · ",
+        )}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <StatusPill value={sample.status} />
@@ -121,70 +122,52 @@ function SampleDetail() {
         }
       />
 
+      {custody ? (
+        <CustodyForm sample={sample} action={custody} onClose={() => setCustody(null)} />
+      ) : null}
+
       <div className="grid gap-6 xl:grid-cols-[1fr_360px]">
         <div className="space-y-6">
           <Surface>
             <SectionTitle
               title="Sample registration"
-              hint="Identity fixed at the moment of sealing"
+              hint="As entered when the sample was registered"
             />
-            <dl className="grid gap-5 px-6 py-5 sm:grid-cols-2 lg:grid-cols-3">
-              <Field label="Sample ref" value={sample.ref} />
-              <Field label="Lot" value={sample.lot} />
-              <Field label="Producer" value={sample.minerOrg} />
-              <Field label="Quality partner" value={sample.partnerOrg} />
-              <Field label="Buyer" value={sample.buyerOrg} />
-              <Field label="Specification" value={spec?.name ?? "-"} />
-            </dl>
+            <GivenFields
+              rows={[
+                ["Sample ref", sample.ref],
+                ["Lot", sample.lot],
+                ["Producer", sample.minerOrg],
+                ["Quality partner", sample.partnerOrg],
+                ["Buyer", sample.buyerOrg],
+                ["Specification", spec?.name],
+              ]}
+            />
           </Surface>
 
           <Surface>
             <SectionTitle
               title="Chain of custody"
-              hint="Each event is hashed; a broken seal invalidates downstream results"
+              hint="Who had the sample, where, and how the seal was"
               action={
                 isMiner || isPartner ? (
                   <div className="flex gap-2">
                     <button
                       type="button"
-                      disabled={actions.isBusy(`custody:${sample.id}`)}
-                      onClick={() =>
-                        void actions.run(
-                          `custody:${sample.id}`,
-                          () =>
-                            addCustody(
-                              sample.id,
-                              "Handover to transporter",
-                              "Regional depot",
-                              true,
-                            ),
-                          "Custody event recorded",
-                        )
-                      }
+                      onClick={() => setCustody("Handover to transporter")}
                       className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-navy hover:border-link hover:text-link"
                     >
                       <Truck className="size-3.5" /> Handover
                     </button>
-                    <button
-                      type="button"
-                      disabled={actions.isBusy(`custody:${sample.id}`)}
-                      onClick={() =>
-                        void actions.run(
-                          `custody:${sample.id}`,
-                          () =>
-                            addCustody(
-                              sample.id,
-                              "Received at laboratory",
-                              sample.partnerOrg,
-                              true,
-                            ),
-                          "Receipt recorded at laboratory",
-                        )
-                      }
-                      className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-navy hover:border-link hover:text-link"
-                    >
-                      <ShieldCheck className="size-3.5" /> Receive
-                    </button>
+                    {isPartner ? (
+                      <button
+                        type="button"
+                        onClick={() => setCustody("Received at laboratory")}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-navy hover:border-link hover:text-link"
+                      >
+                        <ShieldCheck className="size-3.5" /> Receive
+                      </button>
+                    ) : null}
                   </div>
                 ) : null
               }
@@ -204,26 +187,24 @@ function SampleDetail() {
                   <p className="text-xs text-muted-foreground">
                     {c.location} · {c.actor} · {c.at}
                   </p>
-                  <p className="mt-0.5 font-mono text-[11px] text-muted-foreground">{c.hash}</p>
                 </li>
               ))}
             </ol>
           </Surface>
 
           <Surface>
-            <SectionTitle
-              title="Test request"
-              hint="Methods must fall inside the partner's accredited scope"
-            />
+            <SectionTitle title="Test request" hint="What the laboratory is asked to test" />
             {sample.testRequest ? (
               <dl className="grid gap-5 px-6 py-5 sm:grid-cols-2 lg:grid-cols-3">
                 <Field label="Requested" value={sample.testRequest.requestedAt} />
                 <Field label="Priority" value={sample.testRequest.priority} />
-                <Field label="Turnaround" value={sample.testRequest.turnaround} />
+                {sample.testRequest.turnaround ? (
+                  <Field label="Turnaround" value={sample.testRequest.turnaround} />
+                ) : null}
                 <Field label="Methods" value={sample.testRequest.methods.join(", ")} />
                 <Field label="Status" value={<StatusPill value={sample.testRequest.status} />} />
               </dl>
-            ) : isMiner || isPartner || isOperator ? (
+            ) : isPartner || isOperator ? (
               <div className="px-6 py-5">
                 <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
                   Select methods
@@ -278,8 +259,8 @@ function SampleDetail() {
                     onChange={(e) => setPriority(e.target.value as "standard" | "expedited")}
                     className="rounded-xl border border-border bg-background px-3 py-2 text-sm outline-none focus:border-link"
                   >
-                    <option value="standard">Standard · 5 working days</option>
-                    <option value="expedited">Expedited · 48 hours</option>
+                    <option value="standard">Standard</option>
+                    <option value="expedited">Expedited</option>
                   </select>
                   <button
                     type="button"
@@ -299,7 +280,7 @@ function SampleDetail() {
                           createTestRequest(sample.id, {
                             methods,
                             priority,
-                            turnaround: priority === "expedited" ? "48 hours" : "5 working days",
+                            turnaround: "",
                             laboratory: isOperatorView ? laboratory : undefined,
                           }),
                         "Test request submitted to the laboratory",
@@ -319,7 +300,7 @@ function SampleDetail() {
           <Surface>
             <SectionTitle
               title="Results review"
-              hint="Each analyte is judged against the buyer specification with measurement uncertainty"
+              hint="Each result is compared with the buyer specification. Uncertainty is shown, not counted."
             />
             {sample.results.length === 0 ? (
               <EmptyState title="No results recorded" hint="Results appear once testing begins." />
@@ -412,7 +393,7 @@ function SampleDetail() {
                 </div>
               </div>
             ) : (
-              <EmptyState title="Awaiting laboratory quality review" />
+              <EmptyState title="Awaiting quality review" />
             )}
           </Surface>
         </div>
@@ -452,32 +433,9 @@ function SampleDetail() {
                     <StatusPill value={cert.status} />
                   </div>
                 </div>
-              ) : isOperator && sample.qualityReview && sample.qualityReview.verdict !== "fail" ? (
-                <button
-                  type="button"
-                  disabled={actions.isBusy(`issue:${sample.id}`)}
-                  onClick={async () => {
-                    const created: { id: string | null } = { id: null };
-                    const ok = await actions.run(
-                      `issue:${sample.id}`,
-                      async () => {
-                        created.id = await issueCertificate(sample.id);
-                        return created.id !== null;
-                      },
-                      "Certificate issued",
-                    );
-                    if (ok && created.id) {
-                      navigate({ to: "/quality/certificates/$id", params: { id: created.id } });
-                    }
-                  }}
-                  className="w-full rounded-xl bg-navy px-4 py-2.5 text-sm font-semibold text-navy-foreground hover:bg-navy/90"
-                >
-                  Issue certificate
-                </button>
               ) : (
                 <p className="text-sm text-muted-foreground">
-                  A certificate can be issued once the laboratory records a passing or conditional
-                  quality review.
+                  No certificate. Certificates are issued from a batch, not from a single sample.
                 </p>
               )}
               {isOperator ? (

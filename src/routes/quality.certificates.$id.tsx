@@ -11,8 +11,14 @@ import {
   StatusPill,
   Surface,
 } from "@/shared/sectors/quality/ui";
+import { certificateState } from "@/shared/sectors/quality/certificate-state";
 import { useBeldium } from "@/shared/sectors/quality/store";
+import {
+  PendingApprovalNote,
+  usePendingApprovals,
+} from "@/shared/sectors/quality/pending-approval";
 import { usePendingActions } from "@/shared/sectors/quality/pending-actions";
+import { SimulationBanner, SimulationPill } from "@/shared/sectors/quality/simulation-mark";
 import { ReasonDialog } from "@/shared/sectors/quality/reason-dialog";
 
 export const Route = createFileRoute("/quality/certificates/$id")({
@@ -27,7 +33,7 @@ export const Route = createFileRoute("/quality/certificates/$id")({
       { property: "og:title", content: "Certificate verification | Beldium" },
       {
         property: "og:description",
-        content: "Trace a certificate back to its sealed sample and accredited analytical basis.",
+        content: "Trace a certificate back to its sealed sample and its results.",
       },
     ],
   }),
@@ -40,10 +46,11 @@ export const Route = createFileRoute("/quality/certificates/$id")({
 
 function CertificateDetail() {
   const { id } = useParams({ from: "/quality/certificates/$id" });
-  const { state, role, can, revokeCertificate } = useBeldium();
+  const { state, can, revokeCertificate } = useBeldium();
   const actions = usePendingActions();
   const [revokeOpen, setRevokeOpen] = React.useState(false);
   const cert = state.certificates.find((c) => c.id === id);
+  const pendingRevocation = usePendingApprovals()("certificate_revocation", id);
 
   if (!cert) {
     return (
@@ -54,7 +61,8 @@ function CertificateDetail() {
   }
 
   const sample = state.samples.find((s) => s.ref === cert.sampleRef);
-  const canRevoke = can.decide;
+  const canRevoke = can.decide && !pendingRevocation;
+  const standing = certificateState(cert);
 
   return (
     <>
@@ -65,14 +73,33 @@ function CertificateDetail() {
         <ArrowLeft className="size-4" /> Back to certificates
       </Link>
 
+      {pendingRevocation ? (
+        <div className="mb-4">
+          <PendingApprovalNote request={pendingRevocation} />
+        </div>
+      ) : null}
+      {cert.isSimulation ? (
+        <SimulationBanner>
+          Not a valid certificate. It was made to test the platform, and the public check says so.
+        </SimulationBanner>
+      ) : null}
+
       <PageHeader
         eyebrow={cert.ref}
-        title={`${cert.material} certificate`}
-        description={`Issued by ${cert.issuedBy} on ${cert.issuedAt}, valid until ${cert.validUntil}.`}
+        title={`${cert.material} ${cert.isSimulation ? "simulation certificate" : "certificate"}`}
+        description={
+          cert.isSimulation
+            ? `Made by ${cert.issuedBy} on ${cert.issuedAt}. Never valid.`
+            : `Issued by ${cert.issuedBy} on ${cert.issuedAt}, valid until ${cert.validUntil}.`
+        }
         actions={
           <div className="flex flex-wrap items-center gap-2">
             {cert.legacyLabel ? <Pill tone="warning">{cert.legacyLabel}</Pill> : null}
-            <StatusPill value={cert.legacyLabel ? cert.status : cert.displayStatus} />
+            {cert.isSimulation ? (
+              <SimulationPill />
+            ) : (
+              <StatusPill value={cert.legacyLabel ? cert.status : cert.displayStatus} />
+            )}
             {canRevoke && cert.status === "active" ? (
               <>
                 <button
@@ -87,11 +114,11 @@ function CertificateDetail() {
                   open={revokeOpen}
                   onOpenChange={setRevokeOpen}
                   title="Revoke this certificate?"
-                  description="Public verification of this certificate will fail from now on. The reason is kept on the record."
+                  description="The public check will say it is revoked from now on. Beldium does not store your reason yet, so keep your own note of it."
                   confirmLabel="Revoke certificate"
                   busy={actions.isBusy(`revoke:${cert.id}`)}
                   onConfirm={(reason) =>
-                    actions.run(
+                    actions.runOutcome(
                       `revoke:${cert.id}`,
                       () => revokeCertificate(cert.id, reason),
                       "Certificate revoked",
@@ -108,28 +135,18 @@ function CertificateDetail() {
         <div className="space-y-6">
           <Surface
             className={
-              cert.status === "active"
-                ? "border-success bg-success/25 p-6"
-                : "border-danger bg-danger/10 p-6"
+              standing.valid ? "border-success bg-success/25 p-6" : "border-danger bg-danger/10 p-6"
             }
           >
             <div className="flex items-start gap-4">
-              {cert.status === "active" ? (
+              {standing.valid ? (
                 <BadgeCheck className="size-8 shrink-0 text-success-foreground" />
               ) : (
                 <ShieldX className="size-8 shrink-0 text-danger-foreground" />
               )}
               <div>
-                <p className="font-display text-lg font-semibold text-navy">
-                  {cert.status === "active"
-                    ? "Verification successful"
-                    : "This certificate has been revoked"}
-                </p>
-                <p className="mt-1 text-sm text-navy/80">
-                  {cert.status === "active"
-                    ? "The certificate hash matches the sealed record and the issuing partner is a listed Quality & Control Partner."
-                    : "The issuing record was withdrawn. Do not rely on this document for material acceptance."}
-                </p>
+                <p className="font-display text-lg font-semibold text-navy">{standing.title}</p>
+                <p className="mt-1 text-sm text-navy/80">{standing.text}</p>
                 <p className="mt-3 font-mono text-xs break-all text-navy/70">
                   {cert.verificationHash}
                 </p>
@@ -153,7 +170,10 @@ function CertificateDetail() {
               <Field label="Sample" value={cert.sampleRef} />
               <Field label="Issued by" value={cert.issuedBy} />
               <Field label="Issued" value={cert.issuedAt} />
-              <Field label="Valid until" value={cert.validUntil} />
+              <Field
+                label="Valid until"
+                value={cert.isSimulation ? "Never valid" : cert.validUntil}
+              />
               <Field label="Public scans" value={String(cert.scans)} />
             </dl>
           </Surface>
@@ -187,6 +207,19 @@ function CertificateDetail() {
                   </tbody>
                 </table>
               </div>
+            ) : cert.batchId ? (
+              <div className="px-6 py-5">
+                <p className="text-sm text-muted-foreground">
+                  The results and the decision are on batch {cert.batchRef}.
+                </p>
+                <Link
+                  to="/quality/batches/$id"
+                  params={{ id: cert.batchId }}
+                  className="mt-2 inline-flex items-center gap-2 text-sm font-medium text-link hover:underline"
+                >
+                  <Link2 className="size-4" /> Open the batch record
+                </Link>
+              </div>
             ) : (
               <EmptyState
                 title="Source sample archived"
@@ -198,7 +231,7 @@ function CertificateDetail() {
 
         <div className="space-y-6">
           <Surface>
-            <SectionTitle title="Traceability" hint="Follow the certificate back to the pit face" />
+            <SectionTitle title="Traceability" hint="Where the sample has been" />
             <div className="space-y-4 px-6 py-5">
               {sample ? (
                 <>
@@ -219,33 +252,13 @@ function CertificateDetail() {
                     <Link2 className="size-4" /> Open sample dossier
                   </Link>
                 </>
+              ) : cert.batchId ? (
+                <p className="text-sm text-muted-foreground">
+                  The chain of custody is on batch {cert.batchRef}.
+                </p>
               ) : (
                 <p className="text-sm text-muted-foreground">No custody data available.</p>
               )}
-            </div>
-          </Surface>
-
-          <Surface>
-            <SectionTitle title="Issuing partner standing" />
-            <div className="space-y-3 px-6 py-5 text-sm">
-              <div className="flex items-center justify-between">
-                <span className="text-muted-foreground">Listing</span>
-                <Pill tone="success">approved partner</Pill>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-muted-foreground">Accreditation</span>
-                <span className="font-medium text-navy">ISO/IEC 17025</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-muted-foreground">Open non-conformities</span>
-                <span className="font-medium text-navy">
-                  {
-                    state.nonConformities.filter(
-                      (n) => n.against === cert.issuedBy && n.status !== "closed",
-                    ).length
-                  }
-                </span>
-              </div>
             </div>
           </Surface>
         </div>

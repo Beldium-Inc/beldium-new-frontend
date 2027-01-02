@@ -5,13 +5,14 @@ import { AppShell } from "@/shared/sectors/quality/shell";
 import {
   EmptyState,
   PageHeader,
-  Pill,
   SectionTitle,
   Stat,
   StatusPill,
   Surface,
 } from "@/shared/sectors/quality/ui";
 import { ProfessionalApplications } from "@/shared/sectors/quality/professional-applications";
+import { joinGiven } from "@/shared/sectors/quality/given";
+import { RiskPill, hasRisk } from "@/shared/sectors/quality/risk-pill";
 import { useBeldium } from "@/shared/sectors/quality/store";
 import type { ApplicationStatus } from "@/shared/sectors/quality/types";
 
@@ -87,11 +88,13 @@ function ApplicationsPage() {
           value={state.applications.filter((a) => a.status === "approved").length}
           tone="pale"
         />
-        <Stat
-          label="High risk"
-          value={state.applications.filter((a) => a.riskScore > 50).length}
-          sub="score above 50"
-        />
+        {state.applications.some(hasRisk) ? (
+          <Stat
+            label="High risk"
+            value={state.applications.filter((a) => a.riskScore > 50).length}
+            sub="score above 50"
+          />
+        ) : null}
       </div>
 
       <Surface className="mt-6">
@@ -154,22 +157,23 @@ function ApplicationsPage() {
                       {a.organisation.legalName}
                     </p>
                     <p className="text-xs text-muted-foreground">
-                      {a.organisation.city}, {a.organisation.country} · submitted {a.submittedAt}
+                      {joinGiven([a.organisation.city, a.organisation.country])} · submitted{" "}
+                      {a.submittedAt}
                     </p>
                   </div>
                   <p className="text-xs text-muted-foreground lg:col-span-2">{a.ref}</p>
                   <p className="text-xs text-muted-foreground lg:col-span-2">
-                    {a.laboratory.accreditationBody}
+                    {a.laboratory.accreditationBody || "Not given"}
                   </p>
                   <p className="text-xs text-navy lg:col-span-1">
                     {verified}/{a.documents.length}
                   </p>
                   <div className="lg:col-span-1">
-                    <Pill
-                      tone={a.riskScore > 50 ? "danger" : a.riskScore > 25 ? "warning" : "success"}
-                    >
-                      {a.riskScore}
-                    </Pill>
+                    {hasRisk(a) ? (
+                      <RiskPill application={a} />
+                    ) : (
+                      <span className="text-xs text-muted-foreground">Not screened</span>
+                    )}
                   </div>
                   <div className="lg:col-span-2 lg:text-right">
                     <StatusPill value={a.status} />

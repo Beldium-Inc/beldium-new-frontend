@@ -13,7 +13,11 @@ import {
   Surface,
 } from "@/shared/sectors/quality/ui";
 import { useBeldium } from "@/shared/sectors/quality/store";
+import { realOnly } from "@/shared/sectors/quality/simulation";
+import { SimulationPill } from "@/shared/sectors/quality/simulation-mark";
 import { usePendingActions } from "@/shared/sectors/quality/pending-actions";
+import { CorrectiveActionForm, RootCauses } from "@/shared/sectors/quality/root-cause";
+import { SeverityHistory } from "@/shared/sectors/quality/ncr-severity";
 import { ReasonDialog } from "@/shared/sectors/quality/reason-dialog";
 import type { NonConformity } from "@/shared/sectors/quality/types";
 
@@ -41,27 +45,24 @@ export const Route = createFileRoute("/quality/nonconformities")({
 });
 
 function NonConformitiesPage() {
-  const {
-    state,
-    role,
-    raiseNonConformity,
-    addCorrectiveAction,
-    advanceCorrectiveAction,
-    closeNonConformity,
-  } = useBeldium();
+  const { state, role, raiseNonConformity, advanceCorrectiveAction, closeNonConformity } =
+    useBeldium();
   const [open, setOpen] = React.useState(false);
   const [form, setForm] = React.useState({
     title: "",
-    against: "Antwerp Assay Laboratories NV",
+    against: "",
     severity: "major" as NonConformity["severity"],
     detail: "",
   });
-  const [capaDraft, setCapaDraft] = React.useState<Record<string, string>>({});
   const actions = usePendingActions();
   const [closing, setClosing] = React.useState<NonConformity | null>(null);
 
+  // Simulation NCRs stay in the list, marked, but are never counted.
+  const counted = realOnly(state.nonConformities);
   const canRaise = role === "operator";
-  const canRespond = role === "partner" || role === "operator";
+  // Only Q&C records actions here. The responsible company has its own form,
+  // shown when the server offers it.
+  const canRespond = role === "operator";
 
   return (
     <>
@@ -83,26 +84,16 @@ function NonConformitiesPage() {
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Stat
-          label="Open"
-          value={state.nonConformities.filter((n) => n.status === "open").length}
-        />
+        <Stat label="Open" value={counted.filter((n) => n.status === "open").length} />
         <Stat
           label="CAPA submitted"
-          value={state.nonConformities.filter((n) => n.status === "capa_submitted").length}
+          value={counted.filter((n) => n.status === "capa_submitted").length}
           tone="pale"
         />
+        <Stat label="Closed" value={counted.filter((n) => n.status === "closed").length} />
         <Stat
-          label="Closed"
-          value={state.nonConformities.filter((n) => n.status === "closed").length}
-        />
-        <Stat
-          label="Actions overdue"
-          value={
-            state.nonConformities.flatMap((n) => n.capa).filter((c) => c.status !== "complete")
-              .length
-          }
-          sub="pending completion"
+          label="Actions not complete"
+          value={counted.flatMap((n) => n.capa).filter((c) => c.status !== "complete").length}
         />
       </div>
 
@@ -168,6 +159,10 @@ function NonConformitiesPage() {
                   toast.error("A title is required");
                   return;
                 }
+                if (!form.against.trim()) {
+                  toast.error("Say who it is against");
+                  return;
+                }
                 const ok = await actions.run(
                   "raise",
                   () => raiseNonConformity(form),
@@ -188,7 +183,13 @@ function NonConformitiesPage() {
       <div className="mt-6 space-y-6">
         {state.nonConformities.length === 0 ? (
           <Surface>
-            <EmptyState title="No non-conformities recorded" />
+            <EmptyState
+              title={
+                role === "operator" || role === "regulator"
+                  ? "No non-conformities recorded"
+                  : "No non-conformities are open to your company here"
+              }
+            />
           </Surface>
         ) : (
           state.nonConformities.map((n) => (
@@ -197,7 +198,8 @@ function NonConformitiesPage() {
                 title={`${n.ref} · ${n.title}`}
                 hint={`Raised ${n.raisedAt} by ${n.raisedBy} against ${n.against}`}
                 action={
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {n.isSimulation ? <SimulationPill /> : null}
                     <StatusPill value={n.severity} />
                     <StatusPill value={n.status} />
                   </div>
@@ -205,6 +207,8 @@ function NonConformitiesPage() {
               />
               <div className="px-6 py-5">
                 <p className="text-sm text-muted-foreground">{n.detail}</p>
+                <SeverityHistory ncr={n} />
+                <RootCauses ncr={n} />
 
                 <p className="mt-5 text-xs font-semibold tracking-wide text-navy uppercase">
                   Corrective &amp; preventive actions
@@ -223,7 +227,7 @@ function NonConformitiesPage() {
                         <div>
                           <p className="text-sm font-medium text-navy">{c.action}</p>
                           <p className="text-xs text-muted-foreground">
-                            {c.owner} · due {c.due}
+                            {[c.owner, c.due ? `due ${c.due}` : ""].filter(Boolean).join(" · ")}
                           </p>
                         </div>
                         <div className="flex items-center gap-2">
@@ -252,38 +256,7 @@ function NonConformitiesPage() {
 
                 {canRespond && n.status !== "closed" ? (
                   <div className="mt-4 flex flex-wrap gap-2">
-                    <input
-                      value={capaDraft[n.id] ?? ""}
-                      onChange={(e) => setCapaDraft({ ...capaDraft, [n.id]: e.target.value })}
-                      placeholder="Describe a corrective action"
-                      className="min-w-[240px] flex-1 rounded-xl border border-border bg-background px-3 py-2 text-sm outline-none focus:border-link"
-                    />
-                    <button
-                      type="button"
-                      disabled={actions.isBusy(`capa:${n.id}`)}
-                      onClick={async () => {
-                        const text = (capaDraft[n.id] ?? "").trim();
-                        if (!text) {
-                          toast.error("Describe the action first");
-                          return;
-                        }
-                        const ok = await actions.run(
-                          `capa:${n.id}`,
-                          () =>
-                            addCorrectiveAction(n.id, {
-                              action: text,
-                              owner: "Assigned partner",
-                              due: "2026-09-15",
-                              status: "open",
-                            }),
-                          "Corrective action submitted",
-                        );
-                        if (ok) setCapaDraft((prev) => ({ ...prev, [n.id]: "" }));
-                      }}
-                      className="disabled:opacity-50 rounded-xl bg-navy px-4 py-2 text-sm font-semibold text-navy-foreground hover:bg-navy/90"
-                    >
-                      Submit action
-                    </button>
+                    <CorrectiveActionForm ncr={n} />
                     {role === "operator" ? (
                       <button
                         type="button"
@@ -314,7 +287,7 @@ function NonConformitiesPage() {
           if (!next) setClosing(null);
         }}
         title="Close this non-conformity?"
-        description="Closing records that the corrective actions were verified. The reason is kept on the record."
+        description="Closing records that the corrective actions were verified. Beldium does not store your reason yet, so keep your own note of it."
         confirmLabel="Verify and close"
         busy={closing !== null && actions.isBusy(`close:${closing.id}`)}
         onConfirm={async (reason) => {

@@ -1,14 +1,6 @@
-export type Role = "operator" | "partner" | "miner" | "buyer" | "regulator";
+import type { RootCauseSubmission, SeverityChange } from "@/lib/api/quality";
 
-export interface DemoUser {
-  id: string;
-  role: Role;
-  name: string;
-  title: string;
-  org: string;
-  initials: string;
-  blurb: string;
-}
+export type Role = "operator" | "partner" | "miner" | "buyer" | "regulator";
 
 export type DocStatus = "pending" | "verified" | "flagged" | "expired";
 
@@ -196,6 +188,10 @@ export interface Certificate {
   displayStatus: string;
   /** Printed as given when set. A legacy certificate is never shown as a Beldium verification. */
   legacyLabel: string | null;
+  /** Empty for a certificate on an old sample. */
+  batchId: string;
+  batchRef: string;
+  isSimulation: boolean;
 }
 
 export interface CorrectiveAction {
@@ -217,4 +213,9 @@ export interface NonConformity {
   status: "open" | "capa_submitted" | "closed";
   detail: string;
   capa: CorrectiveAction[];
+  isSimulation: boolean;
+  /** Empty while the server does not say which steps are open to this person. */
+  myActions: string[];
+  severityChanges: SeverityChange[];
+  rootCauses: RootCauseSubmission[];
 }

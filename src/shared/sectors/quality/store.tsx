@@ -4,15 +4,12 @@ import { toast } from "sonner";
 import { ApiError } from "@/lib/api/errors";
 import type * as Api from "@/lib/api/quality";
 import {
-  useAddCorrectiveAction,
-  useAddCustodyEvent,
   useAdvanceCorrectiveAction,
   useAssignApplication,
   useBuyerSpecs,
   useCloseQualityNonConformity,
   useCreateTestRequest,
   useDecideQualityApplication,
-  useIssueCertificate,
   useQualityApplications,
   useQualityCapabilities,
   useQualityCertificates,
@@ -29,18 +26,19 @@ import {
 } from "@/lib/api/quality-queries";
 import { useCurrentUser } from "@/lib/api/queries";
 import { roleMeta } from "./data";
+import { qualityRoleName } from "./role-names";
+import type { ActionOutcome } from "./approval-rules";
+import { isSimulation, isSimulationCertificate } from "./simulation";
 import type {
   Application,
   ApplicationStatus,
   BuyerSpec,
   Certificate,
-  CorrectiveAction,
   DocStatus,
   NonConformity,
   ResultVerdict,
   Role,
   Sample,
-  SampleStatus,
 } from "./types";
 
 function toApplication(row: Api.QualityApplication): Application {
@@ -124,7 +122,7 @@ function toSample(row: Api.Sample): Sample {
     ref: row.reference,
     material: row.material,
     lot: row.lot,
-    mineSite: row.mine_site,
+    mineSite: row.mine_site ?? "",
     origin: row.origin,
     massKg: row.mass_kg,
     registeredAt: row.registered_at,
@@ -142,7 +140,8 @@ function toSample(row: Api.Sample): Sample {
       sealIntact: c.seal_intact,
       hash: c.hash,
     })),
-    testRequest: row.test_request
+    // The API sends an empty object, not null, before there is a request or a review.
+    testRequest: row.test_request?.id
       ? {
           id: row.test_request.id,
           requestedAt: row.test_request.requested_at,
@@ -153,7 +152,7 @@ function toSample(row: Api.Sample): Sample {
         }
       : null,
     results: row.results,
-    qualityReview: row.quality_review,
+    qualityReview: row.quality_review?.verdict ? row.quality_review : null,
     audit: row.audit.map((a) => ({ ...a, role: (a.role || "operator") as Role })),
   };
 }
@@ -172,6 +171,9 @@ function toCertificate(row: Api.Certificate): Certificate {
     scans: row.scans,
     displayStatus: row.display_status ?? row.status,
     legacyLabel: row.legacy_label ?? (row.is_legacy ? "Legacy, not verified" : null),
+    batchId: row.batch ?? "",
+    batchRef: row.batch_reference ?? "",
+    isSimulation: isSimulationCertificate(row),
   };
 }
 
@@ -203,16 +205,12 @@ function toNonConformity(row: Api.QualityNonConformity): NonConformity {
     status: row.status,
     detail: row.detail,
     capa: row.capa,
+    isSimulation: isSimulation(row),
+    myActions: row.my_actions ?? [],
+    severityChanges: row.severity_changes ?? [],
+    rootCauses: row.root_causes ?? [],
   };
 }
-
-const ROLE_TITLE: Record<Role, string> = {
-  operator: "Quality Officer",
-  partner: "Technical Manager",
-  miner: "Site Compliance Lead",
-  buyer: "Procurement Lead",
-  regulator: "Federal Minerals Inspectorate",
-};
 
 interface State {
   applications: Application[];
@@ -223,7 +221,7 @@ interface State {
 
 interface Ctx {
   ready: boolean;
-  user: { role: Role; name: string; title: string; org: string; initials: string } | null;
+  user: { role: Role; name: string; title: string; initials: string } | null;
   role: Role | null;
   /** What the API says this caller may do. Nothing here comes from the sign in page. */
   can: { review: boolean; decide: boolean };
@@ -249,7 +247,12 @@ interface Ctx {
   /** Resolves true once the file is stored; failures are reported to the user. */
   uploadDocument: (appId: string, docId: string, file: File) => Promise<boolean>;
   resolveFlag: (appId: string, flagId: string) => Promise<boolean>;
-  decideApplication: (appId: string, status: ApplicationStatus, note: string) => Promise<boolean>;
+  /** "waiting" when the server kept the application as it was, for a second approval. */
+  decideApplication: (
+    appId: string,
+    status: ApplicationStatus,
+    note: string,
+  ) => Promise<ActionOutcome>;
   assignApplication: (appId: string) => Promise<boolean>;
   registerSample: (input: {
     material: string;
@@ -259,12 +262,6 @@ interface Ctx {
     massKg: number;
     buyerSpecId: string;
   }) => Promise<string | null>;
-  addCustody: (
-    sampleId: string,
-    action: string,
-    location: string,
-    sealIntact: boolean,
-  ) => Promise<boolean>;
   /**
    * `laboratory` is an organisation id. Only the quality desk may send it, and
    * the laboratory must be verified; the API refuses anything else.
@@ -285,19 +282,16 @@ interface Ctx {
     input: { value?: string; unit?: string; uncertainty?: string },
   ) => Promise<boolean>;
   submitQualityReview: (sampleId: string, verdict: ResultVerdict, note: string) => Promise<boolean>;
-  setSampleStatus: (sampleId: string, status: SampleStatus) => void;
-  issueCertificate: (sampleId: string) => Promise<string | null>;
-  /** The reason is kept on the server record. Callers must confirm first. */
-  revokeCertificate: (certId: string, reason: string) => Promise<boolean>;
+  /** Sends the reason, though today's server does not store it. Callers must confirm first. */
+  revokeCertificate: (certId: string, reason: string) => Promise<ActionOutcome>;
   raiseNonConformity: (input: {
     title: string;
     against: string;
     severity: NonConformity["severity"];
     detail: string;
   }) => Promise<boolean>;
-  addCorrectiveAction: (ncrId: string, action: Omit<CorrectiveAction, "id">) => Promise<boolean>;
   advanceCorrectiveAction: (ncrId: string, actionId: string) => Promise<boolean>;
-  /** The reason is kept on the server record. Callers must confirm first. */
+  /** Sends the reason, though today's server does not store it. Callers must confirm first. */
   closeNonConformity: (ncrId: string, reason: string) => Promise<boolean>;
 
   isLoading: boolean;
@@ -326,9 +320,26 @@ async function runAction(call: () => Promise<unknown>): Promise<boolean> {
   }
 }
 
+/**
+ * Run a call that may need a second approval. The record that comes back says
+ * which it was: changed as asked, or left as it stood while a request waits.
+ */
+async function runOutcome<T>(
+  call: () => Promise<T>,
+  changed: (after: T) => boolean,
+): Promise<ActionOutcome> {
+  try {
+    return changed(await call()) ? "done" : "waiting";
+  } catch (error) {
+    reportFailure(error);
+    return "failed";
+  }
+}
+
 const BeldiumContext = React.createContext<Ctx | null>(null);
 
 const EMPTY_LIST = { results: [] };
+const NO_ROLES: Api.QualityRoleCode[] = [];
 
 export function BeldiumProvider({
   children,
@@ -350,14 +361,11 @@ export function BeldiumProvider({
   const decideApplicationFor = useDecideQualityApplication();
   const assignApplicationFor = useAssignApplication();
   const registerSampleFor = useRegisterSample();
-  const addCustodyFor = useAddCustodyEvent();
   const createTestRequestFor = useCreateTestRequest();
   const updateTestResultFor = useUpdateTestResult();
   const submitQualityReviewFor = useSubmitQualityReview();
-  const issueCertificateFor = useIssueCertificate();
   const revokeCertificateFor = useRevokeCertificate();
   const raiseNonConformityFor = useRaiseNonConformity();
-  const addCorrectiveActionFor = useAddCorrectiveAction();
   const advanceCorrectiveActionFor = useAdvanceCorrectiveAction();
   const closeNonConformityFor = useCloseQualityNonConformity();
 
@@ -371,6 +379,7 @@ export function BeldiumProvider({
     [permissions],
   );
 
+  const roleCodes = capabilities.data?.role_codes ?? NO_ROLES;
   const user = React.useMemo(() => {
     const account = currentUser.data;
     if (!account || !effectiveRole) return null;
@@ -381,11 +390,10 @@ export function BeldiumProvider({
     return {
       role: effectiveRole,
       name,
-      title: ROLE_TITLE[effectiveRole],
-      org: roleMeta[effectiveRole]?.label ?? "Beldium Quality & Control",
+      title: roleCodes.map(qualityRoleName).join(", ") || roleMeta[effectiveRole].label,
       initials,
     };
-  }, [currentUser.data, effectiveRole]);
+  }, [currentUser.data, effectiveRole, roleCodes]);
 
   const applications = React.useMemo(
     () => (applicationsQuery.data ?? EMPTY_LIST).results.map(toApplication),
@@ -423,7 +431,7 @@ export function BeldiumProvider({
       review: capabilities.data?.can_review ?? false,
       decide: capabilities.data?.can_decide ?? false,
     },
-    roleCodes: capabilities.data?.role_codes ?? [],
+    roleCodes,
     canDo,
     restrictedViews: capabilities.data?.restricted_views ?? [],
     secondStepOutstanding: Boolean(
@@ -444,7 +452,10 @@ export function BeldiumProvider({
       runAction(() => setDocStatusFor.mutateAsync({ appId, docId, status })),
     resolveFlag: (appId, flagId) => runAction(() => resolveFlagFor.mutateAsync({ appId, flagId })),
     decideApplication: (appId, status, note) =>
-      runAction(() => decideApplicationFor.mutateAsync({ id: appId, status, note })),
+      runOutcome(
+        () => decideApplicationFor.mutateAsync({ id: appId, status, note }),
+        (after) => after.status === status,
+      ),
     assignApplication: (appId) => runAction(() => assignApplicationFor.mutateAsync(appId)),
     registerSample: async (input) => {
       try {
@@ -462,40 +473,18 @@ export function BeldiumProvider({
         return null;
       }
     },
-    addCustody: (sampleId, action, location, sealIntact) =>
-      runAction(() =>
-        addCustodyFor.mutateAsync({ id: sampleId, action, location, seal_intact: sealIntact }),
-      ),
     createTestRequest: (sampleId, input) =>
       runAction(() => createTestRequestFor.mutateAsync({ id: sampleId, ...input })),
     updateResult: (sampleId, resultId, input) =>
       runAction(() => updateTestResultFor.mutateAsync({ sampleId, resultId, ...input })),
     submitQualityReview: (sampleId, verdict, note) =>
       runAction(() => submitQualityReviewFor.mutateAsync({ id: sampleId, verdict, note })),
-    setSampleStatus: () => {
-      // No screen currently drives a bare status change outside the mutations above.
-    },
-    issueCertificate: async (sampleId) => {
-      try {
-        const created = await issueCertificateFor.mutateAsync(sampleId);
-        return created.id;
-      } catch (error) {
-        reportFailure(error);
-        return null;
-      }
-    },
     revokeCertificate: (certId, reason) =>
-      runAction(() => revokeCertificateFor.mutateAsync({ id: certId, reason })),
-    raiseNonConformity: (input) => runAction(() => raiseNonConformityFor.mutateAsync(input)),
-    addCorrectiveAction: (ncrId, action) =>
-      runAction(() =>
-        addCorrectiveActionFor.mutateAsync({
-          id: ncrId,
-          action: action.action,
-          owner: action.owner,
-          due: action.due,
-        }),
+      runOutcome(
+        () => revokeCertificateFor.mutateAsync({ id: certId, reason }),
+        (after) => after.status === "revoked" || after.display_status === "revoked",
       ),
+    raiseNonConformity: (input) => runAction(() => raiseNonConformityFor.mutateAsync(input)),
     advanceCorrectiveAction: (ncrId, actionId) =>
       runAction(() => advanceCorrectiveActionFor.mutateAsync({ ncId: ncrId, actionId })),
     closeNonConformity: (ncrId, reason) =>
