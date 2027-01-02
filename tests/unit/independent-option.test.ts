@@ -1,6 +1,9 @@
 import { expect, test } from "bun:test";
 
-import { withIndependentOption } from "../../src/lib/onboarding/independent-option";
+import {
+  INDEPENDENT_REVIEWER,
+  withIndependentOption,
+} from "../../src/lib/onboarding/independent-option";
 import type { OnboardingOption } from "../../src/lib/onboarding/options";
 
 const register: OnboardingOption = {
@@ -34,4 +37,10 @@ test("applications stay shut until the server says they are open", () => {
 
 test("an option the server does not offer is not added", () => {
   expect(withIndependentOption([register, join])).toEqual([register, join]);
+});
+
+test("the compliance site words the option for reviewers and keeps it shut too", () => {
+  const option = withIndependentOption([register, join, individual], INDEPENDENT_REVIEWER)[1];
+  expect(option?.label).toBe(INDEPENDENT_REVIEWER.label);
+  expect(option?.accepting_applications).toBe(false);
 });

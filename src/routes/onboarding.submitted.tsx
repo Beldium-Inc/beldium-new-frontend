@@ -39,7 +39,7 @@ export const Route = createFileRoute("/onboarding/submitted")({
 });
 
 function SubmittedPage() {
-  const { role, professional, sector, account, regulator } = useOnboarding();
+  const { role, sector, account, regulator } = useOnboarding();
   const search = Route.useSearch();
   const navigate = useNavigate();
 
@@ -50,13 +50,12 @@ function SubmittedPage() {
 
   const isProfessional = role === "independent";
 
-  // Kept in this browser until the access-request endpoint exists (BE-O5).
+  // The API issues no reference for an access request, so none is shown.
   if (role === "regulator-org") {
     return (
       <SubmittedShell
         heading="Access request sent"
         applicant={regulator.legalName || account.fullName}
-        reference={regulator.ref || "REQ-PENDING"}
         status="Waiting for Beldium approval"
         submitted="Just now"
         onSignIn={() => navigate({ to: "/signin" })}
@@ -64,13 +63,12 @@ function SubmittedPage() {
     );
   }
 
-  // Kept in this browser until the register endpoint takes these companies (BE-O3).
+  // Nor for a company registration.
   if (role === "participant") {
     return (
       <SubmittedShell
         heading="Company application received"
         applicant={account.fullName}
-        reference={professional.ref || "APP-PENDING"}
         status="Under Review"
         submitted="Just now"
         onSignIn={() => navigate({ to: "/signin" })}
@@ -92,9 +90,9 @@ function SubmittedPage() {
     );
   }
 
-  // An independent sampler or inspector arrives with the reference the API
-  // issued. Without one nothing was sent, so never say that it was.
-  if (isProfessional && sector === "quality") {
+  // Somebody applying alone arrives with the reference the API issued. Without
+  // one nothing was sent, so never say that it was.
+  if (isProfessional) {
     if (!search.reference) return <Navigate to="/onboarding/application" replace />;
     return (
       <SubmittedShell
@@ -103,22 +101,6 @@ function SubmittedPage() {
         reference={search.reference}
         status="Under Review"
         submitted="Just now"
-        onSignIn={() => navigate({ to: "/signin" })}
-      />
-    );
-  }
-
-  // The independent-professional flow of the other sectors is still the local
-  // prototype; only the organisation application has a backend record to read.
-  if (isProfessional) {
-    return (
-      <SubmittedShell
-        heading="Professional application received"
-        applicant={professional.fullName}
-        reference={professional.ref || "APP-PENDING"}
-        status="Under Review"
-        submitted="Just now"
-        documentCount={0}
         onSignIn={() => navigate({ to: "/signin" })}
       />
     );
@@ -144,7 +126,7 @@ function SubmittedPage() {
       applicant={application?.organisation_profile?.name ?? organisation?.name ?? ""}
       // The application now issues its own BLD-APP- reference; the organisation's
       // BLD-ORG- id is a different thing and is not a substitute for it.
-      reference={application?.reference ?? organisation?.beldium_id ?? "APP-PENDING"}
+      reference={application?.reference ?? organisation?.beldium_id}
       status={application ? APPLICATION_STATUS_LABELS[application.status] : "Under review"}
       submitted={submittedAt}
       documentCount={application?.documents.length ?? 0}
@@ -164,7 +146,8 @@ function SubmittedShell({
 }: {
   heading: string;
   applicant: string;
-  reference: string;
+  /** Only ever one the API issued. */
+  reference?: string | undefined;
   status: string;
   submitted: string;
   documentCount?: number;
@@ -188,10 +171,12 @@ function SubmittedShell({
       </div>
 
       <div className="mt-6 space-y-1 rounded-[18px] border border-border p-5">
-        <InfoRow
-          label="Application reference"
-          value={<span className="font-semibold">{reference}</span>}
-        />
+        {reference && (
+          <InfoRow
+            label="Application reference"
+            value={<span className="font-semibold">{reference}</span>}
+          />
+        )}
         <InfoRow
           label="Status"
           value={<span className="font-semibold uppercase tracking-wide">{status}</span>}

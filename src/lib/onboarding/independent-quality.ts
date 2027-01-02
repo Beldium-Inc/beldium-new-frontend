@@ -1,4 +1,20 @@
 import type { QualityIndependentInput } from "../api/quality";
+import {
+  ANSWER,
+  REQUIRED,
+  blankCertification,
+  blankQualification,
+  emptyPersonal,
+  filled,
+  firstStepWithErrors,
+  personalPayload,
+  validateDocuments,
+  validatePersonal,
+  validateYears,
+  type FieldErrors,
+  type IndividualDocument,
+  type PersonalForm,
+} from "./individual";
 import { signatoryMismatch } from "./signatory";
 
 // The application of one person who samples or inspects for themselves, on
@@ -55,15 +71,8 @@ export const INDEPENDENT_ROLES = [
   },
 ] as const;
 
-export const ID_TYPES = [
-  { value: "nin", label: "National Identification Number (NIN)" },
-  { value: "international_passport", label: "International Passport" },
-  { value: "drivers_licence", label: "Driver's Licence" },
-  { value: "voters_card", label: "Voter's Card" },
-] as const;
-
 /** Which of these are compulsory waits on Quality & Control, and the API decides. */
-export const INDEPENDENT_DOCUMENTS: { type: string; title: string; required: boolean }[] = [
+export const INDEPENDENT_DOCUMENTS: IndividualDocument[] = [
   { type: "government_id", title: "Government ID", required: true },
   { type: "professional_qualifications", title: "Professional Qualifications", required: false },
   { type: "sampling_credentials", title: "Sampling Credentials", required: false },
@@ -99,9 +108,7 @@ export type IndependenceKey = (typeof INDEPENDENCE_QUESTIONS)[number]["key"];
 export interface IndependentForm {
   requested_roles: QualityIndependentInput["requested_roles"];
   minerals: string[];
-  personal: Omit<QualityIndependentInput["personal"], "id_type"> & {
-    id_type: QualityIndependentInput["personal"]["id_type"] | "";
-  };
+  personal: PersonalForm;
   qualifications: QualityIndependentInput["qualifications"];
   certifications: QualityIndependentInput["certifications"];
   experience: { years_experience: string; previous_employer: string; summary: string };
@@ -116,25 +123,13 @@ export interface IndependentForm {
   declaration: QualityIndependentInput["declaration"];
 }
 
-export const blankQualification = { qualification: "", institution: "", year: "" };
-export const blankCertification = { name: "", certificate_number: "", expiry: "" };
 export const blankEquipment = { name: "", serial_number: "", calibration_date: "" };
 
 export function emptyIndependentForm(fullName: string, phone: string): IndependentForm {
   return {
     requested_roles: [],
     minerals: [],
-    personal: {
-      full_legal_name: fullName,
-      date_of_birth: "",
-      phone,
-      residential_address: "",
-      state: "",
-      country: "Nigeria",
-      id_type: "",
-      id_number: "",
-      tax_identifier: "",
-    },
+    personal: emptyPersonal(fullName, phone),
     qualifications: [blankQualification],
     certifications: [blankCertification],
     experience: { years_experience: "", previous_employer: "", summary: "" },
@@ -160,18 +155,8 @@ export function emptyIndependentForm(fullName: string, phone: string): Independe
   };
 }
 
-/** Rows somebody typed into, trimmed; the always-present blank row is dropped. */
-function filled<T extends Record<string, string>>(rows: T[]): T[] {
-  return rows
-    .map((row) => Object.fromEntries(Object.entries(row).map(([k, v]) => [k, v.trim()])) as T)
-    .filter((row) => Object.values(row).some(Boolean));
-}
-
 export const needsDisclosure = (form: IndependentForm): boolean =>
   INDEPENDENCE_QUESTIONS.some((q) => form.independence[q.key] === true);
-
-const REQUIRED = "This field is required.";
-const ANSWER = "Answer yes or no.";
 
 /** What one step is missing, by field name; empty when it can move on. */
 export function validateIndependentStep(
@@ -179,8 +164,8 @@ export function validateIndependentStep(
   form: IndependentForm,
   attached: ReadonlySet<string>,
   today = new Date().toISOString().slice(0, 10),
-): Record<string, string> {
-  const errors: Record<string, string> = {};
+): FieldErrors {
+  const errors: FieldErrors = {};
   const need = (name: string, value: string) => {
     if (!value.trim()) errors[name] = REQUIRED;
   };
@@ -191,23 +176,10 @@ export function validateIndependentStep(
       if (!form.minerals.length) errors["minerals"] = "Select at least one mineral or material.";
       break;
     case 1:
-      need("full_legal_name", form.personal.full_legal_name);
-      need("date_of_birth", form.personal.date_of_birth);
-      if (form.personal.date_of_birth && form.personal.date_of_birth >= today)
-        errors["date_of_birth"] = "Enter your date of birth.";
-      need("phone", form.personal.phone);
-      need("residential_address", form.personal.residential_address);
-      need("state", form.personal.state);
-      need("country", form.personal.country);
-      need("id_type", form.personal.id_type);
-      need("id_number", form.personal.id_number);
-      if (form.personal.id_type === "nin" && !/^\d{11}$/.test(form.personal.id_number.trim()))
-        errors["id_number"] = "A NIN has 11 digits.";
-      break;
+      return validatePersonal(form.personal, today);
     case 3: {
-      const years = form.experience.years_experience.trim();
-      if (!/^\d{1,2}$/.test(years) || Number(years) > 80)
-        errors["years_experience"] = "Enter a whole number.";
+      const years = validateYears(form.experience.years_experience);
+      if (years) errors["years_experience"] = years;
       need("summary", form.experience.summary);
       break;
     }
@@ -222,10 +194,7 @@ export function validateIndependentStep(
         errors["equipment"] = "List at least one piece of equipment, or answer no.";
       break;
     case 5:
-      for (const item of INDEPENDENT_DOCUMENTS)
-        if (item.required && !attached.has(item.type))
-          errors[item.type] = "This document is required.";
-      break;
+      return validateDocuments(INDEPENDENT_DOCUMENTS, attached);
     case 6: {
       for (const q of INDEPENDENCE_QUESTIONS)
         if (form.independence[q.key] === null) errors[q.key] = ANSWER;
@@ -273,34 +242,17 @@ const SECTION_STEPS: Record<string, number> = {
   declaration: 6,
 };
 
-/**
- * The step that holds the first thing the API refused, so the person is taken
- * to it. The API names a field by its path (`personal.id_number`).
- */
-export function stepForErrors(errors: Record<string, string>): number | null {
-  const steps = Object.keys(errors)
-    .map((path) => SECTION_STEPS[path.split(".")[0] ?? ""])
-    .filter((step) => step !== undefined);
-  return steps.length ? Math.min(...steps) : null;
-}
+/** The step that holds the first thing the API refused. */
+export const stepForErrors = (errors: FieldErrors): number | null =>
+  firstStepWithErrors(SECTION_STEPS, errors);
 
 /** The form as the API takes it. Only call it once every step is complete. */
 export function independentPayload(form: IndependentForm): QualityIndependentInput {
-  const { personal, independence } = form;
+  const { independence } = form;
   return {
     role: "independent",
     requested_roles: form.requested_roles,
-    personal: {
-      full_legal_name: personal.full_legal_name.trim(),
-      date_of_birth: personal.date_of_birth,
-      phone: personal.phone.trim(),
-      residential_address: personal.residential_address.trim(),
-      state: personal.state,
-      country: personal.country.trim(),
-      id_type: personal.id_type || "nin",
-      id_number: personal.id_number.trim(),
-      tax_identifier: personal.tax_identifier.trim(),
-    },
+    personal: personalPayload(form.personal),
     qualifications: filled(form.qualifications),
     certifications: filled(form.certifications),
     capability: { minerals: form.minerals },

@@ -89,49 +89,7 @@ const emptyApplication: OrgApplication = {
   annualCapacity: "",
 };
 
-const emptyProfessional: ProfessionalApplication = {
-  ref: "",
-  fullName: "",
-  phone: "",
-  email: "",
-  address: "",
-  state: "Nasarawa",
-  country: "Nigeria",
-  idType: "National Identification Number (NIN)",
-  idNumber: "",
-  jobTitle: "",
-  profession: "Mining Engineer",
-  employmentStatus: "Self-employed / Independent",
-  yearsMining: "",
-  yearsCompliance: "",
-  summary: "",
-  highestQualification: "",
-  institution: "",
-  fieldOfStudy: "",
-  certifications: "",
-  memberships: "",
-  registrationNumber: "",
-  issueDate: "",
-  expiryDate: "",
-  reviewCapabilities: [],
-  lithiumYears: "",
-  lithiumReviewExperience: "",
-  lithiumInspectionExperience: "",
-  lithiumProjects: "",
-  statesCovered: [],
-  availableForInspection: false,
-  mobilisationTime: "",
-  canCaptureGps: false,
-  canCapturePhotos: false,
-  canCaptureVideo: false,
-  canVerifyCoordinates: false,
-  canReviewSiteDocuments: false,
-  samplingExperience: false,
-  canSubmitDigitalReports: false,
-  independence: {},
-  independenceDisclosure: "",
-  declarations: {},
-};
+const emptyProfessional: ProfessionalApplication = { ref: "", fullName: "" };
 
 const emptyRegulator: RegulatorApplication = {
   ref: "",
@@ -262,10 +220,10 @@ interface Ctx extends OnboardingState {
   removePersonnel: (id: string) => void;
   updateCapability: (patch: Partial<InspectionCapability>) => void;
   updateConflict: (patch: Partial<ConflictDeclaration>) => void;
-  updateProfessional: (patch: Partial<ProfessionalApplication>) => void;
   updateRegulator: (patch: Partial<RegulatorApplication>) => void;
   setDeclaration: (key: string, value: boolean) => void;
-  submitApplication: () => string;
+  /** Notes on this device that an application was sent. Call it only after the API took it. */
+  submitApplication: () => void;
   approveApplication: (capabilities?: string[]) => void;
   raiseInfoRequests: (items: { subject: string; detail: string }[]) => void;
   respondToInfoRequest: (id: string, response: string) => void;
@@ -335,11 +293,11 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
           ...saved,
           account: { ...emptyAccount, ...(saved.account ?? {}) },
           application: { ...emptyApplication, ...(saved.application ?? {}) },
+          // Only these two: the old form also left an ID number and a home
+          // address here, which the next save drops.
           professional: {
-            ...emptyProfessional,
-            ...(saved.professional ?? {}),
-            independence: { ...(saved.professional?.independence ?? {}) },
-            declarations: { ...(saved.professional?.declarations ?? {}) },
+            ref: saved.professional?.ref ?? "",
+            fullName: saved.professional?.fullName ?? "",
           },
           regulator: { ...emptyRegulator, ...(saved.regulator ?? {}) },
           capability: { ...emptyCapability, ...(saved.capability ?? {}) },
@@ -471,21 +429,15 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
       updateCapability: (patch) =>
         setState((s) => ({ ...s, capability: { ...s.capability, ...patch } })),
       updateConflict: (patch) => setState((s) => ({ ...s, conflict: { ...s.conflict, ...patch } })),
-      updateProfessional: (patch) =>
-        setState((s) => ({ ...s, professional: { ...s.professional, ...patch } })),
       updateRegulator: (patch) =>
         setState((s) => ({ ...s, regulator: { ...s.regulator, ...patch } })),
       setDeclaration: (key, val) =>
         setState((s) => ({ ...s, declarations: { ...s.declarations, [key]: val } })),
-      submitApplication: () => {
-        const ref = `APP-${new Date().getFullYear()}-${String(Math.floor(Math.random() * 900) + 100)}`;
+      submitApplication: () =>
         setState((s) =>
           push(
             {
               ...s,
-              application: { ...s.application, ref },
-              professional: { ...s.professional, ref },
-              regulator: { ...s.regulator, ref },
               verification: "Under Review",
               submittedAt: stamp(),
               findings: [],
@@ -494,23 +446,17 @@ export function OnboardingProvider({ children }: { children: ReactNode }) {
             {
               actor: "You",
               title: "Application submitted",
-              detail: `Reference ${ref} sent to the Beldium verification team.`,
+              detail: "Sent to the Beldium verification team.",
               tone: "positive",
             },
           ),
-        );
-        return ref;
-      },
+        ),
       approveApplication: (capabilities) => {
         setState((s) => {
           const isRegulator = s.role === "regulator-org" || s.role === "regulator-officer";
           const requested =
             capabilities ??
-            (s.role === "independent"
-              ? s.professional.reviewCapabilities
-              : isRegulator
-                ? s.regulator.oversightCapabilities
-                : s.application.services);
+            (isRegulator ? s.regulator.oversightCapabilities : s.application.services);
           const idLabel = isRegulator
             ? "Beldium Regulatory Organisation ID"
             : "Beldium Compliance ID";

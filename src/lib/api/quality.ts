@@ -1,5 +1,10 @@
 import { apiFetch, apiFetchBlob } from "./client";
 import { apiUrl } from "./config";
+import {
+  individualApplicationBody,
+  type IndividualPersonal,
+  type IndividualPersonalSummary,
+} from "./individual";
 import { readTokens } from "./tokens";
 import type { Paginated, UUID } from "./types";
 
@@ -670,20 +675,7 @@ export interface QualityProfessionalInput {
 export interface QualityIndependentInput {
   role: "independent";
   requested_roles: ("sampler" | "inspector")[];
-  personal: {
-    full_legal_name: string;
-    /** ISO date (YYYY-MM-DD). */
-    date_of_birth: string;
-    /** E.164. */
-    phone: string;
-    residential_address: string;
-    state: string;
-    country: string;
-    id_type: "nin" | "international_passport" | "drivers_licence" | "voters_card";
-    id_number: string;
-    /** Optional: blank when the person has none to give. */
-    tax_identifier: string;
-  };
+  personal: IndividualPersonal;
   qualifications: QualityProfessionalInput["qualifications"];
   certifications: QualityProfessionalInput["certifications"];
   capability: { minerals: string[] };
@@ -719,10 +711,7 @@ export interface QualityIndependentApplication {
   organisation: null;
   organisation_name: string;
   requested_roles: QualityIndependentInput["requested_roles"];
-  personal: Omit<
-    QualityIndependentInput["personal"],
-    "id_number" | "tax_identifier" | "residential_address"
-  > & { id_number_last4: string };
+  personal: IndividualPersonalSummary;
   qualifications: QualityIndependentInput["qualifications"];
   certifications: QualityIndependentInput["certifications"];
   capability: QualityIndependentInput["capability"];
@@ -793,10 +782,10 @@ function postProfessionalApplication<T>(
   input: QualityProfessionalInput | QualityIndependentInput,
   files: Record<string, File>,
 ): Promise<T> {
-  const form = new FormData();
-  form.append("data", JSON.stringify(input));
-  for (const [documentType, file] of Object.entries(files)) form.append(documentType, file);
-  return apiFetch<T>(`${BASE}/professional-applications/`, { method: "POST", body: form });
+  return apiFetch<T>(`${BASE}/professional-applications/`, {
+    method: "POST",
+    body: individualApplicationBody(input, files),
+  });
 }
 
 /** Full ID number, Tax ID and address. Q&C desk only; the API logs every read. */

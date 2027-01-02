@@ -31,6 +31,7 @@ import {
   isSetupApproved,
   needsComplianceSetup,
 } from "@/lib/onboarding/setup";
+import { reviewerSector } from "@/lib/onboarding/independent-reviewer";
 import { rememberOnboardingSector } from "@/lib/onboarding/store";
 import { fetchOnboardingMe } from "@/lib/api/onboarding";
 import { pendingInvitation } from "@/lib/onboarding/invite";
@@ -77,6 +78,11 @@ import {
   ownIndependentApplication,
   type QualityIndependentApplication,
 } from "@/lib/api/quality";
+import {
+  listReviewerApplications,
+  ownReviewerApplication,
+  type ReviewerApplication,
+} from "@/lib/api/reviewers";
 import { fetchCapabilities as fetchProcessingCapabilities } from "@/lib/api/processing";
 import { siteTitle } from "@/lib/site-title";
 import { handOffEmail } from "@/lib/email-handoff";
@@ -440,15 +446,22 @@ function SignInPage() {
       }
     }
 
-    // An independent sampler or inspector has no organisation application to
-    // finish. Until Beldium approves theirs, signing in shows where it stands.
-    let individual: QualityIndependentApplication | null = null;
-    if (picked.slug === "quality" && setup && setup.stage !== "complete") {
-      individual = await listQualityProfessionalApplications()
-        .then((page) => ownIndependentApplication(page.results, user.email))
-        .catch(() => null);
+    // Somebody who applied alone has no organisation application to finish.
+    // Until Beldium approves theirs, signing in shows where it stands.
+    let individual: QualityIndependentApplication | ReviewerApplication | null = null;
+    const reviews = needsComplianceSetup(picked.slug, role) ? reviewerSector(picked.slug) : null;
+    if ((picked.slug === "quality" || reviews) && setup && setup.stage !== "complete") {
+      individual = await (
+        reviews
+          ? listReviewerApplications(reviews).then((page) =>
+              ownReviewerApplication(page.results, user.email, reviews),
+            )
+          : listQualityProfessionalApplications().then((page) =>
+              ownIndependentApplication(page.results, user.email),
+            )
+      ).catch(() => null);
       if (individual && individual.status !== "approved") {
-        rememberOnboardingSector("quality", "independent");
+        rememberOnboardingSector(picked.slug, "independent");
         navigate({ to: "/onboarding/application" });
         return;
       }
