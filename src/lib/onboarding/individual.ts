@@ -19,6 +19,10 @@ export interface IndividualDocument {
   type: string;
   title: string;
   required: boolean;
+  /** What to attach, shown before the accepted file types. */
+  hint?: string;
+  /** A photo taken on the spot: pictures only, and a phone opens its front camera. */
+  photo?: boolean;
 }
 
 export type FieldErrors = Record<string, string>;
@@ -102,14 +106,29 @@ export function personalPayload(personal: PersonalForm): IndividualPersonal {
 
 /**
  * The step that holds the first thing the API refused, so the person is taken
- * to it. The API names a field by its path (`personal.id_number`).
+ * to it. The API names a field by its path (`personal.state`). A section split
+ * over two steps lists the path (`personal.state`) beside the section.
  */
 export function firstStepWithErrors(
   sectionSteps: Record<string, number>,
   errors: FieldErrors,
 ): number | null {
   const steps = Object.keys(errors)
-    .map((path) => sectionSteps[path.split(".")[0] ?? ""])
+    .map((path) => {
+      const [section = "", field = ""] = path.split(".");
+      return sectionSteps[`${section}.${field}`] ?? sectionSteps[section];
+    })
     .filter((step) => step !== undefined);
   return steps.length ? Math.min(...steps) : null;
+}
+
+/**
+ * The input an API path belongs to. Inputs are named by the last part
+ * (`personal.state` is `state`), and a row in a list by the list
+ * (`references.0.contact` is `references`).
+ */
+export function inputForPath(path: string): string {
+  const parts = path.split(".");
+  const row = parts.findIndex((part) => /^\d+$/.test(part));
+  return (row > 0 ? parts[row - 1] : parts[parts.length - 1]) ?? path;
 }

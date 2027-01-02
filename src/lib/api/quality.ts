@@ -1,10 +1,6 @@
 import { apiFetch, apiFetchBlob } from "./client";
 import { apiUrl } from "./config";
-import {
-  individualApplicationBody,
-  type IndividualPersonal,
-  type IndividualPersonalSummary,
-} from "./individual";
+import { individualApplicationBody, type IndividualPersonal } from "./individual";
 import { readTokens } from "./tokens";
 import type { Paginated, UUID } from "./types";
 
@@ -675,11 +671,15 @@ export interface QualityProfessionalInput {
 export interface QualityIndependentInput {
   role: "independent";
   requested_roles: ("sampler" | "inspector")[];
-  personal: IndividualPersonal;
+  /** `id_type` is the photo ID they upload. The number is not asked for here. */
+  personal: Omit<IndividualPersonal, "id_number" | "tax_identifier">;
   qualifications: QualityProfessionalInput["qualifications"];
+  /** Training and credentials for sampling or inspection. */
   certifications: QualityProfessionalInput["certifications"];
   capability: { minerals: string[] };
   experience: QualityProfessionalInput["experience"];
+  /** Two people who can confirm the work. `contact` is a phone number or email. */
+  references: { name: string; position: string; contact: string }[];
   field_work: {
     states_covered: string[];
     mobilisation_time: string;
@@ -694,13 +694,16 @@ export interface QualityIndependentInput {
     other_relationship: boolean;
     disclosure: string;
   };
-  declaration: QualityProfessionalInput["declaration"];
+  declaration: QualityProfessionalInput["declaration"] & {
+    independent_and_impartial: boolean;
+    keeps_confidential: boolean;
+  };
 }
 
 /**
- * An independent application as read back. The ID number, Tax ID and address
- * are left out of `personal`; the Q&C desk opens them one person at a time
- * through `getProfessionalIdentity`.
+ * An independent application as read back. The home address is left out of
+ * `personal`; the Q&C desk opens it one person at a time through
+ * `getProfessionalIdentity`.
  */
 export interface QualityIndependentApplication {
   id: UUID;
@@ -711,11 +714,12 @@ export interface QualityIndependentApplication {
   organisation: null;
   organisation_name: string;
   requested_roles: QualityIndependentInput["requested_roles"];
-  personal: IndividualPersonalSummary;
+  personal: Omit<QualityIndependentInput["personal"], "residential_address">;
   qualifications: QualityIndependentInput["qualifications"];
   certifications: QualityIndependentInput["certifications"];
   capability: QualityIndependentInput["capability"];
   experience: QualityIndependentInput["experience"];
+  references: QualityIndependentInput["references"];
   field_work: QualityIndependentInput["field_work"];
   independence: QualityIndependentInput["independence"];
   declaration: QualityIndependentInput["declaration"];
@@ -788,7 +792,10 @@ function postProfessionalApplication<T>(
   });
 }
 
-/** Full ID number, Tax ID and address. Q&C desk only; the API logs every read. */
+/**
+ * Home address, and the ID number and Tax ID when we hold them. Q&C desk only;
+ * the API logs every read.
+ */
 export function getProfessionalIdentity(id: UUID): Promise<ProfessionalIdentity> {
   return apiFetch<ProfessionalIdentity>(`${BASE}/professional-applications/${id}/identity/`);
 }

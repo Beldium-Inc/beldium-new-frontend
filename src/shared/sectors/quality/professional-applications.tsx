@@ -116,7 +116,7 @@ function IndependentFields({ application }: { application: QualityIndependentApp
       .then(setIdentity)
       .catch((error: unknown) =>
         toast.error(
-          error instanceof ApiError ? error.message : "The ID details could not be opened.",
+          error instanceof ApiError ? error.message : "The private details could not be opened.",
         ),
       )
       .finally(() => setOpening(false));
@@ -129,17 +129,17 @@ function IndependentFields({ application }: { application: QualityIndependentApp
       <Field label="Date of birth" value={personal.date_of_birth} />
       <Field label="Lives in" value={[personal.state, personal.country].join(", ")} />
       <Field
-        label={ID_TYPES.find((t) => t.value === personal.id_type)?.label ?? "Government ID"}
-        value={identity ? identity.id_number : `Ends in ${personal.id_number_last4}`}
+        label="Photo ID"
+        value={ID_TYPES.find((t) => t.value === personal.id_type)?.label ?? "-"}
       />
       {identity ? (
         <>
           <Field label="Residential address" value={identity.residential_address} />
-          <Field label="Tax ID" value={identity.tax_identifier || "-"} />
+          <Field label="ID number" value={identity.id_number || "Not given yet"} />
         </>
       ) : (
         <Field
-          label="Residential address and Tax ID"
+          label="Residential address"
           value={
             <button
               type="button"
@@ -147,11 +147,19 @@ function IndependentFields({ application }: { application: QualityIndependentApp
               onClick={open}
               className="font-medium text-link hover:underline disabled:opacity-60"
             >
-              Show ID details
+              Show private details
             </button>
           }
         />
       )}
+      <Field
+        label="References"
+        value={lines(
+          application.references.map((r) =>
+            [r.name, r.position, r.contact].filter(Boolean).join(" · "),
+          ),
+        )}
+      />
       <Field label="States covered" value={field.states_covered.join(", ")} />
       <Field label="Notice needed" value={field.mobilisation_time || "-"} />
       <Field label="Records GPS position" value={field.records_gps_position ? "Yes" : "No"} />

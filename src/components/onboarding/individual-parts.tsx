@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { useNavigate } from "@tanstack/react-router";
-import { Check, Eye, Loader2, Upload } from "lucide-react";
+import { Camera, Check, Eye, Loader2, Upload } from "lucide-react";
 import { AuthShell, InfoRow, ProgressHeader, StepBar } from "@/components/onboarding/ui";
 import {
   FieldErrorProvider,
@@ -37,6 +37,8 @@ import { useOnboarding } from "@/lib/onboarding/store";
 // independent sampler or inspector, and the independent compliance reviewer.
 
 const STATE_OPTIONS = [SELECT_PLACEHOLDER, ...allNigerianStates];
+const PHOTO_ACCEPT = "image/jpeg,image/png";
+const PHOTO_HINT = "JPG or PNG up to 10 MB";
 const ID_TYPE_OPTIONS = [SELECT_PLACEHOLDER, ...ID_TYPES.map((t) => t.label)];
 
 export const toggle = <T extends string>(list: T[], value: T): T[] =>
@@ -545,7 +547,7 @@ export function DocumentFields({
               detail={
                 file
                   ? `${file.name} · ${Math.max(1, Math.round(file.size / 1024))} KB · Ready to send`
-                  : DOCUMENT_HINT
+                  : [item.hint, item.photo ? PHOTO_HINT : DOCUMENT_HINT].filter(Boolean).join(". ")
               }
             >
               {file && (
@@ -557,15 +559,16 @@ export function DocumentFields({
                 <input
                   type="file"
                   className="hidden"
-                  accept={DOCUMENT_ACCEPT}
+                  accept={item.photo ? PHOTO_ACCEPT : DOCUMENT_ACCEPT}
+                  {...(item.photo ? { capture: "user" as const } : {})}
                   onChange={(event) => {
                     onPick(item.type, event.target.files?.[0]);
                     event.target.value = "";
                   }}
                 />
                 <span className="inline-flex cursor-pointer items-center gap-1.5 rounded-[10px] border border-border px-3 py-1.5 text-xs font-medium hover:bg-muted">
-                  <Upload className="size-3.5" />
-                  {file ? "Replace" : "Upload"}
+                  {item.photo ? <Camera className="size-3.5" /> : <Upload className="size-3.5" />}
+                  {file ? "Replace" : item.photo ? "Take selfie" : "Upload"}
                 </span>
               </label>
             </DocumentRow>
