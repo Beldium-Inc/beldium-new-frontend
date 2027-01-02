@@ -3,6 +3,8 @@ import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   Archive,
   Boxes,
+  CheckCheck,
+  Layers,
   ChevronsLeft,
   ChevronsRight,
   ClipboardCheck,
@@ -20,6 +22,7 @@ import {
 import type { QualityAction, QualityRecordType } from "@/lib/api/quality";
 import { useBeldium } from "@/shared/sectors/quality/store";
 import { roleMeta } from "@/shared/sectors/quality/data";
+import { qualityRoleName } from "@/shared/sectors/quality/role-names";
 import type { Role } from "@/shared/sectors/quality/types";
 import { cn } from "@/lib/utils";
 import { BeldiumLogo } from "@/components/beldium-logo";
@@ -29,6 +32,8 @@ import { DashboardHeader } from "@/components/dashboard-header";
 type AppPath =
   | "/quality/dashboard"
   | "/quality/applications"
+  | "/quality/batches"
+  | "/quality/approvals"
   | "/quality/samples"
   | "/quality/certificates"
   | "/quality/nonconformities"
@@ -53,9 +58,11 @@ const allNav = {
     label: "Partner applications",
     icon: ClipboardCheck,
   },
+  batches: { to: "/quality/batches", label: "Batches", icon: Layers },
   samples: { to: "/quality/samples", label: "Samples & chain", icon: Boxes },
   certificates: { to: "/quality/certificates", label: "Certificates", icon: FileBadge2 },
   ncr: { to: "/quality/nonconformities", label: "Non-conformities", icon: ShieldAlert },
+  approvals: { to: "/quality/approvals", label: "Approvals", icon: CheckCheck },
   audit: { to: "/quality/audit", label: "Audit trail", icon: ScrollText },
   vault: { to: "/quality/vault", label: "Document vault", icon: Archive },
   organisation: { to: "/quality/organisation", label: "Organisation profile", icon: Building2 },
@@ -64,6 +71,15 @@ const allNav = {
   settings: { to: "/quality/settings", label: "Rule settings", icon: SlidersHorizontal },
   security: { to: "/quality/security", label: "Security", icon: KeyRound },
 } satisfies Record<string, NavItem>;
+
+/** Reading any of these means having a part in a batch. */
+const BATCH_RECORDS: QualityRecordType[] = [
+  "batch_declaration",
+  "site_inspection_report",
+  "sampling_record",
+  "chain_of_custody",
+  "test_request",
+];
 
 /**
  * The menu for this person. The base list follows the server role; the
@@ -76,7 +92,11 @@ function navFor(
   roleCodes: string[],
 ): NavItem[] {
   const items = navByRole[role].filter((item) => item.to !== "/quality/audit");
+  if (BATCH_RECORDS.some((record) => canDo(record, "read"))) {
+    items.splice(items.indexOf(allNav.samples), 0, allNav.batches);
+  }
   const extra: NavItem[] = [];
+  if (roleCodes.some((code) => ["QC", "CEO", "TL"].includes(code))) extra.push(allNav.approvals);
   if (canDo("audit_log", "read")) extra.push(allNav.audit);
   if (canDo("users_and_roles", "read")) extra.push(allNav.users);
   if (roleCodes.some((code) => ["QC", "CEO", "TL"].includes(code))) extra.push(allNav.settings);
@@ -251,7 +271,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       >
         <div className={cn(collapsed && "lg:hidden")}>
           <p className="text-[11px] tracking-wide text-pale/70 uppercase">
-            {roleMeta[user.role].label}
+            {roleCodes.map(qualityRoleName).join(", ") || roleMeta[user.role].label}
           </p>
           <p className="mt-1 text-sm font-semibold">{user.name}</p>
           <p className="text-xs text-pale/70">{user.org}</p>

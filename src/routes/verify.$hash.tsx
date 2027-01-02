@@ -6,6 +6,7 @@ import { BadgeCheck, ShieldAlert } from "lucide-react";
 import { BeldiumLogo } from "@/components/beldium-logo";
 import { ApiError } from "@/lib/api/errors";
 import { verifyCertificate } from "@/lib/api/quality";
+import { isSimulationCertificate } from "@/shared/sectors/quality/simulation";
 
 export const Route = createFileRoute("/verify/$hash")({
   beforeLoad: requireServedHere,
@@ -38,7 +39,9 @@ function VerifyPage() {
   const notFound = query.error instanceof ApiError && query.error.status === 404;
   // The server decides (E10). The device clock is never used.
   const verdict = cert?.verification;
-  const valid = verdict === "valid";
+  // A simulation certificate is never valid, whatever else the answer says.
+  const simulation = isSimulationCertificate(cert);
+  const valid = verdict === "valid" && !simulation;
 
   return (
     <div className="flex min-h-screen flex-col items-center bg-background px-4 py-12">
@@ -75,17 +78,24 @@ function VerifyPage() {
                 <ShieldAlert className="mx-auto size-10 text-danger-foreground" />
               )}
               <h1 className="mt-3 font-display text-lg font-semibold text-navy">
-                {valid
-                  ? "Genuine and valid"
-                  : verdict === "legacy_not_verified"
-                    ? "Legacy record, not verified"
-                    : verdict === "revoked"
-                      ? "Certificate revoked"
-                      : verdict === "expired"
-                        ? "Certificate expired"
-                        : "Certificate not valid"}
+                {simulation
+                  ? "Simulation, not valid"
+                  : valid
+                    ? "Genuine and valid"
+                    : verdict === "legacy_not_verified"
+                      ? "Legacy record, not verified"
+                      : verdict === "revoked"
+                        ? "Certificate revoked"
+                        : verdict === "expired"
+                          ? "Certificate expired"
+                          : "Certificate not valid"}
               </h1>
-              {verdict === "legacy_not_verified" ? (
+              {simulation ? (
+                <p className="mt-2 text-sm text-muted-foreground">
+                  This certificate was made to test the Beldium platform. The material, the company
+                  and the results on it are made up. Don't accept it for any shipment or sale.
+                </p>
+              ) : verdict === "legacy_not_verified" ? (
                 <p className="mt-2 text-sm text-muted-foreground">
                   {cert.legacy_label ?? "Legacy, not verified"}. This record was carried over from
                   before Beldium verification and is not a Beldium verification certificate.
@@ -98,7 +108,7 @@ function VerifyPage() {
                 ["Sample", cert.sample_reference],
                 ["Material", cert.material],
                 ["Issued", formatDate(cert.issued_at)],
-                ["Valid until", formatDate(cert.valid_until)],
+                ["Valid until", simulation ? "Never valid" : formatDate(cert.valid_until)],
                 ["Times verified", String(cert.scans)],
                 ["Checked", cert.checked_at ? new Date(cert.checked_at).toLocaleString() : "Now"],
               ].map(([label, value]) => (

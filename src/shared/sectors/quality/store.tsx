@@ -29,6 +29,8 @@ import {
 } from "@/lib/api/quality-queries";
 import { useCurrentUser } from "@/lib/api/queries";
 import { roleMeta } from "./data";
+import type { ActionOutcome } from "./approval-rules";
+import { isSimulation, isSimulationCertificate } from "./simulation";
 import type {
   Application,
   ApplicationStatus,
@@ -124,7 +126,7 @@ function toSample(row: Api.Sample): Sample {
     ref: row.reference,
     material: row.material,
     lot: row.lot,
-    mineSite: row.mine_site,
+    mineSite: row.mine_site ?? "",
     origin: row.origin,
     massKg: row.mass_kg,
     registeredAt: row.registered_at,
@@ -172,6 +174,9 @@ function toCertificate(row: Api.Certificate): Certificate {
     scans: row.scans,
     displayStatus: row.display_status ?? row.status,
     legacyLabel: row.legacy_label ?? (row.is_legacy ? "Legacy, not verified" : null),
+    batchId: row.batch ?? "",
+    batchRef: row.batch_reference ?? "",
+    isSimulation: isSimulationCertificate(row),
   };
 }
 
@@ -203,6 +208,9 @@ function toNonConformity(row: Api.QualityNonConformity): NonConformity {
     status: row.status,
     detail: row.detail,
     capa: row.capa,
+    isSimulation: isSimulation(row),
+    myActions: row.my_actions ?? [],
+    severityChanges: row.severity_changes ?? [],
   };
 }
 
@@ -249,7 +257,12 @@ interface Ctx {
   /** Resolves true once the file is stored; failures are reported to the user. */
   uploadDocument: (appId: string, docId: string, file: File) => Promise<boolean>;
   resolveFlag: (appId: string, flagId: string) => Promise<boolean>;
-  decideApplication: (appId: string, status: ApplicationStatus, note: string) => Promise<boolean>;
+  /** "waiting" when the server kept the application as it was, for a second approval. */
+  decideApplication: (
+    appId: string,
+    status: ApplicationStatus,
+    note: string,
+  ) => Promise<ActionOutcome>;
   assignApplication: (appId: string) => Promise<boolean>;
   registerSample: (input: {
     material: string;
@@ -288,7 +301,7 @@ interface Ctx {
   setSampleStatus: (sampleId: string, status: SampleStatus) => void;
   issueCertificate: (sampleId: string) => Promise<string | null>;
   /** The reason is kept on the server record. Callers must confirm first. */
-  revokeCertificate: (certId: string, reason: string) => Promise<boolean>;
+  revokeCertificate: (certId: string, reason: string) => Promise<ActionOutcome>;
   raiseNonConformity: (input: {
     title: string;
     against: string;
@@ -323,6 +336,22 @@ async function runAction(call: () => Promise<unknown>): Promise<boolean> {
   } catch (error) {
     reportFailure(error);
     return false;
+  }
+}
+
+/**
+ * Run a call that may need a second approval. The record that comes back says
+ * which it was: changed as asked, or left as it stood while a request waits.
+ */
+async function runOutcome<T>(
+  call: () => Promise<T>,
+  changed: (after: T) => boolean,
+): Promise<ActionOutcome> {
+  try {
+    return changed(await call()) ? "done" : "waiting";
+  } catch (error) {
+    reportFailure(error);
+    return "failed";
   }
 }
 
@@ -444,7 +473,10 @@ export function BeldiumProvider({
       runAction(() => setDocStatusFor.mutateAsync({ appId, docId, status })),
     resolveFlag: (appId, flagId) => runAction(() => resolveFlagFor.mutateAsync({ appId, flagId })),
     decideApplication: (appId, status, note) =>
-      runAction(() => decideApplicationFor.mutateAsync({ id: appId, status, note })),
+      runOutcome(
+        () => decideApplicationFor.mutateAsync({ id: appId, status, note }),
+        (after) => after.status === status,
+      ),
     assignApplication: (appId) => runAction(() => assignApplicationFor.mutateAsync(appId)),
     registerSample: async (input) => {
       try {
@@ -485,7 +517,10 @@ export function BeldiumProvider({
       }
     },
     revokeCertificate: (certId, reason) =>
-      runAction(() => revokeCertificateFor.mutateAsync({ id: certId, reason })),
+      runOutcome(
+        () => revokeCertificateFor.mutateAsync({ id: certId, reason }),
+        (after) => after.status === "revoked" || after.display_status === "revoked",
+      ),
     raiseNonConformity: (input) => runAction(() => raiseNonConformityFor.mutateAsync(input)),
     addCorrectiveAction: (ncrId, action) =>
       runAction(() =>
