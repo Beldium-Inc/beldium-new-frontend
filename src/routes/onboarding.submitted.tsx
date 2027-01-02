@@ -147,7 +147,7 @@ function SubmittedShell({
   heading: string;
   applicant: string;
   /** Only ever one the API issued. */
-  reference?: string | undefined;
+  reference?: string | null | undefined;
   status: string;
   submitted: string;
   documentCount?: number;

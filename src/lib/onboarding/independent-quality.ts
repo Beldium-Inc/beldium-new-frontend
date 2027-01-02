@@ -17,6 +17,9 @@ import {
 } from "./individual";
 import { signatoryMismatch } from "./signatory";
 
+// The Quality & Control desk reads these with the rest of this form.
+export { ID_TYPES } from "./individual";
+
 // The application of one person who samples or inspects for themselves, on
 // qualitycontrol.beldium.com. Kept apart from the screen so the rules can be
 // tested. The answers are never written to the browser's storage: they hold an
