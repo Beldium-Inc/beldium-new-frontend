@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 
-import { withIndependentOption, type OnboardingOption } from "../../src/lib/onboarding/options";
+import { withIndependentOption } from "../../src/lib/onboarding/independent-option";
+import type { OnboardingOption } from "../../src/lib/onboarding/options";
 
 const register: OnboardingOption = {
   key: "register",
