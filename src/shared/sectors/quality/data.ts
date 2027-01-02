@@ -8,7 +8,7 @@ export const roleMeta: Record<Role, { label: string; tagline: string; color: str
   },
   partner: {
     label: "Quality Partner",
-    tagline: "Accredited laboratory executing tests and issuing certificates",
+    tagline: "Receives samples, tests them and records the results",
     color: "blue",
   },
   miner: {

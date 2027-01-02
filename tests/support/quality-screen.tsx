@@ -17,9 +17,10 @@ Object.assign(globalThis, {
   __API_FORWARDER__: false,
   __STAFF_STEP_UP__: false,
 });
+const { qualityKeys } = await import("../../src/lib/api/quality-queries");
 const { BeldiumProvider } = await import("../../src/shared/sectors/quality/store");
 
-type Seed = { roleCodes?: string[]; pending?: SecondApproval[] };
+type Seed = { roleCodes?: string[]; pending?: SecondApproval[]; samples?: unknown[] };
 
 /** The text a person would read on a Q&C screen, with no server behind it. */
 export async function readScreen(screen: ReactNode, seed: Seed = {}): Promise<string> {
@@ -34,6 +35,12 @@ export async function readScreen(screen: ReactNode, seed: Seed = {}): Promise<st
     previous: null,
     results: seed.pending ?? [],
   });
+  queryClient.setQueryData(qualityKeys.samples({ page_size: 100 }), {
+    count: seed.samples?.length ?? 0,
+    next: null,
+    previous: null,
+    results: seed.samples ?? [],
+  } as never);
   const rootRoute = createRootRoute({
     component: () => <BeldiumProvider onSignOut={() => {}}>{screen}</BeldiumProvider>,
   });

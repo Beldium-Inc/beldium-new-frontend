@@ -276,7 +276,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             {roleCodes.map(qualityRoleName).join(", ") || roleMeta[user.role].label}
           </p>
           <p className="mt-1 text-sm font-semibold">{user.name}</p>
-          <p className="text-xs text-pale/70">{user.org}</p>
         </div>
         <button
           type="button"

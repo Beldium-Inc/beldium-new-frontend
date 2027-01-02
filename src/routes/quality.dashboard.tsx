@@ -3,7 +3,6 @@ import { AlertTriangle, ArrowUpRight, CheckCircle2, Clock } from "lucide-react";
 import { AppShell } from "@/shared/sectors/quality/shell";
 import {
   EmptyState,
-  Field,
   PageHeader,
   Pill,
   SectionTitle,
@@ -13,6 +12,10 @@ import {
 } from "@/shared/sectors/quality/ui";
 import { realOnly } from "@/shared/sectors/quality/simulation";
 import { useBeldium } from "@/shared/sectors/quality/store";
+import { joinGiven } from "@/shared/sectors/quality/given";
+import { PartnerListing } from "@/shared/sectors/quality/partner-listing";
+import { RiskPill } from "@/shared/sectors/quality/risk-pill";
+import { cn } from "@/lib/utils";
 import { roleMeta } from "@/shared/sectors/quality/data";
 
 export const Route = createFileRoute("/quality/dashboard")({
@@ -59,7 +62,6 @@ function DashboardPage() {
         eyebrow={roleMeta[role].label}
         title={`Good day, ${user.name.split(" ")[0]}`}
         description={roleMeta[role].tagline}
-        actions={<Pill tone="info">{user.org}</Pill>}
       />
 
       {role === "operator" ? (
@@ -70,11 +72,13 @@ function DashboardPage() {
               value={openApps.length}
               sub="awaiting operator action"
             />
-            <Stat
-              label="Unresolved risk flags"
-              value={openFlags.length}
-              sub="across all partners"
-            />
+            {openFlags.length ? (
+              <Stat
+                label="Unresolved risk flags"
+                value={openFlags.length}
+                sub="across all partners"
+              />
+            ) : null}
             <Stat
               label="Documents pending"
               value={
@@ -86,11 +90,11 @@ function DashboardPage() {
             <Stat label="Open non-conformities" value={openNcrs.length} sub="CAPA supervision" />
           </div>
 
-          <div className="mt-6 grid gap-6 xl:grid-cols-[1.4fr_1fr]">
+          <div className={cn("mt-6 grid gap-6", openFlags.length && "xl:grid-cols-[1.4fr_1fr]")}>
             <Surface>
               <SectionTitle
                 title="Verification queue"
-                hint="Quality & Control Partner applications assigned to your desk"
+                hint="Partner applications waiting for a decision"
                 action={
                   <Link
                     to="/quality/applications"
@@ -116,17 +120,14 @@ function DashboardPage() {
                           {a.organisation.legalName}
                         </p>
                         <p className="text-xs text-muted-foreground">
-                          {a.ref} · submitted {a.submittedAt} · {a.organisation.country}
+                          {joinGiven(
+                            [a.ref, `submitted ${a.submittedAt}`, a.organisation.country],
+                            " · ",
+                          )}
                         </p>
                       </div>
                       <div className="flex items-center gap-2">
-                        <Pill
-                          tone={
-                            a.riskScore > 50 ? "danger" : a.riskScore > 25 ? "warning" : "success"
-                          }
-                        >
-                          risk {a.riskScore}
-                        </Pill>
+                        <RiskPill application={a} />
                         <StatusPill value={a.status} />
                       </div>
                     </Link>
@@ -135,16 +136,11 @@ function DashboardPage() {
               </div>
             </Surface>
 
-            <Surface>
-              <SectionTitle
-                title="Live risk signals"
-                hint="Automatically screened, operator adjudicated"
-              />
-              <div className="divide-y divide-border">
-                {openFlags.length === 0 ? (
-                  <EmptyState title="No open flags" />
-                ) : (
-                  openFlags.slice(0, 6).map((f) => (
+            {openFlags.length ? (
+              <Surface>
+                <SectionTitle title="Risk flags" hint="Still to be cleared by Q&C" />
+                <div className="divide-y divide-border">
+                  {openFlags.slice(0, 6).map((f) => (
                     <div key={f.id} className="flex gap-3 px-6 py-4">
                       <AlertTriangle
                         className={
@@ -158,10 +154,10 @@ function DashboardPage() {
                         <p className="mt-0.5 text-xs text-muted-foreground">{f.detail}</p>
                       </div>
                     </div>
-                  ))
-                )}
-              </div>
-            </Surface>
+                  ))}
+                </div>
+              </Surface>
+            ) : null}
           </div>
         </>
       ) : null}
@@ -180,7 +176,7 @@ function DashboardPage() {
               sub="awaiting analyst entry"
             />
             <Stat
-              label="Certificates issued"
+              label="Certificates on your samples"
               value={certificates.filter((c) => c.displayStatus === "valid").length}
               sub="active and verifiable"
             />
@@ -220,25 +216,7 @@ function DashboardPage() {
                   ))}
               </div>
             </Surface>
-            <Surface>
-              <SectionTitle
-                title="Accreditation health"
-                hint="Your listing on the Beldium partner register"
-              />
-              <dl className="grid gap-4 px-6 py-5 sm:grid-cols-2">
-                <Field label="Accreditation" value="ISO/IEC 17025:2017 (BELAC 268-TEST)" />
-                <Field label="Valid until" value="2027-02-28" />
-                <Field label="Proficiency" value="Round 2026-A satisfactory" />
-                <Field label="Listing status" value={<StatusPill value="in_review" />} />
-              </dl>
-              <div className="mx-6 mb-6 rounded-xl bg-warning/15 p-4 text-xs text-warning-foreground">
-                <p className="font-semibold">Action required</p>
-                <p className="mt-1">
-                  Your 3TG export handling permit has expired. 3TG intake is suspended until renewal
-                  evidence is filed under NCR-2026-018.
-                </p>
-              </div>
-            </Surface>
+            <PartnerListing application={applications[0]} />
           </div>
         </>
       ) : null}
@@ -246,7 +224,7 @@ function DashboardPage() {
       {role === "miner" ? (
         <>
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            <Stat label="Lots registered" value={samples.length} sub="this quarter" />
+            <Stat label="Lots registered" value={samples.length} />
             <Stat
               label="In transit"
               value={samples.filter((s) => s.status === "in_transit").length}
@@ -397,7 +375,7 @@ function DashboardPage() {
                     <div>
                       <p className="text-sm font-semibold text-navy">{a.organisation.legalName}</p>
                       <p className="text-xs text-muted-foreground">
-                        {a.laboratory.accreditationBody} · {a.organisation.country}
+                        {joinGiven([a.laboratory.accreditationBody, a.organisation.country], " · ")}
                       </p>
                     </div>
                     <StatusPill value={a.status} />
@@ -417,7 +395,9 @@ function DashboardPage() {
                       <p className="text-sm font-semibold text-navy">{s.ref}</p>
                       <p className="text-xs text-muted-foreground">{s.origin}</p>
                     </div>
-                    {s.custody.every((c) => c.sealIntact) ? (
+                    {s.custody.length === 0 ? (
+                      <Pill>no custody yet</Pill>
+                    ) : s.custody.every((c) => c.sealIntact) ? (
                       <Pill tone="success">
                         <CheckCircle2 className="size-3" /> seals intact
                       </Pill>
@@ -433,10 +413,7 @@ function DashboardPage() {
       ) : null}
 
       <Surface className="mt-6">
-        <SectionTitle
-          title="Recent activity"
-          hint="Immutable actions recorded against your visibility scope"
-        />
+        <SectionTitle title="Recent activity" hint="Latest actions on the records you can see" />
         <div className="divide-y divide-border">
           {[
             ...applications.flatMap((a) => a.audit.map((e) => ({ ...e, ctx: a.ref }))),

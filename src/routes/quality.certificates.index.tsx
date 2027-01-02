@@ -26,8 +26,7 @@ export const Route = createFileRoute("/quality/certificates/")({
       { property: "og:title", content: "Material certificates | Beldium" },
       {
         property: "og:description",
-        content:
-          "Verifiable, revocable certificates bound to sealed samples and accredited results.",
+        content: "Certificates that anyone can check, tied to sealed samples and their results.",
       },
     ],
   }),
@@ -47,7 +46,7 @@ function CertificatesPage() {
       <PageHeader
         eyebrow="Proof of material"
         title="Certificates"
-        description="A Beldium certificate is a pointer into the record: sealed sample, accredited method, reviewed result. It can be verified by anyone and revoked at any time."
+        description="A Beldium certificate points to the record behind it: the sealed sample, the results and the decision. It can be verified by anyone and revoked at any time."
       />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label="Issued" value={counted.length} />

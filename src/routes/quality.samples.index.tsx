@@ -65,7 +65,7 @@ function SamplesPage() {
       <PageHeader
         eyebrow="Traceability"
         title="Samples & chain of custody"
-        description="A Beldium sample is only as trustworthy as the seal history behind it. Every handover is timestamped, attributed and hashed."
+        description="A Beldium sample is only as trustworthy as the seal history behind it. Every handover keeps who made it, where and when."
         actions={
           canRegister ? (
             <button
@@ -102,7 +102,7 @@ function SamplesPage() {
         <Surface className="mt-6">
           <SectionTitle
             title="Register a new sample"
-            hint="Creates the first custody event and seals the lot"
+            hint="Custody starts with the first handover"
           />
           <div className="grid gap-4 px-6 py-5 sm:grid-cols-2 lg:grid-cols-3">
             {(
@@ -167,6 +167,10 @@ function SamplesPage() {
                   toast.error("A lot reference is required");
                   return;
                 }
+                if (!(Number(form.massKg) > 0)) {
+                  toast.error("Enter the mass in kg");
+                  return;
+                }
                 if (!form.buyerSpecId) {
                   toast.error("Choose a buyer specification first");
                   return;
@@ -176,17 +180,17 @@ function SamplesPage() {
                   lot: form.lot,
                   mineSite: form.mineSite,
                   origin: form.origin,
-                  massKg: Number(form.massKg) || 0,
+                  massKg: Number(form.massKg),
                   buyerSpecId: form.buyerSpecId,
                 });
                 if (!id) return;
-                toast.success("Sample registered and sealed");
+                toast.success("Sample registered");
                 setOpen(false);
                 navigate({ to: "/quality/samples/$id", params: { id } });
               }}
               className="rounded-xl bg-navy px-4 py-2.5 text-sm font-semibold text-navy-foreground hover:bg-navy/90"
             >
-              Seal &amp; register
+              Register sample
             </button>
             <button
               type="button"

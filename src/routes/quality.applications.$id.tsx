@@ -10,7 +10,6 @@ import {
   FlaskConical,
   ShieldAlert,
   UserCheck,
-  XCircle,
 } from "lucide-react";
 import { AppShell } from "@/shared/sectors/quality/shell";
 import {
@@ -22,6 +21,8 @@ import {
   StatusPill,
   Surface,
 } from "@/shared/sectors/quality/ui";
+import { GivenFields, joinGiven } from "@/shared/sectors/quality/given";
+import { RiskPill } from "@/shared/sectors/quality/risk-pill";
 import { useBeldium } from "@/shared/sectors/quality/store";
 import {
   PendingApprovalNote,
@@ -83,6 +84,8 @@ function ApplicationDetail() {
   const app = state.applications.find((a) => a.id === id);
   const pendingApproval = usePendingApprovals()("partner_approval", id);
   const canDecide = can.decide && !pendingApproval;
+  // The applicant reads this page too, so notes for the reviewer stay out of their view.
+  const reviewing = role === "operator" || role === "regulator";
 
   if (!app) {
     return (
@@ -126,12 +129,17 @@ function ApplicationDetail() {
       <PageHeader
         eyebrow={app.ref}
         title={app.organisation.legalName}
-        description={`${app.laboratory.facility} · ${app.organisation.city}, ${app.organisation.country} · submitted ${app.submittedAt}`}
+        description={joinGiven(
+          [
+            app.laboratory.facility,
+            joinGiven([app.organisation.city, app.organisation.country]),
+            `submitted ${app.submittedAt}`,
+          ],
+          " · ",
+        )}
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <Pill tone={app.riskScore > 50 ? "danger" : app.riskScore > 25 ? "warning" : "success"}>
-              risk score {app.riskScore}
-            </Pill>
+            <RiskPill application={app} />
             <StatusPill value={app.status} />
             {canDecide && app.status === "submitted" ? (
               <button
@@ -179,53 +187,52 @@ function ApplicationDetail() {
           {tab === "organisation" ? (
             <div className="space-y-6">
               <Surface>
-                <SectionTitle
-                  title="Organisation profile"
-                  hint="Legal identity checked against registry data"
+                <SectionTitle title="Organisation profile" hint="As the applicant gave it" />
+                <GivenFields
+                  rows={[
+                    ["Legal name", app.organisation.legalName],
+                    ["Trading name", app.organisation.tradingName],
+                    ["Registration no.", app.organisation.registrationNo],
+                    ["Incorporated", app.organisation.incorporated],
+                    ["Based in", joinGiven([app.organisation.city, app.organisation.country])],
+                    ["Website", app.organisation.website],
+                    ["Primary contact", app.organisation.contact.name],
+                    ["Email", app.organisation.contact.email],
+                    ["Phone", app.organisation.contact.phone],
+                    ["Organisation type", app.onboarding?.organisationType],
+                    ["TIN", app.onboarding?.taxIdentifier],
+                    ["Registered address", app.onboarding?.registeredAddress],
+                  ]}
                 />
-                <dl className="grid gap-5 px-6 py-5 sm:grid-cols-2 lg:grid-cols-3">
-                  <Field label="Legal name" value={app.organisation.legalName} />
-                  <Field label="Trading name" value={app.organisation.tradingName} />
-                  <Field label="Registration no." value={app.organisation.registrationNo} />
-                  <Field label="Incorporated" value={app.organisation.incorporated} />
-                  <Field
-                    label="Jurisdiction"
-                    value={`${app.organisation.city}, ${app.organisation.country}`}
-                  />
-                  <Field
-                    label="Website"
-                    value={<span className="text-link">{app.organisation.website}</span>}
-                  />
-                  <Field label="Primary contact" value={app.organisation.contact.name} />
-                  <Field label="Email" value={app.organisation.contact.email} />
-                  <Field label="Phone" value={app.organisation.contact.phone} />
-                  {app.onboarding ? (
-                    <>
-                      <Field label="Organisation type" value={app.onboarding.organisationType} />
-                      <Field label="TIN" value={app.onboarding.taxIdentifier} />
-                      <Field label="Registered address" value={app.onboarding.registeredAddress} />
-                    </>
-                  ) : null}
-                </dl>
               </Surface>
 
               <Surface>
                 <SectionTitle
                   title="Beneficial ownership"
-                  hint="Screened against PEP and sanctions lists"
+                  hint={
+                    reviewing
+                      ? "As the applicant gave it. Names are not checked against sanctions lists here."
+                      : "As given in the application"
+                  }
                 />
                 <div className="divide-y divide-border">
+                  {app.organisation.beneficialOwners.length === 0 ? (
+                    <EmptyState
+                      title="No owners on this record"
+                      hint={
+                        reviewing
+                          ? "Ask the applicant who owns the company before you decide."
+                          : undefined
+                      }
+                    />
+                  ) : null}
                   {app.organisation.beneficialOwners.map((o) => (
                     <div key={o.name} className="flex items-center justify-between px-6 py-4">
                       <div>
                         <p className="text-sm font-medium text-navy">{o.name}</p>
                         <p className="text-xs text-muted-foreground">{o.share}% holding</p>
                       </div>
-                      {o.pep ? (
-                        <Pill tone="warning">PEP match</Pill>
-                      ) : (
-                        <Pill tone="success">clear</Pill>
-                      )}
+                      {o.pep ? <Pill tone="warning">Politically exposed</Pill> : null}
                     </div>
                   ))}
                 </div>
@@ -273,25 +280,27 @@ function ApplicationDetail() {
                 </Surface>
               ) : null}
               <Surface>
-                <SectionTitle
-                  title="Lead assessor"
-                  hint="Professional competence for material assessment"
+                <SectionTitle title="Lead assessor" hint="As the applicant gave it" />
+                <GivenFields
+                  className="grid gap-5 px-6 py-5 sm:grid-cols-2"
+                  rows={[
+                    ["Name", app.capability.leadAssessor],
+                    ["Role or credential", app.capability.credential],
+                    [
+                      "Experience",
+                      app.capability.yearsExperience
+                        ? `${app.capability.yearsExperience} years`
+                        : "",
+                    ],
+                    [
+                      "Registry",
+                      joinGiven([app.capability.registry, app.capability.registryId], " · "),
+                    ],
+                  ]}
                 />
-                <dl className="grid gap-5 px-6 py-5 sm:grid-cols-2">
-                  <Field label="Name" value={app.capability.leadAssessor} />
-                  <Field label="Credential" value={app.capability.credential} />
-                  <Field label="Experience" value={`${app.capability.yearsExperience} years`} />
-                  <Field
-                    label="Registry"
-                    value={`${app.capability.registry} (${app.capability.registryId})`}
-                  />
-                </dl>
               </Surface>
               <Surface>
-                <SectionTitle
-                  title="Technical staff competency"
-                  hint="Signed-off competency per declared method"
-                />
+                <SectionTitle title="Technical staff" hint="As the applicant gave them" />
                 <div className="divide-y divide-border">
                   {app.capability.staff.map((s) => (
                     <div
@@ -301,18 +310,14 @@ function ApplicationDetail() {
                       <div>
                         <p className="text-sm font-medium text-navy">{s.name}</p>
                         <p className="text-xs text-muted-foreground">
-                          {s.role} · {s.competency}
+                          {joinGiven([s.role, s.competency], " · ")}
                         </p>
                       </div>
                       {s.verified ? (
                         <Pill tone="success">
                           <CheckCircle2 className="size-3" /> verified
                         </Pill>
-                      ) : (
-                        <Pill tone="danger">
-                          <XCircle className="size-3" /> sign-off missing
-                        </Pill>
-                      )}
+                      ) : null}
                     </div>
                   ))}
                 </div>
@@ -371,53 +376,42 @@ function ApplicationDetail() {
               <Surface>
                 <SectionTitle
                   title="Facility accreditation"
-                  hint="Checked against the accreditation body register"
+                  hint="As the applicant gave it. Check it on the accreditation body's own register."
                 />
-                <dl className="grid gap-5 px-6 py-5 sm:grid-cols-2 lg:grid-cols-3">
-                  <Field label="Facility" value={app.laboratory.facility} />
-                  <Field label="Standard" value={app.laboratory.accreditation} />
-                  <Field label="Body" value={app.laboratory.accreditationBody} />
-                  <Field label="Certificate no." value={app.laboratory.certificateNo} />
-                  <Field label="Valid until" value={app.laboratory.validUntil} />
-                  <Field label="Last surveillance" value={app.laboratory.lastSurveillance} />
-                  <Field label="Proficiency testing" value={app.laboratory.proficiencyTesting} />
-                </dl>
+                <GivenFields
+                  rows={[
+                    ["Facility", app.laboratory.facility],
+                    ["Standard", app.laboratory.accreditation],
+                    ["Body", app.laboratory.accreditationBody],
+                    ["Certificate no.", app.laboratory.certificateNo],
+                    ["Valid until", app.laboratory.validUntil],
+                    ["Last surveillance", app.laboratory.lastSurveillance],
+                    ["Proficiency testing", app.laboratory.proficiencyTesting],
+                  ]}
+                />
               </Surface>
               <Surface>
                 <SectionTitle
-                  title="Accredited scope"
-                  hint="Only accredited method/matrix pairs may back a Beldium certificate"
+                  title="Testing methods"
+                  hint="As the applicant listed them. Check each one against the accreditation certificate."
                 />
-                <div className="overflow-x-auto">
-                  <table className="w-full min-w-[560px] text-sm">
-                    <thead>
-                      <tr className="border-b border-border text-left text-[11px] tracking-wide text-muted-foreground uppercase">
-                        <th className="px-6 py-3 font-semibold">Method</th>
-                        <th className="px-6 py-3 font-semibold">Matrix</th>
-                        <th className="px-6 py-3 font-semibold">Analyte</th>
-                        <th className="px-6 py-3 font-semibold">LOQ</th>
-                        <th className="px-6 py-3 font-semibold">Status</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-border">
-                      {app.laboratory.scope.map((s) => (
-                        <tr key={s.method + s.matrix}>
-                          <td className="px-6 py-3 font-medium text-navy">{s.method}</td>
-                          <td className="px-6 py-3 text-muted-foreground">{s.matrix}</td>
-                          <td className="px-6 py-3 text-muted-foreground">{s.analyte}</td>
-                          <td className="px-6 py-3 text-muted-foreground">{s.loq}</td>
-                          <td className="px-6 py-3">
-                            {s.accredited ? (
-                              <Pill tone="success">in scope</Pill>
-                            ) : (
-                              <Pill tone="danger">outside annex</Pill>
-                            )}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                {app.laboratory.scope.length ? (
+                  <ul className="divide-y divide-border text-sm">
+                    {app.laboratory.scope.map((row) => (
+                      <li key={row.method + row.matrix} className="px-6 py-3">
+                        <span className="font-medium text-navy">{row.method}</span>{" "}
+                        <span className="text-muted-foreground">
+                          {joinGiven(
+                            [row.matrix, row.analyte, row.loq && `detects from ${row.loq}`],
+                            " · ",
+                          )}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <EmptyState title="No testing methods were listed" />
+                )}
               </Surface>
             </div>
           ) : null}
@@ -453,8 +447,17 @@ function ApplicationDetail() {
                           <div className="min-w-0">
                             <p className="text-sm font-medium text-navy">{d.name}</p>
                             <p className="text-xs text-muted-foreground">
-                              {d.reference} · issued by {d.issuer} on {d.issued}
-                              {d.expires ? ` · expires ${d.expires}` : " · no expiry"}
+                              {joinGiven(
+                                [
+                                  d.reference,
+                                  // Without an issuer, the date is when the file was added.
+                                  d.issuer
+                                    ? `issued by ${d.issuer} on ${d.issued}`
+                                    : d.issued && `added ${d.issued}`,
+                                  d.expires && `expires ${d.expires}`,
+                                ],
+                                " · ",
+                              )}
                             </p>
                             {d.conditionalOn ? (
                               <p className="mt-1 text-xs text-link">
@@ -553,13 +556,19 @@ function ApplicationDetail() {
               <Surface>
                 <SectionTitle
                   title="Risk flags"
-                  hint="Automated screening adjudicated by the operator"
+                  hint={
+                    reviewing
+                      ? "Applicants are not screened automatically yet"
+                      : "Points Q&C has raised on this application"
+                  }
                 />
                 <div className="divide-y divide-border">
                   {app.riskFlags.length === 0 ? (
                     <EmptyState
-                      title="No risk flags raised"
-                      hint="Screening returned a clean profile."
+                      title="No risk flags on this record"
+                      hint={
+                        reviewing ? "This does not mean the applicant was screened." : undefined
+                      }
                     />
                   ) : (
                     app.riskFlags.map((f) => (
@@ -697,7 +706,7 @@ function ApplicationDetail() {
               ).map(([label, cat]) => {
                 const docs = docsByCategory(cat);
                 const done = docs.filter((d) => d.status === "verified").length;
-                const pct = docs.length ? Math.round((done / docs.length) * 100) : 100;
+                const pct = docs.length ? Math.round((done / docs.length) * 100) : 0;
                 return (
                   <div key={cat}>
                     <div className="flex justify-between text-xs">

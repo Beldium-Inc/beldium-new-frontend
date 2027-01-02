@@ -11,6 +11,7 @@ import {
   StatusPill,
   Surface,
 } from "@/shared/sectors/quality/ui";
+import { certificateState } from "@/shared/sectors/quality/certificate-state";
 import { useBeldium } from "@/shared/sectors/quality/store";
 import {
   PendingApprovalNote,
@@ -32,7 +33,7 @@ export const Route = createFileRoute("/quality/certificates/$id")({
       { property: "og:title", content: "Certificate verification | Beldium" },
       {
         property: "og:description",
-        content: "Trace a certificate back to its sealed sample and accredited analytical basis.",
+        content: "Trace a certificate back to its sealed sample and its results.",
       },
     ],
   }),
@@ -45,7 +46,7 @@ export const Route = createFileRoute("/quality/certificates/$id")({
 
 function CertificateDetail() {
   const { id } = useParams({ from: "/quality/certificates/$id" });
-  const { state, role, can, revokeCertificate } = useBeldium();
+  const { state, can, revokeCertificate } = useBeldium();
   const actions = usePendingActions();
   const [revokeOpen, setRevokeOpen] = React.useState(false);
   const cert = state.certificates.find((c) => c.id === id);
@@ -61,7 +62,7 @@ function CertificateDetail() {
 
   const sample = state.samples.find((s) => s.ref === cert.sampleRef);
   const canRevoke = can.decide && !pendingRevocation;
-  const genuine = cert.status === "active" && !cert.isSimulation;
+  const standing = certificateState(cert);
 
   return (
     <>
@@ -113,7 +114,7 @@ function CertificateDetail() {
                   open={revokeOpen}
                   onOpenChange={setRevokeOpen}
                   title="Revoke this certificate?"
-                  description="Public verification of this certificate will fail from now on. The reason is kept on the record."
+                  description="The public check will say it is revoked from now on. Beldium does not store your reason yet, so keep your own note of it."
                   confirmLabel="Revoke certificate"
                   busy={actions.isBusy(`revoke:${cert.id}`)}
                   onConfirm={(reason) =>
@@ -134,30 +135,18 @@ function CertificateDetail() {
         <div className="space-y-6">
           <Surface
             className={
-              genuine ? "border-success bg-success/25 p-6" : "border-danger bg-danger/10 p-6"
+              standing.valid ? "border-success bg-success/25 p-6" : "border-danger bg-danger/10 p-6"
             }
           >
             <div className="flex items-start gap-4">
-              {genuine ? (
+              {standing.valid ? (
                 <BadgeCheck className="size-8 shrink-0 text-success-foreground" />
               ) : (
                 <ShieldX className="size-8 shrink-0 text-danger-foreground" />
               )}
               <div>
-                <p className="font-display text-lg font-semibold text-navy">
-                  {genuine
-                    ? "Verification successful"
-                    : cert.isSimulation
-                      ? "Simulation, not valid"
-                      : "This certificate has been revoked"}
-                </p>
-                <p className="mt-1 text-sm text-navy/80">
-                  {genuine
-                    ? "The certificate hash matches the sealed record and the issuing partner is a listed Quality & Control Partner."
-                    : cert.isSimulation
-                      ? "The batch, the company and the results behind this certificate are made up. Do not rely on it for anything."
-                      : "The issuing record was withdrawn. Do not rely on this document for material acceptance."}
-                </p>
+                <p className="font-display text-lg font-semibold text-navy">{standing.title}</p>
+                <p className="mt-1 text-sm text-navy/80">{standing.text}</p>
                 <p className="mt-3 font-mono text-xs break-all text-navy/70">
                   {cert.verificationHash}
                 </p>
@@ -242,7 +231,7 @@ function CertificateDetail() {
 
         <div className="space-y-6">
           <Surface>
-            <SectionTitle title="Traceability" hint="Follow the certificate back to the pit face" />
+            <SectionTitle title="Traceability" hint="Where the sample has been" />
             <div className="space-y-4 px-6 py-5">
               {sample ? (
                 <>
@@ -270,30 +259,6 @@ function CertificateDetail() {
               ) : (
                 <p className="text-sm text-muted-foreground">No custody data available.</p>
               )}
-            </div>
-          </Surface>
-
-          <Surface className={cert.isSimulation ? "hidden" : undefined}>
-            <SectionTitle title="Issuing partner standing" />
-            <div className="space-y-3 px-6 py-5 text-sm">
-              <div className="flex items-center justify-between">
-                <span className="text-muted-foreground">Listing</span>
-                <Pill tone="success">approved partner</Pill>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-muted-foreground">Accreditation</span>
-                <span className="font-medium text-navy">ISO/IEC 17025</span>
-              </div>
-              <div className="flex items-center justify-between">
-                <span className="text-muted-foreground">Open non-conformities</span>
-                <span className="font-medium text-navy">
-                  {
-                    state.nonConformities.filter(
-                      (n) => n.against === cert.issuedBy && n.status !== "closed",
-                    ).length
-                  }
-                </span>
-              </div>
             </div>
           </Surface>
         </div>

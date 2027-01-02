@@ -287,7 +287,7 @@ function NonConformitiesPage() {
           if (!next) setClosing(null);
         }}
         title="Close this non-conformity?"
-        description="Closing records that the corrective actions were verified. The reason is kept on the record."
+        description="Closing records that the corrective actions were verified. Beldium does not store your reason yet, so keep your own note of it."
         confirmLabel="Verify and close"
         busy={closing !== null && actions.isBusy(`close:${closing.id}`)}
         onConfirm={async (reason) => {

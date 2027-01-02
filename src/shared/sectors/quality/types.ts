@@ -2,16 +2,6 @@ import type { RootCauseSubmission, SeverityChange } from "@/lib/api/quality";
 
 export type Role = "operator" | "partner" | "miner" | "buyer" | "regulator";
 
-export interface DemoUser {
-  id: string;
-  role: Role;
-  name: string;
-  title: string;
-  org: string;
-  initials: string;
-  blurb: string;
-}
-
 export type DocStatus = "pending" | "verified" | "flagged" | "expired";
 
 export interface PartnerDocument {
