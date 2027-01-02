@@ -122,7 +122,9 @@ function AccountPage() {
       description={
         joining
           ? "These details identify you as a user. Once your email is verified, your request goes to the organisation's administrators for approval."
-          : "These details identify you as a user. Organisation information is captured in the next stage."
+          : role === "independent"
+            ? "These details identify you as a user. Your qualifications and experience come after this."
+            : "These details identify you as a user. Organisation information is captured in the next stage."
       }
     >
       <ProgressHeader

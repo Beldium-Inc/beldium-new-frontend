@@ -5,6 +5,7 @@ import { AuthShell } from "@/components/onboarding/ui";
 import { useApplicationContext } from "@/lib/onboarding/application";
 import { ParticipantApplicationFlow } from "@/components/onboarding/ParticipantApplicationFlow";
 import { RegulatorAccessRequest } from "@/components/onboarding/RegulatorAccessRequest";
+import { IndependentQualityApplicationFlow } from "@/components/onboarding/IndependentQualityApplicationFlow";
 import { LogisticsCompanyApplicationFlow } from "@/components/onboarding/LogisticsCompanyApplicationFlow";
 import { OrgApplicationFlow } from "@/components/onboarding/OrgApplicationFlow";
 import { RegulatorApplicationFlow } from "@/components/onboarding/RegulatorApplicationFlow";
@@ -64,7 +65,12 @@ function ApplicationPage() {
     (role === "participant" || role === "participant-member")
   )
     return <MarketplaceApplicationHandoff joining={role === "participant-member"} />;
-  if (role === "independent") return <ProfessionalApplicationFlow />;
+  if (role === "independent")
+    return sector === "quality" ? (
+      <IndependentQualityApplicationFlow />
+    ) : (
+      <ProfessionalApplicationFlow />
+    );
   // Regulators ask for read-only access (BE-O5); an officer joins their agency by code.
   if (role === "regulator-org") return <RegulatorAccessRequest />;
   if (role === "regulator-officer") return <RegulatorApplicationFlow />;

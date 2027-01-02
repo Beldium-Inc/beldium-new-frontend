@@ -663,6 +663,86 @@ export interface QualityProfessionalInput {
   };
 }
 
+/**
+ * One person applying to sample or inspect for themselves: no organisation and
+ * no join request. Sent to the same endpoint as the officer application.
+ */
+export interface QualityIndependentInput {
+  role: "independent";
+  requested_roles: ("sampler" | "inspector")[];
+  personal: {
+    full_legal_name: string;
+    /** ISO date (YYYY-MM-DD). */
+    date_of_birth: string;
+    /** E.164. */
+    phone: string;
+    residential_address: string;
+    state: string;
+    country: string;
+    id_type: "nin" | "international_passport" | "drivers_licence" | "voters_card";
+    id_number: string;
+    /** Optional: blank when the person has none to give. */
+    tax_identifier: string;
+  };
+  qualifications: QualityProfessionalInput["qualifications"];
+  certifications: QualityProfessionalInput["certifications"];
+  capability: { minerals: string[] };
+  experience: QualityProfessionalInput["experience"];
+  field_work: {
+    states_covered: string[];
+    mobilisation_time: string;
+    records_gps_position: boolean;
+    takes_timestamped_photos: boolean;
+    equipment: { name: string; serial_number: string; calibration_date: string }[];
+  };
+  independence: {
+    owns_interest: boolean;
+    trades_minerals: boolean;
+    works_for_party: boolean;
+    other_relationship: boolean;
+    disclosure: string;
+  };
+  declaration: QualityProfessionalInput["declaration"];
+}
+
+/**
+ * An independent application as read back. The ID number, Tax ID and address
+ * are left out of `personal`; the Q&C desk opens them one person at a time
+ * through `getProfessionalIdentity`.
+ */
+export interface QualityIndependentApplication {
+  id: UUID;
+  reference: string;
+  role: "independent";
+  status: QualityApplicationStatus;
+  applicant_email: string;
+  organisation: null;
+  organisation_name: string;
+  requested_roles: QualityIndependentInput["requested_roles"];
+  personal: Omit<
+    QualityIndependentInput["personal"],
+    "id_number" | "tax_identifier" | "residential_address"
+  > & { id_number_last4: string };
+  qualifications: QualityIndependentInput["qualifications"];
+  certifications: QualityIndependentInput["certifications"];
+  capability: QualityIndependentInput["capability"];
+  experience: QualityIndependentInput["experience"];
+  field_work: QualityIndependentInput["field_work"];
+  independence: QualityIndependentInput["independence"];
+  declaration: QualityIndependentInput["declaration"];
+  documents: QualityProfessionalDocument[];
+  audit: AuditEntry[];
+  decision_note: string;
+  submitted_at: string;
+}
+
+export interface ProfessionalIdentity {
+  id_type: string;
+  id_number: string;
+  tax_identifier: string;
+  residential_address: string;
+}
+
 export interface QualityProfessionalDocument {
   id: UUID;
   document_type: string;
@@ -687,6 +767,10 @@ export interface QualityProfessionalApplication extends Omit<
   submitted_at: string;
 }
 
+/** What the professional applications list holds. `role` tells the two apart. */
+export type AnyProfessionalApplication =
+  QualityProfessionalApplication | QualityIndependentApplication;
+
 /**
  * One multipart request: the answers as a JSON string under `data`, and each
  * attached file under its document type.
@@ -695,20 +779,53 @@ export function submitQualityProfessionalApplication(
   input: QualityProfessionalInput,
   files: Record<string, File>,
 ): Promise<QualityProfessionalApplication> {
+  return postProfessionalApplication<QualityProfessionalApplication>(input, files);
+}
+
+export function submitIndependentQualityApplication(
+  input: QualityIndependentInput,
+  files: Record<string, File>,
+): Promise<QualityIndependentApplication> {
+  return postProfessionalApplication<QualityIndependentApplication>(input, files);
+}
+
+function postProfessionalApplication<T>(
+  input: QualityProfessionalInput | QualityIndependentInput,
+  files: Record<string, File>,
+): Promise<T> {
   const form = new FormData();
   form.append("data", JSON.stringify(input));
   for (const [documentType, file] of Object.entries(files)) form.append(documentType, file);
-  return apiFetch<QualityProfessionalApplication>(`${BASE}/professional-applications/`, {
-    method: "POST",
-    body: form,
-  });
+  return apiFetch<T>(`${BASE}/professional-applications/`, { method: "POST", body: form });
+}
+
+/** Full ID number, Tax ID and address. Q&C desk only; the API logs every read. */
+export function getProfessionalIdentity(id: UUID): Promise<ProfessionalIdentity> {
+  return apiFetch<ProfessionalIdentity>(`${BASE}/professional-applications/${id}/identity/`);
+}
+
+/**
+ * The latest application this account sent as an independent sampler or
+ * inspector, or null. A list can hold other people's rows, so match on the email.
+ */
+export function ownIndependentApplication(
+  rows: AnyProfessionalApplication[],
+  email: string,
+): QualityIndependentApplication | null {
+  const mine = email.trim().toLowerCase();
+  return (
+    rows
+      .filter((row): row is QualityIndependentApplication => row.role === "independent")
+      .filter((row) => row.applicant_email.toLowerCase() === mine)
+      .sort((a, b) => b.submitted_at.localeCompare(a.submitted_at))[0] ?? null
+  );
 }
 
 /** Operators see every application; anyone else sees only their own. */
 export function listQualityProfessionalApplications(
   query: QualityListQuery = {},
-): Promise<Paginated<QualityProfessionalApplication>> {
-  return apiFetch<Paginated<QualityProfessionalApplication>>(`${BASE}/professional-applications/`, {
+): Promise<Paginated<AnyProfessionalApplication>> {
+  return apiFetch<Paginated<AnyProfessionalApplication>>(`${BASE}/professional-applications/`, {
     query,
   });
 }

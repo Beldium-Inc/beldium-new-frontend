@@ -39,6 +39,11 @@ export interface OnboardingOption {
   external_url?: string;
   external_label?: string;
   note?: string;
+  /**
+   * Whether the API can take this kind of application yet. Only read for the
+   * independent sampler and inspector option: anything but true keeps it shut.
+   */
+  accepting_applications?: boolean;
 }
 
 export interface OnboardingDashboard {
@@ -81,6 +86,37 @@ const REGULATOR_OFFICER: OnboardingOption = {
   org_path: "existing",
   note: "Join code from your agency",
 };
+
+/** One person who samples or inspects for themselves, with no company behind them. */
+const INDEPENDENT_QUALITY: OnboardingOption = {
+  key: "independent",
+  kind: "register",
+  label: "Register as an independent sampler or inspector",
+  description:
+    "You work for yourself, not for a company. You don't need a CAC number, an organisation type or any laboratory details.",
+  role: "independent",
+  note: "Individual",
+};
+
+/**
+ * The individual option as the Quality & Control site words it, placed straight
+ * after the company one so a person does not start the company form by mistake.
+ * The server still decides whether the option is offered and whether
+ * applications are open.
+ */
+export function withIndependentOption(options: OnboardingOption[]): OnboardingOption[] {
+  const offered = options.find((o) => o.role === "independent");
+  if (!offered) return options;
+  const open = offered.accepting_applications === true;
+  const individual: OnboardingOption = {
+    ...INDEPENDENT_QUALITY,
+    note: open ? "Individual" : "Individual · applications not open yet",
+    accepting_applications: open,
+  };
+  const others = options.filter((o) => o !== offered);
+  const after = others.findIndex((o) => o.key === "register") + 1;
+  return [...others.slice(0, after), individual, ...others.slice(after)];
+}
 
 /** The compliance-partner side is the same in every sector except Quality & Control. */
 function partnerSide(sectorName: string, extra: OnboardingOption[] = []): OnboardingDashboard {
@@ -223,15 +259,7 @@ export const FALLBACK: Record<VerticalSlug, OnboardingDashboard[]> = {
           org_path: "existing",
           note: "Individual",
         },
-        {
-          key: "independent",
-          kind: "specific",
-          label: "Independent quality professional",
-          description:
-            "An individual providing eligible quality and control services independently.",
-          role: "independent",
-          note: "Individual",
-        },
+        INDEPENDENT_QUALITY,
         REGULATOR_OFFICER,
       ],
     },
@@ -245,6 +273,8 @@ export const FALLBACK: Record<VerticalSlug, OnboardingDashboard[]> = {
 export function useOnboardingOptions(sector: VerticalSlug | null): {
   dashboards: OnboardingDashboard[];
   fromServer: boolean;
+  /** True until the server has answered or failed. */
+  loading: boolean;
 } {
   const hasTokens = useHasTokens();
   void hasTokens;
@@ -257,10 +287,12 @@ export function useOnboardingOptions(sector: VerticalSlug | null): {
     staleTime: 5 * 60_000,
   });
   const server = query.data?.dashboards;
-  if (server && server.length) return { dashboards: forThisSite(server, sector), fromServer: true };
+  if (server && server.length)
+    return { dashboards: forThisSite(server, sector), fromServer: true, loading: false };
   return {
     dashboards: forThisSite(sector ? FALLBACK[sector] : [], sector),
     fromServer: false,
+    loading: query.isLoading,
   };
 }
 
@@ -524,7 +556,7 @@ function forThisSite(
   if (isQcHost()) {
     return dashboards.map((d) => ({
       ...d,
-      options: d.options.filter((o) => !REGULATOR_ROLES.includes(o.role)),
+      options: withIndependentOption(d.options.filter((o) => !REGULATOR_ROLES.includes(o.role))),
     }));
   }
   if (sector !== "quality") return dashboards;

@@ -1,4 +1,4 @@
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Navigate, useNavigate } from "@tanstack/react-router";
 import { CheckCircle2, Loader2 } from "lucide-react";
 import { AuthShell, InfoRow } from "@/components/onboarding/ui";
 import { Button } from "@/components/ui/button";
@@ -92,8 +92,24 @@ function SubmittedPage() {
     );
   }
 
-  // The independent-professional flow is still the local prototype; only the
-  // organisation application has a backend record to read from.
+  // An independent sampler or inspector arrives with the reference the API
+  // issued. Without one nothing was sent, so never say that it was.
+  if (isProfessional && sector === "quality") {
+    if (!search.reference) return <Navigate to="/onboarding/application" replace />;
+    return (
+      <SubmittedShell
+        heading="Independent application received"
+        applicant={account.fullName}
+        reference={search.reference}
+        status="Under Review"
+        submitted="Just now"
+        onSignIn={() => navigate({ to: "/signin" })}
+      />
+    );
+  }
+
+  // The independent-professional flow of the other sectors is still the local
+  // prototype; only the organisation application has a backend record to read.
   if (isProfessional) {
     return (
       <SubmittedShell
