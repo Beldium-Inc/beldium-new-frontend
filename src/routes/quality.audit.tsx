@@ -7,6 +7,7 @@ import { useAuditLog } from "@/lib/api/quality-admin-queries";
 import { ServerPager } from "@/components/shared/server-pager";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { qualityRoleName } from "@/shared/sectors/quality/role-names";
 import { AppShell } from "@/shared/sectors/quality/shell";
 import { useBeldium } from "@/shared/sectors/quality/store";
 import { EmptyState, PageHeader, Pill, SectionTitle, Surface } from "@/shared/sectors/quality/ui";
@@ -167,7 +168,9 @@ function EntryRow({ entry }: { entry: AuditEntry }) {
             <Pill tone={entry.outcome === "refused" ? "danger" : "success"}>
               {entry.outcome === "refused" ? "Refused" : "Done"}
             </Pill>
-            {entry.actor_role_code ? <Pill tone="neutral">{entry.actor_role_code}</Pill> : null}
+            {entry.actor_role_code ? (
+              <Pill tone="neutral">{qualityRoleName(entry.actor_role_code)}</Pill>
+            ) : null}
           </div>
           <p className="mt-1 text-xs text-muted-foreground">
             {entry.record_label || entry.record_id || entry.record_type || "No record"}

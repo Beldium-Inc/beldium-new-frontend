@@ -196,6 +196,10 @@ export interface Certificate {
   displayStatus: string;
   /** Printed as given when set. A legacy certificate is never shown as a Beldium verification. */
   legacyLabel: string | null;
+  /** Empty for a certificate on an old sample. */
+  batchId: string;
+  batchRef: string;
+  isSimulation: boolean;
 }
 
 export interface CorrectiveAction {
@@ -217,4 +221,5 @@ export interface NonConformity {
   status: "open" | "capa_submitted" | "closed";
   detail: string;
   capa: CorrectiveAction[];
+  isSimulation: boolean;
 }

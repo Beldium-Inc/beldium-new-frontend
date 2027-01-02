@@ -13,6 +13,7 @@ import {
 } from "@/shared/sectors/quality/ui";
 import { useBeldium } from "@/shared/sectors/quality/store";
 import { usePendingActions } from "@/shared/sectors/quality/pending-actions";
+import { SimulationBanner, SimulationPill } from "@/shared/sectors/quality/simulation-mark";
 import { ReasonDialog } from "@/shared/sectors/quality/reason-dialog";
 
 export const Route = createFileRoute("/quality/certificates/$id")({
@@ -55,6 +56,7 @@ function CertificateDetail() {
 
   const sample = state.samples.find((s) => s.ref === cert.sampleRef);
   const canRevoke = can.decide;
+  const genuine = cert.status === "active" && !cert.isSimulation;
 
   return (
     <>
@@ -65,14 +67,28 @@ function CertificateDetail() {
         <ArrowLeft className="size-4" /> Back to certificates
       </Link>
 
+      {cert.isSimulation ? (
+        <SimulationBanner>
+          Not a valid certificate. It was made to test the platform, and the public check says so.
+        </SimulationBanner>
+      ) : null}
+
       <PageHeader
         eyebrow={cert.ref}
-        title={`${cert.material} certificate`}
-        description={`Issued by ${cert.issuedBy} on ${cert.issuedAt}, valid until ${cert.validUntil}.`}
+        title={`${cert.material} ${cert.isSimulation ? "simulation certificate" : "certificate"}`}
+        description={
+          cert.isSimulation
+            ? `Made by ${cert.issuedBy} on ${cert.issuedAt}. Never valid.`
+            : `Issued by ${cert.issuedBy} on ${cert.issuedAt}, valid until ${cert.validUntil}.`
+        }
         actions={
           <div className="flex flex-wrap items-center gap-2">
             {cert.legacyLabel ? <Pill tone="warning">{cert.legacyLabel}</Pill> : null}
-            <StatusPill value={cert.legacyLabel ? cert.status : cert.displayStatus} />
+            {cert.isSimulation ? (
+              <SimulationPill />
+            ) : (
+              <StatusPill value={cert.legacyLabel ? cert.status : cert.displayStatus} />
+            )}
             {canRevoke && cert.status === "active" ? (
               <>
                 <button
@@ -108,27 +124,29 @@ function CertificateDetail() {
         <div className="space-y-6">
           <Surface
             className={
-              cert.status === "active"
-                ? "border-success bg-success/25 p-6"
-                : "border-danger bg-danger/10 p-6"
+              genuine ? "border-success bg-success/25 p-6" : "border-danger bg-danger/10 p-6"
             }
           >
             <div className="flex items-start gap-4">
-              {cert.status === "active" ? (
+              {genuine ? (
                 <BadgeCheck className="size-8 shrink-0 text-success-foreground" />
               ) : (
                 <ShieldX className="size-8 shrink-0 text-danger-foreground" />
               )}
               <div>
                 <p className="font-display text-lg font-semibold text-navy">
-                  {cert.status === "active"
+                  {genuine
                     ? "Verification successful"
-                    : "This certificate has been revoked"}
+                    : cert.isSimulation
+                      ? "Simulation, not valid"
+                      : "This certificate has been revoked"}
                 </p>
                 <p className="mt-1 text-sm text-navy/80">
-                  {cert.status === "active"
+                  {genuine
                     ? "The certificate hash matches the sealed record and the issuing partner is a listed Quality & Control Partner."
-                    : "The issuing record was withdrawn. Do not rely on this document for material acceptance."}
+                    : cert.isSimulation
+                      ? "The batch, the company and the results behind this certificate are made up. Do not rely on it for anything."
+                      : "The issuing record was withdrawn. Do not rely on this document for material acceptance."}
                 </p>
                 <p className="mt-3 font-mono text-xs break-all text-navy/70">
                   {cert.verificationHash}
@@ -153,7 +171,10 @@ function CertificateDetail() {
               <Field label="Sample" value={cert.sampleRef} />
               <Field label="Issued by" value={cert.issuedBy} />
               <Field label="Issued" value={cert.issuedAt} />
-              <Field label="Valid until" value={cert.validUntil} />
+              <Field
+                label="Valid until"
+                value={cert.isSimulation ? "Never valid" : cert.validUntil}
+              />
               <Field label="Public scans" value={String(cert.scans)} />
             </dl>
           </Surface>
@@ -187,6 +208,19 @@ function CertificateDetail() {
                   </tbody>
                 </table>
               </div>
+            ) : cert.batchId ? (
+              <div className="px-6 py-5">
+                <p className="text-sm text-muted-foreground">
+                  The results and the decision are on batch {cert.batchRef}.
+                </p>
+                <Link
+                  to="/quality/batches/$id"
+                  params={{ id: cert.batchId }}
+                  className="mt-2 inline-flex items-center gap-2 text-sm font-medium text-link hover:underline"
+                >
+                  <Link2 className="size-4" /> Open the batch record
+                </Link>
+              </div>
             ) : (
               <EmptyState
                 title="Source sample archived"
@@ -219,13 +253,17 @@ function CertificateDetail() {
                     <Link2 className="size-4" /> Open sample dossier
                   </Link>
                 </>
+              ) : cert.batchId ? (
+                <p className="text-sm text-muted-foreground">
+                  The chain of custody is on batch {cert.batchRef}.
+                </p>
               ) : (
                 <p className="text-sm text-muted-foreground">No custody data available.</p>
               )}
             </div>
           </Surface>
 
-          <Surface>
+          <Surface className={cert.isSimulation ? "hidden" : undefined}>
             <SectionTitle title="Issuing partner standing" />
             <div className="space-y-3 px-6 py-5 text-sm">
               <div className="flex items-center justify-between">

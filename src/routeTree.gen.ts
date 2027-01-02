@@ -261,6 +261,8 @@ import { Route as ProcessingProcessorTraceabilityRouteImport } from './routes/pr
 import { Route as ProcessingProcessorsIdRouteImport } from './routes/processing.processors.$id'
 import { Route as QualityApplicationsIndexRouteImport } from './routes/quality.applications.index'
 import { Route as QualityApplicationsIdRouteImport } from './routes/quality.applications.$id'
+import { Route as QualityBatchesIndexRouteImport } from './routes/quality.batches.index'
+import { Route as QualityBatchesIdRouteImport } from './routes/quality.batches.$id'
 import { Route as QualityCertificatesIndexRouteImport } from './routes/quality.certificates.index'
 import { Route as QualityCertificatesIdRouteImport } from './routes/quality.certificates.$id'
 import { Route as QualitySamplesIndexRouteImport } from './routes/quality.samples.index'
@@ -1677,6 +1679,16 @@ const QualityApplicationsIdRoute = QualityApplicationsIdRouteImport.update({
   path: '/applications/$id',
   getParentRoute: () => QualityRoute,
 } as any)
+const QualityBatchesIndexRoute = QualityBatchesIndexRouteImport.update({
+  id: '/batches/',
+  path: '/batches/',
+  getParentRoute: () => QualityRoute,
+} as any)
+const QualityBatchesIdRoute = QualityBatchesIdRouteImport.update({
+  id: '/batches/$id',
+  path: '/batches/$id',
+  getParentRoute: () => QualityRoute,
+} as any)
 const QualityCertificatesIndexRoute =
   QualityCertificatesIndexRouteImport.update({
     id: '/certificates/',
@@ -2281,6 +2293,7 @@ export interface FileRoutesByFullPath {
   '/processing/processor/traceability': typeof ProcessingProcessorTraceabilityRoute
   '/processing/processors/$id': typeof ProcessingProcessorsIdRoute
   '/quality/applications/$id': typeof QualityApplicationsIdRoute
+  '/quality/batches/$id': typeof QualityBatchesIdRoute
   '/quality/certificates/$id': typeof QualityCertificatesIdRoute
   '/quality/samples/$id': typeof QualitySamplesIdRoute
   '/warehousing/operator/application': typeof WarehousingOperatorApplicationRoute
@@ -2332,6 +2345,7 @@ export interface FileRoutesByFullPath {
   '/mining/sites/': typeof MiningSitesIndexRoute
   '/processing/processor/': typeof ProcessingProcessorIndexRoute
   '/quality/applications/': typeof QualityApplicationsIndexRoute
+  '/quality/batches/': typeof QualityBatchesIndexRoute
   '/quality/certificates/': typeof QualityCertificatesIndexRoute
   '/quality/samples/': typeof QualitySamplesIndexRoute
   '/warehousing/operator/': typeof WarehousingOperatorIndexRoute
@@ -2587,6 +2601,7 @@ export interface FileRoutesByTo {
   '/processing/processor/traceability': typeof ProcessingProcessorTraceabilityRoute
   '/processing/processors/$id': typeof ProcessingProcessorsIdRoute
   '/quality/applications/$id': typeof QualityApplicationsIdRoute
+  '/quality/batches/$id': typeof QualityBatchesIdRoute
   '/quality/certificates/$id': typeof QualityCertificatesIdRoute
   '/quality/samples/$id': typeof QualitySamplesIdRoute
   '/warehousing/operator/application': typeof WarehousingOperatorApplicationRoute
@@ -2638,6 +2653,7 @@ export interface FileRoutesByTo {
   '/mining/sites': typeof MiningSitesIndexRoute
   '/processing/processor': typeof ProcessingProcessorIndexRoute
   '/quality/applications': typeof QualityApplicationsIndexRoute
+  '/quality/batches': typeof QualityBatchesIndexRoute
   '/quality/certificates': typeof QualityCertificatesIndexRoute
   '/quality/samples': typeof QualitySamplesIndexRoute
   '/warehousing/operator': typeof WarehousingOperatorIndexRoute
@@ -2906,6 +2922,7 @@ export interface FileRoutesById {
   '/processing/processor/traceability': typeof ProcessingProcessorTraceabilityRoute
   '/processing/processors/$id': typeof ProcessingProcessorsIdRoute
   '/quality/applications/$id': typeof QualityApplicationsIdRoute
+  '/quality/batches/$id': typeof QualityBatchesIdRoute
   '/quality/certificates/$id': typeof QualityCertificatesIdRoute
   '/quality/samples/$id': typeof QualitySamplesIdRoute
   '/warehousing/operator/application': typeof WarehousingOperatorApplicationRoute
@@ -2957,6 +2974,7 @@ export interface FileRoutesById {
   '/mining/sites/': typeof MiningSitesIndexRoute
   '/processing/processor/': typeof ProcessingProcessorIndexRoute
   '/quality/applications/': typeof QualityApplicationsIndexRoute
+  '/quality/batches/': typeof QualityBatchesIndexRoute
   '/quality/certificates/': typeof QualityCertificatesIndexRoute
   '/quality/samples/': typeof QualitySamplesIndexRoute
   '/warehousing/operator/': typeof WarehousingOperatorIndexRoute
@@ -3226,6 +3244,7 @@ export interface FileRouteTypes {
     | '/processing/processor/traceability'
     | '/processing/processors/$id'
     | '/quality/applications/$id'
+    | '/quality/batches/$id'
     | '/quality/certificates/$id'
     | '/quality/samples/$id'
     | '/warehousing/operator/application'
@@ -3277,6 +3296,7 @@ export interface FileRouteTypes {
     | '/mining/sites/'
     | '/processing/processor/'
     | '/quality/applications/'
+    | '/quality/batches/'
     | '/quality/certificates/'
     | '/quality/samples/'
     | '/warehousing/operator/'
@@ -3532,6 +3552,7 @@ export interface FileRouteTypes {
     | '/processing/processor/traceability'
     | '/processing/processors/$id'
     | '/quality/applications/$id'
+    | '/quality/batches/$id'
     | '/quality/certificates/$id'
     | '/quality/samples/$id'
     | '/warehousing/operator/application'
@@ -3583,6 +3604,7 @@ export interface FileRouteTypes {
     | '/mining/sites'
     | '/processing/processor'
     | '/quality/applications'
+    | '/quality/batches'
     | '/quality/certificates'
     | '/quality/samples'
     | '/warehousing/operator'
@@ -3850,6 +3872,7 @@ export interface FileRouteTypes {
     | '/processing/processor/traceability'
     | '/processing/processors/$id'
     | '/quality/applications/$id'
+    | '/quality/batches/$id'
     | '/quality/certificates/$id'
     | '/quality/samples/$id'
     | '/warehousing/operator/application'
@@ -3901,6 +3924,7 @@ export interface FileRouteTypes {
     | '/mining/sites/'
     | '/processing/processor/'
     | '/quality/applications/'
+    | '/quality/batches/'
     | '/quality/certificates/'
     | '/quality/samples/'
     | '/warehousing/operator/'
@@ -5728,6 +5752,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof QualityApplicationsIdRouteImport
       parentRoute: typeof QualityRoute
     }
+    '/quality/batches/': {
+      id: '/quality/batches/'
+      path: '/batches'
+      fullPath: '/quality/batches/'
+      preLoaderRoute: typeof QualityBatchesIndexRouteImport
+      parentRoute: typeof QualityRoute
+    }
+    '/quality/batches/$id': {
+      id: '/quality/batches/$id'
+      path: '/batches/$id'
+      fullPath: '/quality/batches/$id'
+      preLoaderRoute: typeof QualityBatchesIdRouteImport
+      parentRoute: typeof QualityRoute
+    }
     '/quality/certificates/': {
       id: '/quality/certificates/'
       path: '/certificates'
@@ -6823,9 +6861,11 @@ interface QualityRouteChildren {
   QualityVaultRoute: typeof QualityVaultRoute
   QualityIndexRoute: typeof QualityIndexRoute
   QualityApplicationsIdRoute: typeof QualityApplicationsIdRoute
+  QualityBatchesIdRoute: typeof QualityBatchesIdRoute
   QualityCertificatesIdRoute: typeof QualityCertificatesIdRoute
   QualitySamplesIdRoute: typeof QualitySamplesIdRoute
   QualityApplicationsIndexRoute: typeof QualityApplicationsIndexRoute
+  QualityBatchesIndexRoute: typeof QualityBatchesIndexRoute
   QualityCertificatesIndexRoute: typeof QualityCertificatesIndexRoute
   QualitySamplesIndexRoute: typeof QualitySamplesIndexRoute
 }
@@ -6842,9 +6882,11 @@ const QualityRouteChildren: QualityRouteChildren = {
   QualityVaultRoute: QualityVaultRoute,
   QualityIndexRoute: QualityIndexRoute,
   QualityApplicationsIdRoute: QualityApplicationsIdRoute,
+  QualityBatchesIdRoute: QualityBatchesIdRoute,
   QualityCertificatesIdRoute: QualityCertificatesIdRoute,
   QualitySamplesIdRoute: QualitySamplesIdRoute,
   QualityApplicationsIndexRoute: QualityApplicationsIndexRoute,
+  QualityBatchesIndexRoute: QualityBatchesIndexRoute,
   QualityCertificatesIndexRoute: QualityCertificatesIndexRoute,
   QualitySamplesIndexRoute: QualitySamplesIndexRoute,
 }

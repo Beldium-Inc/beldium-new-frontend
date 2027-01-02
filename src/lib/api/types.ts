@@ -77,6 +77,8 @@ export interface Organisation {
   /** The signed-in user's role here, or null when they are not a member. */
   my_role: MembershipRole | null;
   member_count: number;
+  /** A made up company for a simulation. Left out until the API serves it. */
+  is_simulation?: boolean;
   created_at: Timestamp;
   updated_at: Timestamp;
 }

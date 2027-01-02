@@ -222,7 +222,8 @@ export interface Sample {
   reference: string;
   material: string;
   lot: string;
-  mine_site: string;
+  /** Left out for a laboratory, which may not see where a sample came from. */
+  mine_site?: string;
   origin: string;
   mass_kg: number;
   registered_at: string;
@@ -269,6 +270,12 @@ export interface Certificate {
   display_status?: CertificateDisplayStatus;
   /** "Legacy, not verified" for carried over rows; print it as given. */
   legacy_label?: string | null;
+  /** Set when the certificate came from a batch and not an old sample. */
+  batch?: UUID | null;
+  batch_reference?: string;
+  seal_number?: string;
+  /** True on a simulation certificate, which is never valid. */
+  is_simulation?: boolean;
 }
 
 export type CertificateDisplayStatus =
@@ -293,6 +300,8 @@ export interface QualityNonConformity {
   status: "open" | "capa_submitted" | "closed";
   detail: string;
   capa: CorrectiveAction[];
+  /** True when it was raised on a simulation batch. */
+  is_simulation?: boolean;
 }
 
 export interface QualityDashboard {
@@ -623,6 +632,7 @@ export interface CertificateVerification {
   valid?: boolean;
   legacy_label?: string | null;
   checked_at?: string;
+  is_simulation?: boolean;
 }
 
 /** Unauthenticated: anyone holding the hash from a certificate's QR code can check it. */
