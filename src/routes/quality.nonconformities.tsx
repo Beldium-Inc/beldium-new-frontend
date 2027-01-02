@@ -13,6 +13,8 @@ import {
   Surface,
 } from "@/shared/sectors/quality/ui";
 import { useBeldium } from "@/shared/sectors/quality/store";
+import { realOnly } from "@/shared/sectors/quality/simulation";
+import { SimulationPill } from "@/shared/sectors/quality/simulation-mark";
 import { usePendingActions } from "@/shared/sectors/quality/pending-actions";
 import { ReasonDialog } from "@/shared/sectors/quality/reason-dialog";
 import type { NonConformity } from "@/shared/sectors/quality/types";
@@ -60,6 +62,8 @@ function NonConformitiesPage() {
   const actions = usePendingActions();
   const [closing, setClosing] = React.useState<NonConformity | null>(null);
 
+  // Simulation NCRs stay in the list, marked, but are never counted.
+  const counted = realOnly(state.nonConformities);
   const canRaise = role === "operator";
   const canRespond = role === "partner" || role === "operator";
 
@@ -83,25 +87,16 @@ function NonConformitiesPage() {
       />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Stat
-          label="Open"
-          value={state.nonConformities.filter((n) => n.status === "open").length}
-        />
+        <Stat label="Open" value={counted.filter((n) => n.status === "open").length} />
         <Stat
           label="CAPA submitted"
-          value={state.nonConformities.filter((n) => n.status === "capa_submitted").length}
+          value={counted.filter((n) => n.status === "capa_submitted").length}
           tone="pale"
         />
-        <Stat
-          label="Closed"
-          value={state.nonConformities.filter((n) => n.status === "closed").length}
-        />
+        <Stat label="Closed" value={counted.filter((n) => n.status === "closed").length} />
         <Stat
           label="Actions overdue"
-          value={
-            state.nonConformities.flatMap((n) => n.capa).filter((c) => c.status !== "complete")
-              .length
-          }
+          value={counted.flatMap((n) => n.capa).filter((c) => c.status !== "complete").length}
           sub="pending completion"
         />
       </div>
@@ -197,7 +192,8 @@ function NonConformitiesPage() {
                 title={`${n.ref} · ${n.title}`}
                 hint={`Raised ${n.raisedAt} by ${n.raisedBy} against ${n.against}`}
                 action={
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {n.isSimulation ? <SimulationPill /> : null}
                     <StatusPill value={n.severity} />
                     <StatusPill value={n.status} />
                   </div>

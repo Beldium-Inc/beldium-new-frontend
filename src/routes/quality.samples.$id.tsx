@@ -104,7 +104,7 @@ function SampleDetail() {
       <PageHeader
         eyebrow={sample.ref}
         title={`${sample.material} · lot ${sample.lot}`}
-        description={`${sample.mineSite}, ${sample.origin} · ${sample.massKg} kg · registered ${sample.registeredAt}`}
+        description={`${[sample.mineSite, sample.origin].filter(Boolean).join(", ")} · ${sample.massKg} kg · registered ${sample.registeredAt}`}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <StatusPill value={sample.status} />

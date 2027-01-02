@@ -18,6 +18,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { AppShell } from "@/shared/sectors/quality/shell";
+import { qualityRoleName } from "@/shared/sectors/quality/role-names";
 import { ReasonDialog } from "@/shared/sectors/quality/reason-dialog";
 import { useBeldium } from "@/shared/sectors/quality/store";
 import {
@@ -177,7 +178,7 @@ function AssignmentRow({ row }: { row: RoleAssignment }) {
   const approve = async () => {
     try {
       await decide.mutateAsync({ id: row.id, decision: "approve" });
-      toast.success(`${row.role_code} approved for ${row.user_email}.`);
+      toast.success(`${qualityRoleName(row.role_code)} approved for ${row.user_email}.`);
     } catch (error) {
       toast.error(message(error));
     }
@@ -205,7 +206,7 @@ function AssignmentRow({ row }: { row: RoleAssignment }) {
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
           <p className="text-sm font-semibold text-navy">{row.user_name || row.user_email}</p>
-          <Pill tone="navy">{row.role_code}</Pill>
+          <Pill tone="navy">{qualityRoleName(row.role_code)}</Pill>
           <StatusPill value={row.status} />
         </div>
         <p className="mt-1 text-xs text-muted-foreground">

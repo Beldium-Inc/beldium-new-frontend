@@ -29,6 +29,7 @@ import {
 } from "@/lib/api/quality-queries";
 import { useCurrentUser } from "@/lib/api/queries";
 import { roleMeta } from "./data";
+import { isSimulation, isSimulationCertificate } from "./simulation";
 import type {
   Application,
   ApplicationStatus,
@@ -124,7 +125,7 @@ function toSample(row: Api.Sample): Sample {
     ref: row.reference,
     material: row.material,
     lot: row.lot,
-    mineSite: row.mine_site,
+    mineSite: row.mine_site ?? "",
     origin: row.origin,
     massKg: row.mass_kg,
     registeredAt: row.registered_at,
@@ -172,6 +173,9 @@ function toCertificate(row: Api.Certificate): Certificate {
     scans: row.scans,
     displayStatus: row.display_status ?? row.status,
     legacyLabel: row.legacy_label ?? (row.is_legacy ? "Legacy, not verified" : null),
+    batchId: row.batch ?? "",
+    batchRef: row.batch_reference ?? "",
+    isSimulation: isSimulationCertificate(row),
   };
 }
 
@@ -203,6 +207,7 @@ function toNonConformity(row: Api.QualityNonConformity): NonConformity {
     status: row.status,
     detail: row.detail,
     capa: row.capa,
+    isSimulation: isSimulation(row),
   };
 }
 
