@@ -3,6 +3,7 @@ import * as React from "react";
 import { Loader2 } from "lucide-react";
 import { AuthShell } from "@/components/onboarding/ui";
 import { useApplicationContext } from "@/lib/onboarding/application";
+import { ParticipantApplicationFlow } from "@/components/onboarding/ParticipantApplicationFlow";
 import { CompanyApplication } from "@/components/onboarding/CompanyApplication";
 import { RegulatorAccessRequest } from "@/components/onboarding/RegulatorAccessRequest";
 import { IndependentQualityApplicationFlow } from "@/components/onboarding/IndependentQualityApplicationFlow";
@@ -15,6 +16,7 @@ import { QualityProfessionalApplicationFlow } from "@/components/onboarding/Qual
 import { useOnboarding } from "@/lib/onboarding/store";
 import { useSession } from "@/lib/session";
 import { siteTitle } from "@/lib/site-title";
+import { isStepSector } from "@/lib/onboarding/operator-fields";
 import { isMarketplaceHost } from "@/lib/hosts";
 
 export const Route = createFileRoute("/onboarding/application")({
@@ -54,6 +56,7 @@ function ApplicationPage() {
         startAtDocuments={step === "documents"}
       />
     );
+  if (role === "participant" && isStepSector(sector)) return <CompanyApplication sector={sector} />;
   if (sector === "finance") return <FinanceApplicationHandoff role={role} />;
   if (sector === "insurance" && (role === "participant" || role === "participant-member"))
     return <InsuranceApplicationHandoff joining={role === "participant-member"} />;
@@ -74,7 +77,7 @@ function ApplicationPage() {
   // Regulators ask for read-only access (BE-O5); an officer joins their agency by code.
   if (role === "regulator-org") return <RegulatorAccessRequest />;
   if (role === "regulator-officer") return <RegulatorApplicationFlow />;
-  if (role === "participant") return <CompanyApplication sector={sector} />;
+  if (role === "participant") return <ParticipantApplicationFlow />;
   if (sector === "quality") {
     if (role === "compliance-officer" || role === "laboratory-analyst")
       return <QualityProfessionalApplicationFlow />;

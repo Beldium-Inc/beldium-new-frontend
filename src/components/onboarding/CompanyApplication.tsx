@@ -13,20 +13,22 @@ import {
   type ParticipantApplication,
 } from "@/lib/api";
 import { chooseApplicationForm } from "@/lib/onboarding/company-application";
-import { isStepSector, type StepSector } from "@/lib/onboarding/operator-fields";
+import type { StepSector } from "@/lib/onboarding/operator-fields";
 import type { StepData } from "@/lib/onboarding/operator-steps";
-import type { VerticalSlug } from "@/lib/verticals";
 
 /**
- * The application of one of a sector's own companies. Exporters, processing
- * companies and warehouse operators get the eight steps once the API has them
- * switched on; everyone else, and every company until then, gets the form they
- * have today. A company that already started on one form stays on it.
+ * The application of an exporter, processing company or warehouse operator.
+ * They get the eight steps once the API has them switched on; until then every
+ * company gets the form it has today. A company that already started on one
+ * form stays on it.
  */
-export function CompanyApplication({ sector }: { sector: VerticalSlug | null }) {
+export function CompanyApplication({ sector }: { sector: StepSector }) {
   const signedIn = useHasTokens();
-  if (!signedIn || !isStepSector(sector)) return <ParticipantApplicationFlow />;
-  return <StepSectorApplication key={sector} sector={sector} />;
+  return signedIn ? (
+    <StepSectorApplication key={sector} sector={sector} />
+  ) : (
+    <ParticipantApplicationFlow />
+  );
 }
 
 type Steps = { application: ParticipantApplication | null; start: StepData };
