@@ -96,6 +96,8 @@ function navFor(
     items.splice(items.indexOf(allNav.samples), 0, allNav.batches);
   }
   const extra: NavItem[] = [];
+  // Every company that can be named in one has to be able to answer it.
+  if (!items.includes(allNav.ncr) && canDo("ncr_capa", "read")) extra.push(allNav.ncr);
   if (roleCodes.some((code) => ["QC", "CEO", "TL"].includes(code))) extra.push(allNav.approvals);
   if (canDo("audit_log", "read")) extra.push(allNav.audit);
   if (canDo("users_and_roles", "read")) extra.push(allNav.users);

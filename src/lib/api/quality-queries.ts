@@ -23,8 +23,10 @@ import {
   listQualityNonConformities,
   listSamples,
   raiseQualityNonConformity,
+  submitRootCause,
   registerSample,
   resolveRiskFlag,
+  reviewRootCause,
   revokeCertificate,
   setDocumentStatus,
   uploadQualityApplicationDocument,
@@ -394,6 +396,30 @@ export function useChangeNonConformitySeverity() {
   return useMutation({
     mutationFn: (input: { id: UUID; severity: QualityNonConformity["severity"]; reason: string }) =>
       changeNonConformitySeverity(input.id, { severity: input.severity, reason: input.reason }),
+    onSuccess: () => invalidateQuality(queryClient),
+  });
+}
+
+export function useSubmitRootCause() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { id: UUID; root_cause: string; corrective_action: string }) =>
+      submitRootCause(input.id, {
+        root_cause: input.root_cause,
+        corrective_action: input.corrective_action,
+      }),
+    onSuccess: () => invalidateQuality(queryClient),
+  });
+}
+
+export function useReviewRootCause() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { id: UUID; submissionId: UUID; accepted: boolean; reason: string }) =>
+      reviewRootCause(input.id, input.submissionId, {
+        accepted: input.accepted,
+        reason: input.reason,
+      }),
     onSuccess: () => invalidateQuality(queryClient),
   });
 }

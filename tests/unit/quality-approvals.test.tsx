@@ -9,6 +9,7 @@ import { readScreen } from "../support/quality-screen";
 const { ApprovalRow } = await import("../../src/shared/sectors/quality/approval-row");
 const { BatchRecord } = await import("../../src/shared/sectors/quality/batch-record");
 const { SeverityHistory } = await import("../../src/shared/sectors/quality/ncr-severity");
+const { RootCauses } = await import("../../src/shared/sectors/quality/root-cause");
 const { refusalLines } = await import("../../src/shared/sectors/quality/step-dialog");
 const { APPROVAL_TARGETS, approvalLabel, detailRows, findPending, isLowering } =
   await import("../../src/shared/sectors/quality/approval-rules");
@@ -256,6 +257,7 @@ const ncr: NonConformity = {
   isSimulation: false,
   myActions: [],
   severityChanges: [],
+  rootCauses: [],
 };
 
 test("only lowering a severity counts as lowering", () => {
@@ -275,4 +277,37 @@ test("severity can be changed only when the server offers it and nothing waits",
   const waiting = await read(open, [lowering]);
   expect(waiting).toContain("Waiting for second approval");
   expect(waiting).not.toContain("Change severity");
+});
+
+// --- root cause -------------------------------------------------------------------
+
+test("the root cause form shows only to the company the server offers it to", async () => {
+  const read = (row: NonConformity) => readScreen(<RootCauses ncr={row} />);
+  expect(await read(ncr)).not.toContain("Root cause");
+  expect(await read({ ...ncr, myActions: ["submit_root_cause"] })).toContain("Send the root cause");
+  expect(await read({ ...ncr, status: "closed", myActions: ["submit_root_cause"] })).not.toContain(
+    "Send the root cause",
+  );
+});
+
+test("every root cause stays listed, and only one that waits can be reviewed", async () => {
+  const sent = {
+    id: "s1",
+    root_cause: "Bag left open",
+    corrective_action: "New bags",
+    submitted_by: "S Person",
+    submitted_at: null,
+    accepted: false,
+    review_reason: "Say who checks the bags",
+    reviewed_by: "Q Person",
+  };
+  const second = { ...sent, id: "s2", root_cause: "No check", accepted: null, review_reason: "" };
+  const text = await readScreen(
+    <RootCauses ncr={{ ...ncr, myActions: ["review_root_cause"], rootCauses: [sent, second] }} />,
+  );
+  expect(text).toContain("Bag left open");
+  expect(text).toContain("Q Person: Say who checks the bags");
+  expect(text).toContain("No check");
+  expect(text.match(/ Review /g)).toHaveLength(1);
+  expect(text).not.toMatch(/undefined|null|\[object/);
 });

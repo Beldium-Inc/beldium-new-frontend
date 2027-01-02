@@ -4,7 +4,6 @@ import { toast } from "sonner";
 import { ApiError } from "@/lib/api/errors";
 import type * as Api from "@/lib/api/quality";
 import {
-  useAddCorrectiveAction,
   useAddCustodyEvent,
   useAdvanceCorrectiveAction,
   useAssignApplication,
@@ -36,7 +35,6 @@ import type {
   ApplicationStatus,
   BuyerSpec,
   Certificate,
-  CorrectiveAction,
   DocStatus,
   NonConformity,
   ResultVerdict,
@@ -211,6 +209,7 @@ function toNonConformity(row: Api.QualityNonConformity): NonConformity {
     isSimulation: isSimulation(row),
     myActions: row.my_actions ?? [],
     severityChanges: row.severity_changes ?? [],
+    rootCauses: row.root_causes ?? [],
   };
 }
 
@@ -308,7 +307,6 @@ interface Ctx {
     severity: NonConformity["severity"];
     detail: string;
   }) => Promise<boolean>;
-  addCorrectiveAction: (ncrId: string, action: Omit<CorrectiveAction, "id">) => Promise<boolean>;
   advanceCorrectiveAction: (ncrId: string, actionId: string) => Promise<boolean>;
   /** The reason is kept on the server record. Callers must confirm first. */
   closeNonConformity: (ncrId: string, reason: string) => Promise<boolean>;
@@ -386,7 +384,6 @@ export function BeldiumProvider({
   const issueCertificateFor = useIssueCertificate();
   const revokeCertificateFor = useRevokeCertificate();
   const raiseNonConformityFor = useRaiseNonConformity();
-  const addCorrectiveActionFor = useAddCorrectiveAction();
   const advanceCorrectiveActionFor = useAdvanceCorrectiveAction();
   const closeNonConformityFor = useCloseQualityNonConformity();
 
@@ -522,15 +519,6 @@ export function BeldiumProvider({
         (after) => after.status === "revoked" || after.display_status === "revoked",
       ),
     raiseNonConformity: (input) => runAction(() => raiseNonConformityFor.mutateAsync(input)),
-    addCorrectiveAction: (ncrId, action) =>
-      runAction(() =>
-        addCorrectiveActionFor.mutateAsync({
-          id: ncrId,
-          action: action.action,
-          owner: action.owner,
-          due: action.due,
-        }),
-      ),
     advanceCorrectiveAction: (ncrId, actionId) =>
       runAction(() => advanceCorrectiveActionFor.mutateAsync({ ncId: ncrId, actionId })),
     closeNonConformity: (ncrId, reason) =>

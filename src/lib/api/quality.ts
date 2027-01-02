@@ -308,6 +308,20 @@ export interface QualityNonConformity {
   /** The steps this person can take now, as on a batch. */
   my_actions?: string[];
   severity_changes?: SeverityChange[];
+  root_causes?: RootCauseSubmission[];
+}
+
+/** What the responsible party sent in. Each one is kept, and none is edited. */
+export interface RootCauseSubmission {
+  id: UUID;
+  root_cause: string;
+  corrective_action: string;
+  submitted_by: string;
+  submitted_at: string | null;
+  /** Null until Q&C accepts it or sends it back. */
+  accepted: boolean | null;
+  review_reason: string;
+  reviewed_by: string | null;
 }
 
 /** One change of severity. Lowering counts only once it is approved. */
@@ -569,6 +583,29 @@ export function changeNonConformitySeverity(
     method: "POST",
     body: input,
   });
+}
+
+/** Offered only when `my_actions` has `submit_root_cause`. */
+export function submitRootCause(
+  id: UUID,
+  input: { root_cause: string; corrective_action: string },
+): Promise<QualityNonConformity> {
+  return apiFetch<QualityNonConformity>(`${BASE}/non-conformities/${id}/root-cause/`, {
+    method: "POST",
+    body: input,
+  });
+}
+
+/** Offered only when `my_actions` has `review_root_cause`. */
+export function reviewRootCause(
+  id: UUID,
+  submissionId: UUID,
+  input: { accepted: boolean; reason: string },
+): Promise<QualityNonConformity> {
+  return apiFetch<QualityNonConformity>(
+    `${BASE}/non-conformities/${id}/root-cause/${submissionId}/review/`,
+    { method: "POST", body: input },
+  );
 }
 
 /** The reason is stored on the server with the closure. */
