@@ -5,6 +5,7 @@ import {
   addCustodyEvent,
   advanceCorrectiveAction,
   assignApplication,
+  changeNonConformitySeverity,
   closeQualityNonConformity,
   createTestRequest,
   decideQualityApplication,
@@ -384,6 +385,15 @@ export function useAdvanceCorrectiveAction() {
   return useMutation({
     mutationFn: (input: { ncId: UUID; actionId: UUID }) =>
       advanceCorrectiveAction(input.ncId, input.actionId),
+    onSuccess: () => invalidateQuality(queryClient),
+  });
+}
+
+export function useChangeNonConformitySeverity() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { id: UUID; severity: QualityNonConformity["severity"]; reason: string }) =>
+      changeNonConformitySeverity(input.id, { severity: input.severity, reason: input.reason }),
     onSuccess: () => invalidateQuality(queryClient),
   });
 }

@@ -18,6 +18,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { AppShell } from "@/shared/sectors/quality/shell";
+import { WAITING_TEXT } from "@/shared/sectors/quality/approval-rules";
+import {
+  PendingApprovalNote,
+  usePendingApprovals,
+} from "@/shared/sectors/quality/pending-approval";
 import { qualityRoleName } from "@/shared/sectors/quality/role-names";
 import { ReasonDialog } from "@/shared/sectors/quality/reason-dialog";
 import { useBeldium } from "@/shared/sectors/quality/store";
@@ -190,8 +195,9 @@ function AssignmentRow({ row }: { row: RoleAssignment }) {
         await decide.mutateAsync({ id: row.id, decision: "reject", reason });
         toast.success("Assignment rejected.");
       } else {
-        await end.mutateAsync({ id: row.id, reason });
-        toast.success("Assignment ended. Access is removed.");
+        const after = await end.mutateAsync({ id: row.id, reason });
+        if (after.status === "ended") toast.success("Assignment ended. Access is removed.");
+        else toast.info(WAITING_TEXT);
       }
       return true;
     } catch (error) {
@@ -201,6 +207,7 @@ function AssignmentRow({ row }: { row: RoleAssignment }) {
   };
 
   const pending = row.status === "pending_approval";
+  const pendingRemoval = usePendingApprovals()("partner_removal", row.id);
   return (
     <div className="flex flex-wrap items-start justify-between gap-3 px-6 py-4">
       <div className="min-w-0">
@@ -219,6 +226,11 @@ function AssignmentRow({ row }: { row: RoleAssignment }) {
             Reason: {row.end_reason || row.decision_reason}
           </p>
         ) : null}
+        {pendingRemoval ? (
+          <div className="mt-2">
+            <PendingApprovalNote request={pendingRemoval} />
+          </div>
+        ) : null}
       </div>
       <div className="flex gap-2">
         {pending && canDo("users_and_roles", "approve") ? (
@@ -231,7 +243,7 @@ function AssignmentRow({ row }: { row: RoleAssignment }) {
             </Button>
           </>
         ) : null}
-        {row.status === "active" && canDo("users_and_roles", "update") ? (
+        {row.status === "active" && !pendingRemoval && canDo("users_and_roles", "update") ? (
           <Button size="sm" variant="outline" onClick={() => setDialog("end")}>
             End
           </Button>

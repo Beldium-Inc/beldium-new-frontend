@@ -20,6 +20,13 @@ import { Label } from "@/components/ui/label";
  */
 export function refusalLines(error: unknown): string[] {
   if (!(error instanceof ApiError)) return ["That did not go through. Please try again."];
+  // One sentence each for the two refusals every second approval can meet.
+  if (error.code === "same_person") {
+    return ["You raised this, or it is about you, so someone else must decide it."];
+  }
+  if (error.code === "deputy_not_active") {
+    return ["The deputy can decide only while the approver is recorded as away."];
+  }
   const reasons = error.details?.["reasons"];
   if (Array.isArray(reasons) && reasons.length) return [error.message, ...reasons.map(String)];
   if (error.code === "evidence_incomplete") {

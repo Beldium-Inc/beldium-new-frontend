@@ -22,7 +22,9 @@ import {
   signOffSealReadings,
 } from "./batch-rules";
 import { BatchSteps, EvidenceReviewForm, EvidenceUploadForm, ReleaseHoldForm } from "./batch-steps";
+import { FailDisputePanel } from "./fail-dispute";
 import { HoldStatePill } from "./open-holds";
+import { PendingApprovalNote, usePendingApprovals } from "./pending-approval";
 import { SealTable } from "./seal-table";
 import { isSimulation } from "./simulation";
 import { SimulationBanner, SimulationPill } from "./simulation-mark";
@@ -71,6 +73,7 @@ export function BatchRecord({ batch }: { batch: Batch }) {
       <div className="mt-6 grid gap-6 xl:grid-cols-[1fr_360px]">
         <div className="space-y-6">
           <Holds batch={batch} />
+          <FailDisputePanel batch={batch} />
           <Decisions batch={batch} />
           <Certificate batch={batch} />
           <Evidence batch={batch} />
@@ -117,6 +120,7 @@ function StageTrack({ batch }: { batch: Batch }) {
 
 function Holds({ batch }: { batch: Batch }) {
   const [releasing, setReleasing] = React.useState<BatchHold | null>(null);
+  const pendingOn = usePendingApprovals();
   if (batch.holds.length === 0) return null;
   const canRelease = batch.my_actions.includes("release_hold");
   const now = new Date();
@@ -136,11 +140,15 @@ function Holds({ batch }: { batch: Batch }) {
                 <p className="mt-1 text-xs text-muted-foreground">
                   Released by {hold.released_by}: {hold.release_reason}
                 </p>
-              ) : null}
+              ) : (
+                <div className="mt-2">
+                  <PendingApprovalNote request={pendingOn("hold_release_escalated", hold.id)} />
+                </div>
+              )}
             </div>
             <div className="flex items-center gap-2">
               <HoldStatePill state={holdState(hold, now)} />
-              {canRelease && !hold.released ? (
+              {canRelease && !hold.released && !pendingOn("hold_release_escalated", hold.id) ? (
                 <Button size="sm" variant="outline" onClick={() => setReleasing(hold)}>
                   Release
                 </Button>

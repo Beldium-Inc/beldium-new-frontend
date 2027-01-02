@@ -15,14 +15,14 @@ import {
   type EvidenceEntry,
 } from "@/lib/api/quality-batches";
 import { useBatchStep } from "@/lib/api/quality-batch-queries";
-import { useQualitySettings, useRoleAssignments } from "@/lib/api/quality-admin-queries";
-import { useOrganisationDirectory } from "@/lib/api/queries";
-import type { OrganisationType } from "@/lib/api/types";
+import { useQualitySettings } from "@/lib/api/quality-admin-queries";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { WAITING_TEXT } from "./approval-rules";
 import { borderlineByHand, limitText, sealProblems, signOffSealReadings } from "./batch-rules";
+import { usePartnerOptions } from "./partner-options";
 import { isSimulation } from "./simulation";
 import { SimulationPill } from "./simulation-mark";
 import {
@@ -34,7 +34,6 @@ import {
   withPhoneTime,
   type Coordinates,
 } from "./step-dialog";
-import { useBeldium } from "./store";
 import { SealTable } from "./seal-table";
 
 type StepProps = { batch: Batch; onClose: () => void };
@@ -116,33 +115,6 @@ function announce(before: Batch, after: Batch, done: string) {
 }
 
 const holdWords = (hold: BatchHold) => `${hold.reason_label}. ${hold.detail}`;
-
-// --- choosing an organisation -----------------------------------------------------
-
-/**
- * Organisations that hold one of the Q&C roles. Q&C reads the role assignments,
- * which name exactly who is approved. Anyone else gets the register by type,
- * and the server refuses a company that is not approved.
- */
-function usePartnerOptions(role: "INS" | "SMP" | "LAB" | "LOG", type: OrganisationType | null) {
-  const { canDo } = useBeldium();
-  const assigned = useRoleAssignments(
-    { role_code: role, status: "active" },
-    canDo("users_and_roles", "read"),
-  );
-  const register = useOrganisationDirectory(
-    type ? { organisation_type: type, page_size: 100 } : {},
-    { enabled: type !== null },
-  );
-  const names = new Map<string, string>();
-  for (const row of assigned.data?.results ?? []) {
-    if (row.organisation_id) names.set(row.organisation_id, row.organisation_name);
-  }
-  for (const org of type ? (register.data?.results ?? []) : []) names.set(org.id, org.name);
-  return [...names]
-    .map(([value, label]) => ({ value, label }))
-    .sort((a, b) => a.label.localeCompare(b.label));
-}
 
 // --- forms -----------------------------------------------------------------------
 
@@ -767,7 +739,7 @@ export function ReleaseHoldForm({ batch, hold, onClose }: StepProps & { hold: Ba
         if (after.holds.find((row) => row.id === hold.id)?.released) {
           toast.success("HOLD released.");
         } else {
-          toast.info("Sent for second approval. The batch stays on HOLD until it is approved.");
+          toast.info(WAITING_TEXT);
         }
       }}
     >

@@ -1,3 +1,5 @@
+import type { SeverityChange } from "@/lib/api/quality";
+
 export type Role = "operator" | "partner" | "miner" | "buyer" | "regulator";
 
 export interface DemoUser {
@@ -222,4 +224,7 @@ export interface NonConformity {
   detail: string;
   capa: CorrectiveAction[];
   isSimulation: boolean;
+  /** Empty while the server does not say which steps are open to this person. */
+  myActions: string[];
+  severityChanges: SeverityChange[];
 }

@@ -302,6 +302,22 @@ export interface QualityNonConformity {
   capa: CorrectiveAction[];
   /** True when it was raised on a simulation batch. */
   is_simulation?: boolean;
+
+  // Not served yet, and no name is agreed. While they are missing, the screen
+  // works as it did before.
+  /** The steps this person can take now, as on a batch. */
+  my_actions?: string[];
+  severity_changes?: SeverityChange[];
+}
+
+/** One change of severity. Lowering counts only once it is approved. */
+export interface SeverityChange {
+  from: QualityNonConformity["severity"];
+  to: QualityNonConformity["severity"];
+  reason: string;
+  requested_by: string;
+  requested_at: string | null;
+  approved_by: string | null;
 }
 
 export interface QualityDashboard {
@@ -541,6 +557,17 @@ export function addCorrectiveAction(
 export function advanceCorrectiveAction(ncId: UUID, actionId: UUID): Promise<CorrectiveAction> {
   return apiFetch<CorrectiveAction>(`${BASE}/non-conformities/${ncId}/capa/${actionId}/advance/`, {
     method: "POST",
+  });
+}
+
+/** Offered only when `my_actions` has `change_severity`. */
+export function changeNonConformitySeverity(
+  id: UUID,
+  input: { severity: QualityNonConformity["severity"]; reason: string },
+): Promise<QualityNonConformity> {
+  return apiFetch<QualityNonConformity>(`${BASE}/non-conformities/${id}/severity/`, {
+    method: "POST",
+    body: input,
   });
 }
 

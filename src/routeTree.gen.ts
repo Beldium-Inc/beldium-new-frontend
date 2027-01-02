@@ -120,6 +120,7 @@ import { Route as ProcessingTeamRouteImport } from './routes/processing.team'
 import { Route as ProcessingTraceabilityRouteImport } from './routes/processing.traceability'
 import { Route as ProcessingVerificationRouteImport } from './routes/processing.verification'
 import { Route as QualityIndexRouteImport } from './routes/quality.index'
+import { Route as QualityApprovalsRouteImport } from './routes/quality.approvals'
 import { Route as QualityAuditRouteImport } from './routes/quality.audit'
 import { Route as QualityDashboardRouteImport } from './routes/quality.dashboard'
 import { Route as QualityNonconformitiesRouteImport } from './routes/quality.nonconformities'
@@ -884,6 +885,11 @@ const ProcessingVerificationRoute = ProcessingVerificationRouteImport.update({
 const QualityIndexRoute = QualityIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => QualityRoute,
+} as any)
+const QualityApprovalsRoute = QualityApprovalsRouteImport.update({
+  id: '/approvals',
+  path: '/approvals',
   getParentRoute: () => QualityRoute,
 } as any)
 const QualityAuditRoute = QualityAuditRouteImport.update({
@@ -2165,6 +2171,7 @@ export interface FileRoutesByFullPath {
   '/processing/team': typeof ProcessingTeamRoute
   '/processing/traceability': typeof ProcessingTraceabilityRoute
   '/processing/verification': typeof ProcessingVerificationRoute
+  '/quality/approvals': typeof QualityApprovalsRoute
   '/quality/audit': typeof QualityAuditRoute
   '/quality/dashboard': typeof QualityDashboardRoute
   '/quality/nonconformities': typeof QualityNonconformitiesRoute
@@ -2473,6 +2480,7 @@ export interface FileRoutesByTo {
   '/processing/team': typeof ProcessingTeamRoute
   '/processing/traceability': typeof ProcessingTraceabilityRoute
   '/processing/verification': typeof ProcessingVerificationRoute
+  '/quality/approvals': typeof QualityApprovalsRoute
   '/quality/audit': typeof QualityAuditRoute
   '/quality/dashboard': typeof QualityDashboardRoute
   '/quality/nonconformities': typeof QualityNonconformitiesRoute
@@ -2794,6 +2802,7 @@ export interface FileRoutesById {
   '/processing/team': typeof ProcessingTeamRoute
   '/processing/traceability': typeof ProcessingTraceabilityRoute
   '/processing/verification': typeof ProcessingVerificationRoute
+  '/quality/approvals': typeof QualityApprovalsRoute
   '/quality/audit': typeof QualityAuditRoute
   '/quality/dashboard': typeof QualityDashboardRoute
   '/quality/nonconformities': typeof QualityNonconformitiesRoute
@@ -3116,6 +3125,7 @@ export interface FileRouteTypes {
     | '/processing/team'
     | '/processing/traceability'
     | '/processing/verification'
+    | '/quality/approvals'
     | '/quality/audit'
     | '/quality/dashboard'
     | '/quality/nonconformities'
@@ -3424,6 +3434,7 @@ export interface FileRouteTypes {
     | '/processing/team'
     | '/processing/traceability'
     | '/processing/verification'
+    | '/quality/approvals'
     | '/quality/audit'
     | '/quality/dashboard'
     | '/quality/nonconformities'
@@ -3744,6 +3755,7 @@ export interface FileRouteTypes {
     | '/processing/team'
     | '/processing/traceability'
     | '/processing/verification'
+    | '/quality/approvals'
     | '/quality/audit'
     | '/quality/dashboard'
     | '/quality/nonconformities'
@@ -4763,6 +4775,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/quality/'
       preLoaderRoute: typeof QualityIndexRouteImport
+      parentRoute: typeof QualityRoute
+    }
+    '/quality/approvals': {
+      id: '/quality/approvals'
+      path: '/approvals'
+      fullPath: '/quality/approvals'
+      preLoaderRoute: typeof QualityApprovalsRouteImport
       parentRoute: typeof QualityRoute
     }
     '/quality/audit': {
@@ -6850,6 +6869,7 @@ const ProcessingRouteWithChildren = ProcessingRoute._addFileChildren(
 )
 
 interface QualityRouteChildren {
+  QualityApprovalsRoute: typeof QualityApprovalsRoute
   QualityAuditRoute: typeof QualityAuditRoute
   QualityDashboardRoute: typeof QualityDashboardRoute
   QualityNonconformitiesRoute: typeof QualityNonconformitiesRoute
@@ -6871,6 +6891,7 @@ interface QualityRouteChildren {
 }
 
 const QualityRouteChildren: QualityRouteChildren = {
+  QualityApprovalsRoute: QualityApprovalsRoute,
   QualityAuditRoute: QualityAuditRoute,
   QualityDashboardRoute: QualityDashboardRoute,
   QualityNonconformitiesRoute: QualityNonconformitiesRoute,

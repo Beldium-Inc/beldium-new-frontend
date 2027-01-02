@@ -12,6 +12,10 @@ import {
   Surface,
 } from "@/shared/sectors/quality/ui";
 import { useBeldium } from "@/shared/sectors/quality/store";
+import {
+  PendingApprovalNote,
+  usePendingApprovals,
+} from "@/shared/sectors/quality/pending-approval";
 import { usePendingActions } from "@/shared/sectors/quality/pending-actions";
 import { SimulationBanner, SimulationPill } from "@/shared/sectors/quality/simulation-mark";
 import { ReasonDialog } from "@/shared/sectors/quality/reason-dialog";
@@ -45,6 +49,7 @@ function CertificateDetail() {
   const actions = usePendingActions();
   const [revokeOpen, setRevokeOpen] = React.useState(false);
   const cert = state.certificates.find((c) => c.id === id);
+  const pendingRevocation = usePendingApprovals()("certificate_revocation", id);
 
   if (!cert) {
     return (
@@ -55,7 +60,7 @@ function CertificateDetail() {
   }
 
   const sample = state.samples.find((s) => s.ref === cert.sampleRef);
-  const canRevoke = can.decide;
+  const canRevoke = can.decide && !pendingRevocation;
   const genuine = cert.status === "active" && !cert.isSimulation;
 
   return (
@@ -67,6 +72,11 @@ function CertificateDetail() {
         <ArrowLeft className="size-4" /> Back to certificates
       </Link>
 
+      {pendingRevocation ? (
+        <div className="mb-4">
+          <PendingApprovalNote request={pendingRevocation} />
+        </div>
+      ) : null}
       {cert.isSimulation ? (
         <SimulationBanner>
           Not a valid certificate. It was made to test the platform, and the public check says so.
@@ -107,7 +117,7 @@ function CertificateDetail() {
                   confirmLabel="Revoke certificate"
                   busy={actions.isBusy(`revoke:${cert.id}`)}
                   onConfirm={(reason) =>
-                    actions.run(
+                    actions.runOutcome(
                       `revoke:${cert.id}`,
                       () => revokeCertificate(cert.id, reason),
                       "Certificate revoked",

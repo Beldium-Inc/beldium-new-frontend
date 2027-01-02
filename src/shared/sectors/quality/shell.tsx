@@ -3,6 +3,7 @@ import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
   Archive,
   Boxes,
+  CheckCheck,
   Layers,
   ChevronsLeft,
   ChevronsRight,
@@ -32,6 +33,7 @@ type AppPath =
   | "/quality/dashboard"
   | "/quality/applications"
   | "/quality/batches"
+  | "/quality/approvals"
   | "/quality/samples"
   | "/quality/certificates"
   | "/quality/nonconformities"
@@ -60,6 +62,7 @@ const allNav = {
   samples: { to: "/quality/samples", label: "Samples & chain", icon: Boxes },
   certificates: { to: "/quality/certificates", label: "Certificates", icon: FileBadge2 },
   ncr: { to: "/quality/nonconformities", label: "Non-conformities", icon: ShieldAlert },
+  approvals: { to: "/quality/approvals", label: "Approvals", icon: CheckCheck },
   audit: { to: "/quality/audit", label: "Audit trail", icon: ScrollText },
   vault: { to: "/quality/vault", label: "Document vault", icon: Archive },
   organisation: { to: "/quality/organisation", label: "Organisation profile", icon: Building2 },
@@ -93,6 +96,7 @@ function navFor(
     items.splice(items.indexOf(allNav.samples), 0, allNav.batches);
   }
   const extra: NavItem[] = [];
+  if (roleCodes.some((code) => ["QC", "CEO", "TL"].includes(code))) extra.push(allNav.approvals);
   if (canDo("audit_log", "read")) extra.push(allNav.audit);
   if (canDo("users_and_roles", "read")) extra.push(allNav.users);
   if (roleCodes.some((code) => ["QC", "CEO", "TL"].includes(code))) extra.push(allNav.settings);

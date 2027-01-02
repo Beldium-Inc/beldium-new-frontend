@@ -1,43 +1,13 @@
 import { expect, test } from "bun:test";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import {
-  createMemoryHistory,
-  createRootRoute,
-  createRouter,
-  RouterProvider,
-} from "@tanstack/react-router";
-import { renderToString } from "react-dom/server";
 
 import { ApiError } from "../../src/lib/api/errors";
 import type { Batch } from "../../src/lib/api/quality-batches";
+import { readScreen } from "../support/quality-screen";
 
-// vite.config.ts writes these into a build, and the screens read them on load.
-Object.assign(globalThis, {
-  __DEPLOY_TARGET__: "hubs",
-  __DEPLOY_ENV__: "production",
-  __API_FORWARDER__: false,
-  __STAFF_STEP_UP__: false,
-});
 const { BatchRecord } = await import("../../src/shared/sectors/quality/batch-record");
 const { refusalLines } = await import("../../src/shared/sectors/quality/step-dialog");
 
-/** The text a person would read on a batch page. */
-async function read(batch: Batch): Promise<string> {
-  const rootRoute = createRootRoute({ component: () => <BatchRecord batch={batch} /> });
-  const router = createRouter({
-    routeTree: rootRoute,
-    history: createMemoryHistory({ initialEntries: ["/"] }),
-  });
-  await router.load();
-  return renderToString(
-    <QueryClientProvider client={new QueryClient()}>
-      <RouterProvider router={router as never} />
-    </QueryClientProvider>,
-  )
-    .replace(/<!-- -->/g, "")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/\s+/g, " ");
-}
+const read = (batch: Batch) => readScreen(<BatchRecord batch={batch} />);
 
 /** Shaped like the answer the API gives today: no simulation mark anywhere. */
 const certified: Batch = {

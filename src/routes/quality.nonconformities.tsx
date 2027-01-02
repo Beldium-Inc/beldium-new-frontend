@@ -16,6 +16,7 @@ import { useBeldium } from "@/shared/sectors/quality/store";
 import { realOnly } from "@/shared/sectors/quality/simulation";
 import { SimulationPill } from "@/shared/sectors/quality/simulation-mark";
 import { usePendingActions } from "@/shared/sectors/quality/pending-actions";
+import { SeverityHistory } from "@/shared/sectors/quality/ncr-severity";
 import { ReasonDialog } from "@/shared/sectors/quality/reason-dialog";
 import type { NonConformity } from "@/shared/sectors/quality/types";
 
@@ -201,6 +202,7 @@ function NonConformitiesPage() {
               />
               <div className="px-6 py-5">
                 <p className="text-sm text-muted-foreground">{n.detail}</p>
+                <SeverityHistory ncr={n} />
 
                 <p className="mt-5 text-xs font-semibold tracking-wide text-navy uppercase">
                   Corrective &amp; preventive actions

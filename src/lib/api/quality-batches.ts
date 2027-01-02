@@ -28,7 +28,12 @@ export type BatchAction =
   | "upload_evidence"
   | "review_evidence"
   | "sign_off_evidence"
-  | "issue_certificate";
+  | "issue_certificate"
+  // Proposed names for the FAIL dispute. No server sends them yet.
+  | "dispute_fail"
+  | "review_dispute"
+  | "order_retest"
+  | "record_committee_decision";
 
 export type DecisionOutcome = "PASS" | "BORDERLINE" | "FAIL";
 
@@ -216,6 +221,34 @@ export interface BatchCertificate extends SimulationMark {
   status: "active" | "revoked" | "draft";
 }
 
+/**
+ * A supplier's dispute of a FAIL. Not served yet, and no name here is agreed:
+ * while a batch comes without `dispute`, the page shows nothing about one.
+ */
+export interface FailDispute extends SimulationMark {
+  window_closes_at: string | null;
+  locked_at: string | null;
+  /** Null until the supplier disputes the result. */
+  raised: { reason: string; by: string; at: string } | null;
+  review: { has_grounds: boolean; note: string; by: string; at: string } | null;
+  retest: {
+    laboratory: string;
+    ordered_at: string;
+    /** Null until the second laboratory reports. */
+    confirms_fail: boolean | null;
+    reported_at: string | null;
+  } | null;
+  committee: {
+    decide_by: string | null;
+    outcome: CommitteeOutcome | null;
+    note: string;
+    recorded_by: string | null;
+    recorded_at: string | null;
+  } | null;
+}
+
+export type CommitteeOutcome = "uphold" | "overrule" | "resample";
+
 /** A row in the batch list. Sections a role may not read are left out. */
 export interface BatchSummary extends SimulationMark {
   id: UUID;
@@ -255,6 +288,7 @@ export interface Batch extends BatchSummary {
   decisions?: BatchDecision[];
   evidence?: BatchEvidence;
   certificate?: BatchCertificate | null;
+  dispute?: FailDispute | null;
 }
 
 export type BatchQuery = { page?: number; page_size?: number; stage?: BatchStage | "" };
@@ -316,6 +350,10 @@ export interface BatchStepInput {
   holds: { detail: string };
   "evidence-sign-off": Record<string, never>;
   certificate: Record<string, never>;
+  dispute: { reason: string };
+  "dispute/review": { has_grounds: boolean; note: string };
+  "dispute/retest": { laboratory_id: UUID };
+  "dispute/committee-decision": { outcome: CommitteeOutcome; note: string };
 }
 
 export type BatchStep = keyof BatchStepInput;
