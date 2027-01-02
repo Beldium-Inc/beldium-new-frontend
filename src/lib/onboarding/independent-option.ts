@@ -11,18 +11,32 @@ export const INDEPENDENT_QUALITY: OnboardingOption = {
   note: "Individual",
 };
 
+/** One person who reviews a sector's applicants, with no compliance firm behind them. */
+export const INDEPENDENT_REVIEWER: OnboardingOption = {
+  key: "independent",
+  kind: "register",
+  label: "Register as an independent compliance professional",
+  description:
+    "You review applicants for yourself, not for a compliance firm. You don't need a CAC number or a join code.",
+  role: "independent",
+  note: "Individual",
+};
+
 /**
- * The individual option as the Quality & Control site words it, placed straight
- * after the company one so a person does not start the company form by mistake.
- * The server still decides whether the option is offered and whether
- * applications are open.
+ * The individual option in this site's own words, placed straight after the
+ * company one so a person does not start the company form by mistake. The
+ * server still decides whether the option is offered and whether applications
+ * are open.
  */
-export function withIndependentOption(options: OnboardingOption[]): OnboardingOption[] {
+export function withIndependentOption(
+  options: OnboardingOption[],
+  wording: OnboardingOption = INDEPENDENT_QUALITY,
+): OnboardingOption[] {
   const offered = options.find((o) => o.role === "independent");
   if (!offered) return options;
   const open = offered.accepting_applications === true;
   const individual: OnboardingOption = {
-    ...INDEPENDENT_QUALITY,
+    ...wording,
     note: open ? "Individual" : "Individual · applications not open yet",
     accepting_applications: open,
   };

@@ -11,7 +11,11 @@ import { useQuery } from "@tanstack/react-query";
 import { apiFetch } from "../api/client";
 import { useHasTokens } from "../api/queries";
 import type { VerticalSlug } from "../verticals";
-import { INDEPENDENT_QUALITY, withIndependentOption } from "./independent-option";
+import {
+  INDEPENDENT_QUALITY,
+  INDEPENDENT_REVIEWER,
+  withIndependentOption,
+} from "./independent-option";
 import type { OnboardingRole, OrgPath } from "./types";
 import {
   isExportHost,
@@ -42,7 +46,7 @@ export interface OnboardingOption {
   note?: string;
   /**
    * Whether the API can take this kind of application yet. Only read for the
-   * independent sampler and inspector option: anything but true keeps it shut.
+   * individual options: anything but true keeps them shut.
    */
   accepting_applications?: boolean;
 }
@@ -116,14 +120,7 @@ function partnerSide(sectorName: string, extra: OnboardingOption[] = []): Onboar
         note: "Staff until your admin changes your role",
       },
       REGULATORY,
-      {
-        key: "independent",
-        kind: "specific",
-        label: "Independent compliance professional",
-        description: "An individual who takes review assignments without belonging to a firm.",
-        role: "independent",
-        note: "Individual",
-      },
+      INDEPENDENT_REVIEWER,
       REGULATOR_OFFICER,
       ...extra,
     ],
@@ -529,7 +526,12 @@ function forThisSite(
       options: withIndependentOption(d.options.filter((o) => !REGULATOR_ROLES.includes(o.role))),
     }));
   }
-  if (sector !== "quality") return dashboards;
+  if (sector !== "quality") {
+    return dashboards.map((d) => ({
+      ...d,
+      options: withIndependentOption(d.options, INDEPENDENT_REVIEWER),
+    }));
+  }
   const options = dashboards
     .flatMap((d) => d.options)
     .filter((o) => REGULATOR_ROLES.includes(o.role));

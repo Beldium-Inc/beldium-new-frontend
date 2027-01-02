@@ -101,9 +101,6 @@ export function AuthShell({
         <p className="mt-8 text-center text-[11px] text-muted-foreground">
           Accounts, email and phone verification, the organisation register, the compliance and
           company applications and regulator access requests are live.
-          {/* Quality & Control says on the page itself whether individuals can apply yet. */}
-          {!isQcHost() &&
-            " The independent-professional application is still simulated in your browser."}
         </p>
       </div>
     </div>

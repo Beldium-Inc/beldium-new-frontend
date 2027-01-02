@@ -8,10 +8,10 @@ import { RegulatorAccessRequest } from "@/components/onboarding/RegulatorAccessR
 import { IndependentQualityApplicationFlow } from "@/components/onboarding/IndependentQualityApplicationFlow";
 import { LogisticsCompanyApplicationFlow } from "@/components/onboarding/LogisticsCompanyApplicationFlow";
 import { OrgApplicationFlow } from "@/components/onboarding/OrgApplicationFlow";
-import { RegulatorApplicationFlow } from "@/components/onboarding/RegulatorApplicationFlow";
-import { ProfessionalApplicationFlow } from "@/components/onboarding/ProfessionalApplicationFlow";
+import { IndependentReviewerApplicationFlow } from "@/components/onboarding/IndependentReviewerApplicationFlow";
 import { QualityOrgApplicationFlow } from "@/components/onboarding/QualityOrgApplicationFlow";
 import { QualityProfessionalApplicationFlow } from "@/components/onboarding/QualityProfessionalApplicationFlow";
+import { reviewerSector } from "@/lib/onboarding/independent-reviewer";
 import { useOnboarding } from "@/lib/onboarding/store";
 import { useSession } from "@/lib/session";
 import { siteTitle } from "@/lib/site-title";
@@ -65,15 +65,17 @@ function ApplicationPage() {
     (role === "participant" || role === "participant-member")
   )
     return <MarketplaceApplicationHandoff joining={role === "participant-member"} />;
-  if (role === "independent")
-    return sector === "quality" ? (
-      <IndependentQualityApplicationFlow />
-    ) : (
-      <ProfessionalApplicationFlow />
-    );
-  // Regulators ask for read-only access (BE-O5); an officer joins their agency by code.
+  if (role === "independent") {
+    if (sector === "quality") return <IndependentQualityApplicationFlow />;
+    const reviews = reviewerSector(sector);
+    // No other sector takes individuals, so let them choose again.
+    if (!reviews) return <Navigate to="/onboarding/role" replace />;
+    return <IndependentReviewerApplicationFlow sector={reviews} />;
+  }
+  // Regulators ask for read-only access (BE-O5). An officer has no application:
+  // they join their agency with its code, and its administrator approves them.
   if (role === "regulator-org") return <RegulatorAccessRequest />;
-  if (role === "regulator-officer") return <RegulatorApplicationFlow />;
+  if (role === "regulator-officer") return <Navigate to="/onboarding/join" replace />;
   if (role === "participant") return <ParticipantApplicationFlow />;
   if (sector === "quality") {
     if (role === "compliance-officer" || role === "laboratory-analyst")

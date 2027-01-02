@@ -104,48 +104,14 @@ export interface InspectionCapability {
   averageTurnaround: string;
 }
 
+/**
+ * What is left of the old form for individuals, which kept every answer in the
+ * browser and sent nothing: the reference it made up, so the person can be told
+ * that it never reached Beldium.
+ */
 export interface ProfessionalApplication {
   ref: string;
   fullName: string;
-  phone: string;
-  email: string;
-  address: string;
-  state: string;
-  country: string;
-  idType: string;
-  idNumber: string;
-  jobTitle: string;
-  profession: string;
-  employmentStatus: string;
-  yearsMining: string;
-  yearsCompliance: string;
-  summary: string;
-  highestQualification: string;
-  institution: string;
-  fieldOfStudy: string;
-  certifications: string;
-  memberships: string;
-  registrationNumber: string;
-  issueDate: string;
-  expiryDate: string;
-  reviewCapabilities: string[];
-  lithiumYears: string;
-  lithiumReviewExperience: string;
-  lithiumInspectionExperience: string;
-  lithiumProjects: string;
-  statesCovered: string[];
-  availableForInspection: boolean;
-  mobilisationTime: string;
-  canCaptureGps: boolean;
-  canCapturePhotos: boolean;
-  canCaptureVideo: boolean;
-  canVerifyCoordinates: boolean;
-  canReviewSiteDocuments: boolean;
-  samplingExperience: boolean;
-  canSubmitDigitalReports: boolean;
-  independence: Record<string, boolean | null>;
-  independenceDisclosure: string;
-  declarations: Record<string, boolean>;
 }
 
 export interface ConflictDeclaration {
