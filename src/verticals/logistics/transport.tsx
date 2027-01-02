@@ -1,7 +1,9 @@
 // Trip oversight for the compliance desk and regulators: the list of
 // movements across logistics companies and one movement in full, with its
-// cargo, deliveries and incidents. Read only here: partners run trips in the
-// Logistics Portal. The regulator gets the same screens without actions.
+// cargo, checks, deliveries and incidents. Partners run trips in the Logistics
+// Portal; the desk only puts a trip on HOLD, releases it, or confirms receipt
+// for a receiver who is not on Beldium. The regulator gets the same screens
+// without actions.
 
 import { Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
@@ -10,6 +12,7 @@ import {
   CheckCircle2,
   Circle,
   MapPin,
+  OctagonAlert,
   Search,
   Truck,
   AlertTriangle,
@@ -30,6 +33,7 @@ import {
   INCIDENT_STATUS_LABEL,
   MOVEMENT_STAGES,
   MOVEMENT_STATUS_LABEL,
+  checksServed,
   useDeliveries,
   useIncidents,
   useMovement,
@@ -39,6 +43,7 @@ import {
 } from "@/lib/api/logistics-operations";
 import { cn } from "@/lib/utils";
 import { KeyValue, PageHeader, Panel, Pill, StatCard } from "./bits";
+import { TripChecks, TripHold } from "./trip-checks";
 
 const STATUS_TONE: Record<MovementStatus, string> = {
   scheduled: "neutral",
@@ -91,14 +96,18 @@ export function MovementList({
   const movements = useMovements();
   const companyName = useCompanyName();
   const [search, setSearch] = useState("");
-  const [status, setStatus] = useState<MovementStatus | "all" | "active">("active");
+  const [status, setStatus] = useState<MovementStatus | "all" | "active" | "on_hold">("active");
 
   const all = movements.data?.results ?? [];
   const q = search.trim().toLowerCase();
   const rows = all.filter(
     (m) =>
       (status === "all" ||
-        (status === "active" ? ACTIVE.includes(m.status) : m.status === status)) &&
+        (status === "active"
+          ? ACTIVE.includes(m.status)
+          : status === "on_hold"
+            ? m.on_hold === true
+            : m.status === status)) &&
       (!q ||
         [
           m.reference,
@@ -113,6 +122,9 @@ export function MovementList({
         ].some((h) => h.toLowerCase().includes(q))),
   );
   const count = (s: MovementStatus) => all.filter((m) => m.status === s).length;
+  // Shown once the backend serves the checks, so a missing field never reads as "0 held".
+  const checks = all.some(checksServed);
+  const held = all.filter((m) => m.on_hold).length;
   const now = Date.now();
   const late = all.filter(
     (m) => ACTIVE.includes(m.status) && m.eta_at && Date.parse(m.eta_at) < now,
@@ -124,7 +136,22 @@ export function MovementList({
         title="Transport oversight"
         description="Mineral movements across logistics companies: who is carrying what, where it is and whether it arrived as expected."
       />
-      <div className="mb-5 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div
+        className={cn(
+          "mb-5 grid gap-3 sm:grid-cols-2",
+          checks ? "lg:grid-cols-3 xl:grid-cols-5" : "xl:grid-cols-4",
+        )}
+      >
+        {checks && (
+          <StatCard
+            label="On HOLD"
+            value={held}
+            icon={OctagonAlert}
+            tone={held ? "danger" : "success"}
+            active={status === "on_hold"}
+            onClick={() => setStatus(status === "on_hold" ? "active" : "on_hold")}
+          />
+        )}
         <StatCard
           label="On the road"
           value={count("in_transit") + count("loading")}
@@ -153,6 +180,7 @@ export function MovementList({
           <SelectContent>
             <SelectItem value="active">Active trips</SelectItem>
             <SelectItem value="all">All trips</SelectItem>
+            {checks && <SelectItem value="on_hold">On HOLD</SelectItem>}
             {Object.entries(MOVEMENT_STATUS_LABEL).map(([value, label]) => (
               <SelectItem key={value} value={value}>
                 {label}
@@ -220,7 +248,10 @@ export function MovementList({
                       <p className="text-muted-foreground">ETA {fmtDateTime(m.eta_at)}</p>
                     </td>
                     <td className="px-4 py-3">
-                      <Pill tone={STATUS_TONE[m.status]}>{MOVEMENT_STATUS_LABEL[m.status]}</Pill>
+                      <span className="flex flex-wrap gap-1.5">
+                        {m.on_hold && <Pill tone="danger">On HOLD</Pill>}
+                        <Pill tone={STATUS_TONE[m.status]}>{MOVEMENT_STATUS_LABEL[m.status]}</Pill>
+                      </span>
                     </td>
                   </tr>
                 ))}
@@ -294,19 +325,26 @@ export function MovementDetail({
   const weighbridge = cargoField(m, "weighbridge_ticket", "weighbridge");
   const loaded = cargoField(m, "loaded_quantity");
   const hasGps = m.last_latitude && m.last_longitude;
+  const checks = checksServed(m);
 
   return (
     <>
       <PageHeader
         title={`Movement ${m.reference}`}
         description={`${companyName(m.company)} · ${m.mineral || "Cargo"} from ${m.origin} to ${m.destination}`}
-        actions={<Pill tone={STATUS_TONE[m.status]}>{MOVEMENT_STATUS_LABEL[m.status]}</Pill>}
+        actions={
+          <>
+            {m.on_hold && <Pill tone="danger">On HOLD</Pill>}
+            <Pill tone={STATUS_TONE[m.status]}>{MOVEMENT_STATUS_LABEL[m.status]}</Pill>
+          </>
+        }
       />
       {readOnly && (
         <p className="mb-4 text-xs text-muted-foreground">
           Read-only oversight view. Trips are run by the carrier in the Logistics Portal.
         </p>
       )}
+      <TripHold movement={m} readOnly={readOnly} />
       <Panel title="Progress" className="mb-4">
         <StageStrip status={m.status} />
         <p className="mt-3 text-xs text-muted-foreground">
@@ -323,9 +361,14 @@ export function MovementDetail({
                 label: "Declared quantity",
                 value: m.quantity_display || `${m.quantity} ${m.quantity_unit}`,
               },
-              { label: "Loaded quantity", value: loaded ?? "Not recorded" },
-              { label: "Seal number", value: seal ?? "Not recorded" },
-              { label: "Weighbridge ticket", value: weighbridge ?? "Not recorded" },
+              // The seal and weights panel below replaces these once it is served.
+              ...(checks
+                ? []
+                : [
+                    { label: "Loaded quantity", value: loaded ?? "Not recorded" },
+                    { label: "Seal number", value: seal ?? "Not recorded" },
+                    { label: "Weighbridge ticket", value: weighbridge ?? "Not recorded" },
+                  ]),
               { label: "Batch", value: m.batch_id || "—" },
               { label: "Miner", value: m.miner || "—" },
               { label: "Buyer", value: m.buyer || "—" },
@@ -364,6 +407,20 @@ export function MovementDetail({
           />
         </Panel>
       </div>
+      {checks ? (
+        <TripChecks
+          movement={m}
+          delivery={deliveries.data?.results[0] ?? null}
+          readOnly={readOnly}
+        />
+      ) : (
+        <Panel title="Seal, weights, HOLD and receipt" className="mt-4">
+          <p className="text-sm text-muted-foreground">
+            These checks are not switched on yet, so no trip can be put on HOLD here. You can try
+            them on the practice trip in the Logistics Hub.
+          </p>
+        </Panel>
+      )}
       <Panel
         title="Deliveries"
         description="What the receiver recorded on arrival"

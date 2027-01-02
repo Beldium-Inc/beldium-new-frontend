@@ -6,21 +6,31 @@ import {
   assignMovement,
   completeActionItem,
   completeDelivery,
+  confirmReceipt,
   fetchOperationsDashboard,
   getMovement,
   getTransaction,
   getTransportRequest,
+  listAssignments,
+  listHolds,
+  listWeighings,
   markEventRead,
+  raiseHold,
+  recordWeighing,
+  releaseHold,
   reportIncident,
   resolveIncident,
   setMovementStatus,
   updateFinding,
   uploadOperationsDocument,
   type ComplianceFindingStatus,
+  type ConfirmReceiptInput,
   type MovementStatusInput,
   type NewIncidentInput,
   type NewOperationsDocumentInput,
+  type NewWeighingInput,
   type OpsListQuery,
+  type RaisedHoldReason,
 } from "./operations";
 import { useHasTokens } from "./queries";
 import type { Paginated, UUID } from "./types";
@@ -98,8 +108,58 @@ export const useAcceptTransportRequest = () =>
   useOpsMutation((id: UUID) => acceptTransportRequest(id));
 
 export const useAssignMovement = () =>
-  useOpsMutation((input: { id: UUID; vehicle?: UUID | undefined; driver?: UUID | undefined }) =>
-    assignMovement(input.id, { vehicle: input.vehicle, driver: input.driver }),
+  useOpsMutation(
+    (input: {
+      id: UUID;
+      vehicle?: UUID | undefined;
+      driver?: UUID | undefined;
+      reason?: string | undefined;
+    }) =>
+      assignMovement(input.id, {
+        vehicle: input.vehicle,
+        driver: input.driver,
+        ...(input.reason ? { reason: input.reason } : {}),
+      }),
+  );
+
+/** The trip's full check record. Asked for only once the backend serves the checks. */
+export function useMovementCheckRecord(id: UUID, enabled: boolean) {
+  const holds = useQuery({
+    queryKey: opsKeys.detail("movement-holds", id),
+    queryFn: () => listHolds(id),
+    enabled,
+  });
+  const weighings = useQuery({
+    queryKey: opsKeys.detail("movement-weighings", id),
+    queryFn: () => listWeighings(id),
+    enabled,
+  });
+  const assignments = useQuery({
+    queryKey: opsKeys.detail("movement-assignments", id),
+    queryFn: () => listAssignments(id),
+    enabled,
+  });
+  return { holds, weighings, assignments };
+}
+
+export const useRaiseHold = () =>
+  useOpsMutation((input: { id: UUID; reason: RaisedHoldReason; detail: string }) =>
+    raiseHold(input.id, { reason: input.reason, detail: input.detail }),
+  );
+
+export const useReleaseHold = () =>
+  useOpsMutation((input: { id: UUID; holdId: UUID; reason: string }) =>
+    releaseHold(input.id, input.holdId, input.reason),
+  );
+
+export const useRecordWeighing = () =>
+  useOpsMutation((input: { id: UUID; weighing: NewWeighingInput }) =>
+    recordWeighing(input.id, input.weighing),
+  );
+
+export const useConfirmReceipt = () =>
+  useOpsMutation((input: { id: UUID; receipt: ConfirmReceiptInput }) =>
+    confirmReceipt(input.id, input.receipt),
   );
 
 export const useSetMovementStatus = () =>

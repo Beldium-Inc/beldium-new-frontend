@@ -31,6 +31,9 @@ function DeliveriesPage() {
   const list = useListQuery();
   const deliveries = useOpsList("deliveries", listDeliveries, list.query);
   const [completing, setCompleting] = useState<Delivery | null>(null);
+  // Once the receiver confirms, this page only records the haulier's handover.
+  const receiptServed = (d: Delivery) => d.receipt !== undefined;
+  const served = (deliveries.data?.results ?? []).some(receiptServed);
 
   const columns: Column<Delivery>[] = [
     { header: "Delivery", cell: (d) => <span className="font-medium">{d.reference}</span> },
@@ -66,9 +69,10 @@ function DeliveriesPage() {
     {
       header: "",
       cell: (d) =>
-        d.status === "pending" || d.status === "in_transit" || d.status === "arrived" ? (
+        d.status === "arrived" ||
+        (!receiptServed(d) && (d.status === "pending" || d.status === "in_transit")) ? (
           <Button size="sm" variant="outline" onClick={() => setCompleting(d)}>
-            Confirm handover
+            {receiptServed(d) ? "Record handover" : "Confirm handover"}
           </Button>
         ) : null,
     },
@@ -78,7 +82,11 @@ function DeliveriesPage() {
     <>
       <PageHeader
         title="Deliveries"
-        description="Arrivals at laboratories, warehouses, processors and ports. Confirm the received quantity to complete custody transfer."
+        description={
+          served
+            ? "Arrivals at laboratories, warehouses, processors and ports. Record the handover, then the receiver confirms what arrived."
+            : "Arrivals at laboratories, warehouses, processors and ports. Confirm the received quantity to complete custody transfer."
+        }
       />
       <Panel title="Delivery register">
         <div className="space-y-4">
@@ -88,6 +96,9 @@ function DeliveriesPage() {
               { value: "pending", label: "Pending" },
               { value: "in_transit", label: "In transit" },
               { value: "arrived", label: "Arrived" },
+              ...(served || list.filters["status"] === "awaiting_receipt"
+                ? [{ value: "awaiting_receipt", label: "Awaiting receipt" }]
+                : []),
               { value: "completed", label: "Completed" },
               { value: "variance_flagged", label: "Variance flagged" },
             ]}
@@ -119,6 +130,7 @@ function DeliveriesPage() {
 
 function CompleteDialog({ delivery, onClose }: { delivery: Delivery; onClose: () => void }) {
   const complete = useCompleteDelivery();
+  const receiptServed = delivery.receipt !== undefined;
   const [received, setReceived] = useState(delivery.expected_quantity);
   const [receipt, setReceipt] = useState(delivery.receipt_reference);
   const [error, setError] = useState("");
@@ -127,8 +139,8 @@ function CompleteDialog({ delivery, onClose }: { delivery: Delivery; onClose: ()
     <FormDialog
       open
       onClose={onClose}
-      title={`Confirm handover · ${delivery.reference}`}
-      submitLabel="Complete delivery"
+      title={`${receiptServed ? "Record" : "Confirm"} handover · ${delivery.reference}`}
+      submitLabel={receiptServed ? "Record handover" : "Complete delivery"}
       busy={complete.isPending}
       error={error}
       onSubmit={() => {
@@ -142,6 +154,8 @@ function CompleteDialog({ delivery, onClose }: { delivery: Delivery; onClose: ()
                 toast.warning(
                   `${delivery.reference}: received ${result.received_quantity} ${result.quantity_unit}, expected ${result.expected_quantity}. Variance flagged for review.`,
                 );
+              } else if (result.status === "awaiting_receipt") {
+                toast.success(`${delivery.reference} handed over. The receiver confirms next.`);
               } else {
                 toast.success(`${delivery.reference} completed`);
               }
@@ -155,7 +169,9 @@ function CompleteDialog({ delivery, onClose }: { delivery: Delivery; onClose: ()
       <p className="text-sm text-muted-foreground">
         Expected {delivery.expected_quantity} {delivery.quantity_unit} at {delivery.destination}.
       </p>
-      <Field label={`Received quantity (${delivery.quantity_unit})`}>
+      <Field
+        label={`${receiptServed ? "Quantity handed over" : "Received quantity"} (${delivery.quantity_unit})`}
+      >
         <Input
           type="number"
           step="0.001"

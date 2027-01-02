@@ -17,6 +17,7 @@ import { Route as IndependentRouteRouteImport } from './routes/independent/route
 import { Route as InvitationRouteImport } from './routes/invitation'
 import { Route as JoinOrganizationRouteImport } from './routes/join-organization'
 import { Route as PortalRouteRouteImport } from './routes/portal/route'
+import { Route as PracticeTripRouteImport } from './routes/practice-trip'
 import { Route as SignInRouteImport } from './routes/sign-in'
 import { Route as SignUpRouteImport } from './routes/sign-up'
 import { Route as SignupRouteImport } from './routes/signup'
@@ -46,6 +47,7 @@ import { Route as PortalDeliveriesRouteImport } from './routes/portal/deliveries
 import { Route as PortalDocumentsRouteImport } from './routes/portal/documents'
 import { Route as PortalDriversRouteImport } from './routes/portal/drivers'
 import { Route as PortalIncidentsRouteImport } from './routes/portal/incidents'
+import { Route as PortalIncomingRouteImport } from './routes/portal/incoming'
 import { Route as PortalMovementsRouteImport } from './routes/portal/movements'
 import { Route as PortalNotificationsRouteImport } from './routes/portal/notifications'
 import { Route as PortalPaymentsRouteImport } from './routes/portal/payments'
@@ -100,6 +102,11 @@ const JoinOrganizationRoute = JoinOrganizationRouteImport.update({
 const PortalRouteRoute = PortalRouteRouteImport.update({
   id: '/portal',
   path: '/portal',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PracticeTripRoute = PracticeTripRouteImport.update({
+  id: '/practice-trip',
+  path: '/practice-trip',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SignInRoute = SignInRouteImport.update({
@@ -249,6 +256,11 @@ const PortalIncidentsRoute = PortalIncidentsRouteImport.update({
   path: '/incidents',
   getParentRoute: () => PortalRouteRoute,
 } as any)
+const PortalIncomingRoute = PortalIncomingRouteImport.update({
+  id: '/incoming',
+  path: '/incoming',
+  getParentRoute: () => PortalRouteRoute,
+} as any)
 const PortalMovementsRoute = PortalMovementsRouteImport.update({
   id: '/movements',
   path: '/movements',
@@ -336,6 +348,7 @@ export interface FileRoutesByFullPath {
   '/careers': typeof CareersRouteWithChildren
   '/invitation': typeof InvitationRoute
   '/join-organization': typeof JoinOrganizationRoute
+  '/practice-trip': typeof PracticeTripRoute
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
   '/signup': typeof SignupRoute
@@ -362,6 +375,7 @@ export interface FileRoutesByFullPath {
   '/portal/documents': typeof PortalDocumentsRoute
   '/portal/drivers': typeof PortalDriversRoute
   '/portal/incidents': typeof PortalIncidentsRoute
+  '/portal/incoming': typeof PortalIncomingRoute
   '/portal/movements': typeof PortalMovementsRoute
   '/portal/notifications': typeof PortalNotificationsRoute
   '/portal/payments': typeof PortalPaymentsRoute
@@ -387,6 +401,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/invitation': typeof InvitationRoute
   '/join-organization': typeof JoinOrganizationRoute
+  '/practice-trip': typeof PracticeTripRoute
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
   '/signup': typeof SignupRoute
@@ -413,6 +428,7 @@ export interface FileRoutesByTo {
   '/portal/documents': typeof PortalDocumentsRoute
   '/portal/drivers': typeof PortalDriversRoute
   '/portal/incidents': typeof PortalIncidentsRoute
+  '/portal/incoming': typeof PortalIncomingRoute
   '/portal/movements': typeof PortalMovementsRoute
   '/portal/notifications': typeof PortalNotificationsRoute
   '/portal/payments': typeof PortalPaymentsRoute
@@ -442,6 +458,7 @@ export interface FileRoutesById {
   '/careers': typeof CareersRouteWithChildren
   '/invitation': typeof InvitationRoute
   '/join-organization': typeof JoinOrganizationRoute
+  '/practice-trip': typeof PracticeTripRoute
   '/sign-in': typeof SignInRoute
   '/sign-up': typeof SignUpRoute
   '/signup': typeof SignupRoute
@@ -468,6 +485,7 @@ export interface FileRoutesById {
   '/portal/documents': typeof PortalDocumentsRoute
   '/portal/drivers': typeof PortalDriversRoute
   '/portal/incidents': typeof PortalIncidentsRoute
+  '/portal/incoming': typeof PortalIncomingRoute
   '/portal/movements': typeof PortalMovementsRoute
   '/portal/notifications': typeof PortalNotificationsRoute
   '/portal/payments': typeof PortalPaymentsRoute
@@ -498,6 +516,7 @@ export interface FileRouteTypes {
     | '/careers'
     | '/invitation'
     | '/join-organization'
+    | '/practice-trip'
     | '/sign-in'
     | '/sign-up'
     | '/signup'
@@ -524,6 +543,7 @@ export interface FileRouteTypes {
     | '/portal/documents'
     | '/portal/drivers'
     | '/portal/incidents'
+    | '/portal/incoming'
     | '/portal/movements'
     | '/portal/notifications'
     | '/portal/payments'
@@ -549,6 +569,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/invitation'
     | '/join-organization'
+    | '/practice-trip'
     | '/sign-in'
     | '/sign-up'
     | '/signup'
@@ -575,6 +596,7 @@ export interface FileRouteTypes {
     | '/portal/documents'
     | '/portal/drivers'
     | '/portal/incidents'
+    | '/portal/incoming'
     | '/portal/movements'
     | '/portal/notifications'
     | '/portal/payments'
@@ -603,6 +625,7 @@ export interface FileRouteTypes {
     | '/careers'
     | '/invitation'
     | '/join-organization'
+    | '/practice-trip'
     | '/sign-in'
     | '/sign-up'
     | '/signup'
@@ -629,6 +652,7 @@ export interface FileRouteTypes {
     | '/portal/documents'
     | '/portal/drivers'
     | '/portal/incidents'
+    | '/portal/incoming'
     | '/portal/movements'
     | '/portal/notifications'
     | '/portal/payments'
@@ -658,6 +682,7 @@ export interface RootRouteChildren {
   CareersRoute: typeof CareersRouteWithChildren
   InvitationRoute: typeof InvitationRoute
   JoinOrganizationRoute: typeof JoinOrganizationRoute
+  PracticeTripRoute: typeof PracticeTripRoute
   SignInRoute: typeof SignInRoute
   SignUpRoute: typeof SignUpRoute
   SignupRoute: typeof SignupRoute
@@ -722,6 +747,13 @@ declare module '@tanstack/react-router' {
       path: '/portal'
       fullPath: '/portal'
       preLoaderRoute: typeof PortalRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/practice-trip': {
+      id: '/practice-trip'
+      path: '/practice-trip'
+      fullPath: '/practice-trip'
+      preLoaderRoute: typeof PracticeTripRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sign-in': {
@@ -927,6 +959,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PortalIncidentsRouteImport
       parentRoute: typeof PortalRouteRoute
     }
+    '/portal/incoming': {
+      id: '/portal/incoming'
+      path: '/incoming'
+      fullPath: '/portal/incoming'
+      preLoaderRoute: typeof PortalIncomingRouteImport
+      parentRoute: typeof PortalRouteRoute
+    }
     '/portal/movements': {
       id: '/portal/movements'
       path: '/movements'
@@ -1081,6 +1120,7 @@ interface PortalRouteRouteChildren {
   PortalDocumentsRoute: typeof PortalDocumentsRoute
   PortalDriversRoute: typeof PortalDriversRoute
   PortalIncidentsRoute: typeof PortalIncidentsRoute
+  PortalIncomingRoute: typeof PortalIncomingRoute
   PortalMovementsRoute: typeof PortalMovementsRoute
   PortalNotificationsRoute: typeof PortalNotificationsRoute
   PortalPaymentsRoute: typeof PortalPaymentsRoute
@@ -1105,6 +1145,7 @@ const PortalRouteRouteChildren: PortalRouteRouteChildren = {
   PortalDocumentsRoute: PortalDocumentsRoute,
   PortalDriversRoute: PortalDriversRoute,
   PortalIncidentsRoute: PortalIncidentsRoute,
+  PortalIncomingRoute: PortalIncomingRoute,
   PortalMovementsRoute: PortalMovementsRoute,
   PortalNotificationsRoute: PortalNotificationsRoute,
   PortalPaymentsRoute: PortalPaymentsRoute,
@@ -1149,6 +1190,7 @@ const rootRouteChildren: RootRouteChildren = {
   CareersRoute: CareersRouteWithChildren,
   InvitationRoute: InvitationRoute,
   JoinOrganizationRoute: JoinOrganizationRoute,
+  PracticeTripRoute: PracticeTripRoute,
   SignInRoute: SignInRoute,
   SignUpRoute: SignUpRoute,
   SignupRoute: SignupRoute,
