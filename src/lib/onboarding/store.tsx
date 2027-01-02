@@ -306,11 +306,14 @@ export function storedOnboardingRole(): OnboardingRole | null {
  * provider mounts. A person who signs in on a new device has no saved
  * onboarding state, and the application copy is scoped by sector.
  */
-export function rememberOnboardingSector(sector: VerticalSlug) {
+export function rememberOnboardingSector(sector: VerticalSlug, role?: OnboardingRole) {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     const saved = raw ? (JSON.parse(raw) as Partial<OnboardingState>) : {};
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...saved, sector }));
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ ...saved, sector, ...(role ? { role } : {}) }),
+    );
   } catch {
     /* ignore */
   }

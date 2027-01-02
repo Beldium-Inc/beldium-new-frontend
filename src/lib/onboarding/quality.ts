@@ -161,13 +161,3 @@ export const qualityRegulatorOfficerDocuments: QualityDocumentRequirement[] = [
   { title: "Professional Qualifications", required: false },
   { title: "Other Supporting Documents", required: false },
 ];
-
-export const qualityIndependentDocuments: QualityDocumentRequirement[] = [
-  { title: "Professional Qualifications", required: true },
-  { title: "Professional Certifications", required: true },
-  { title: "Sampling Credentials", required: false },
-  { title: "Inspection Credentials", required: false },
-  { title: "Equipment Calibration Certificates", required: false },
-  { title: "Insurance", required: false },
-  { title: "Other Supporting Documents", required: false },
-];

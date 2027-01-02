@@ -119,9 +119,8 @@ export const qualityRoleCatalogue: RoleCatalogueEntry[] = [
   },
   {
     role: "independent",
-    title: "Independent Quality Professional",
-    blurb:
-      "An individual professional providing eligible quality and control services independently.",
+    title: "Independent Sampler or Inspector",
+    blurb: "An individual who samples or inspects for themselves, without belonging to a company.",
     permissions: [],
     needsOrganisation: false,
     note: "Individual",

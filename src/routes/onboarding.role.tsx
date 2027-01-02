@@ -59,6 +59,10 @@ function RolePage() {
     setOptionKey(null);
   };
 
+  // Nobody should make an account for an application that can't be sent yet:
+  // the page behind this option says so and shows what it will ask for.
+  const notOpen = option?.accepting_applications === false;
+
   const next = (o: OnboardingOption) => {
     if (o.external_url) {
       const target = safeBeldiumRedirect(o.external_url);
@@ -67,6 +71,10 @@ function RolePage() {
     }
     setRole(o.role);
     if (o.org_path) setOrgPath(o.org_path);
+    if (o.accepting_applications === false) {
+      navigate({ to: "/onboarding/application" });
+      return;
+    }
     const joining = o.org_path === "existing";
     navigate({
       to: joining && joinsWithCode(sector, o.role) ? "/onboarding/join" : "/onboarding/account",
@@ -141,7 +149,7 @@ function RolePage() {
 
       <div className="mt-7 flex flex-wrap gap-3">
         <Button size="lg" disabled={!option} onClick={() => option && next(option)}>
-          {option?.external_label ?? "Continue"}
+          {option?.external_label ?? (notOpen ? "See what you will need" : "Continue")}
         </Button>
         <Button size="lg" variant="ghost" onClick={() => navigate({ to: "/signin" })}>
           I already have an account

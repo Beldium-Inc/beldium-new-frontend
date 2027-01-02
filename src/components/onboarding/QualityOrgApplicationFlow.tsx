@@ -44,6 +44,7 @@ import {
 import { useAuth } from "@/lib/auth";
 import { useApplicationContext } from "@/lib/onboarding/application";
 import { signatoryMismatch } from "@/lib/onboarding/signatory";
+import { useOnboarding } from "@/lib/onboarding/store";
 import {
   SELECT_PLACEHOLDER,
   qualityCapabilityOptions,
@@ -102,6 +103,7 @@ const toggle = (list: string[], value: string) =>
 
 export function QualityOrgApplicationFlow() {
   const navigate = useNavigate();
+  const { setRole } = useOnboarding();
   // The declaration is signed by the account holder who submits it.
   const { user } = useAuth();
   const accountName = user ? `${user.first_name} ${user.last_name}` : "";
@@ -476,6 +478,24 @@ export function QualityOrgApplicationFlow() {
           onBack={() => (step === 0 ? navigate({ to: "/onboarding/verify" }) : setStep(step - 1))}
         />
         <StepBar steps={steps} current={step} />
+
+        {step === 0 && (!application || application.status === "draft") && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-[14px] border border-brand/30 bg-brand-soft/40 px-4 py-3 text-sm">
+            <p className="min-w-0 flex-1 basis-64">
+              <span className="font-semibold">Applying as one person?</span> This form is for
+              laboratories and companies. If you sample or inspect for yourself, use the individual
+              option instead.
+            </p>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => setRole("independent")}
+            >
+              Apply as an individual
+            </Button>
+          </div>
+        )}
 
         <div className="mt-7 space-y-5">
           {step === 0 && (

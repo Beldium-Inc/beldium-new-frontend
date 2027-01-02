@@ -3,18 +3,28 @@ import { FileText } from "lucide-react";
 import { toast } from "sonner";
 import {
   ApiError,
+  getProfessionalIdentity,
   openProfessionalDocument,
   useDecideQualityProfessionalApplication,
   useQualityProfessionalApplications,
+  type AnyProfessionalApplication,
+  type ProfessionalIdentity,
   type QualityApplicationStatus,
+  type QualityIndependentApplication,
   type QualityProfessionalApplication,
 } from "@/lib/api";
+import {
+  ID_TYPES,
+  INDEPENDENCE_QUESTIONS,
+  INDEPENDENT_ROLES,
+} from "@/lib/onboarding/independent-quality";
 import { EmptyState, Field, SectionTitle, StatusPill, Surface } from "./ui";
 
 /**
- * Individuals (officers, inspectors) who applied to work under a Q&C
- * organisation. Operators decide them here; the organisation's own
- * administrator answers the membership request separately.
+ * Individuals who applied to work under a Q&C organisation (officers,
+ * inspectors, analysts) or for themselves (independent samplers and
+ * inspectors). Operators decide them here; an organisation's own administrator
+ * answers the membership request separately.
  */
 export function ProfessionalApplications({ canDecide }: { canDecide: boolean }) {
   const applications = useQualityProfessionalApplications();
@@ -25,7 +35,7 @@ export function ProfessionalApplications({ canDecide }: { canDecide: boolean }) 
     <Surface className="mt-6">
       <SectionTitle
         title="Professional applications"
-        hint="Officers and inspectors applying to work under a Q&C organisation"
+        hint="Officers and inspectors joining a Q&C organisation, and independent samplers and inspectors"
       />
       <div className="divide-y divide-border">
         {rows.length === 0 ? (
@@ -46,7 +56,9 @@ export function ProfessionalApplications({ canDecide }: { canDecide: boolean }) 
                     {row.personal.full_legal_name}
                   </p>
                   <p className="text-xs text-muted-foreground">
-                    {row.personal.job_title} · {row.organisation_name || "No organisation"}
+                    {row.role === "independent"
+                      ? `Independent · ${rolesOf(row)}`
+                      : `${row.personal.job_title} · ${row.organisation_name || "No organisation"}`}
                   </p>
                 </div>
                 <p className="text-xs text-muted-foreground lg:col-span-3">{row.reference}</p>
@@ -66,11 +78,110 @@ export function ProfessionalApplications({ canDecide }: { canDecide: boolean }) 
   );
 }
 
+const rolesOf = (application: QualityIndependentApplication) =>
+  INDEPENDENT_ROLES.filter((r) => application.requested_roles.includes(r.value))
+    .map((r) => r.title)
+    .join(", ");
+
+const lines = (items: string[]) =>
+  items.length
+    ? items.map((item) => (
+        <span key={item} className="block">
+          {item}
+        </span>
+      ))
+    : "-";
+
+/** What only an officer, inspector or analyst is asked for. */
+function OrganisationFields({ application }: { application: QualityProfessionalApplication }) {
+  return (
+    <>
+      <Field label="Date of birth" value={application.personal.date_of_birth} />
+      <Field label="National ID (NIN)" value={application.personal.national_id} />
+      <Field label="Base city" value={application.personal.base_city || "-"} />
+      <Field label="Capabilities" value={application.capability.capabilities.join(", ")} />
+    </>
+  );
+}
+
+/** What only an independent sampler or inspector is asked for. */
+function IndependentFields({ application }: { application: QualityIndependentApplication }) {
+  // Fetched only when the reviewer asks: the API logs each time it is opened.
+  const [identity, setIdentity] = React.useState<ProfessionalIdentity | null>(null);
+  const [opening, setOpening] = React.useState(false);
+  const { personal, field_work: field, independence } = application;
+  const open = () => {
+    setOpening(true);
+    getProfessionalIdentity(application.id)
+      .then(setIdentity)
+      .catch((error: unknown) =>
+        toast.error(
+          error instanceof ApiError ? error.message : "The ID details could not be opened.",
+        ),
+      )
+      .finally(() => setOpening(false));
+  };
+  const declared = INDEPENDENCE_QUESTIONS.filter((q) => independence[q.key]).map((q) => q.label);
+  return (
+    <>
+      <Field label="Applying for" value={rolesOf(application)} />
+      <Field label="Phone number" value={personal.phone} />
+      <Field label="Date of birth" value={personal.date_of_birth} />
+      <Field label="Lives in" value={[personal.state, personal.country].join(", ")} />
+      <Field
+        label={ID_TYPES.find((t) => t.value === personal.id_type)?.label ?? "Government ID"}
+        value={identity ? identity.id_number : `Ends in ${personal.id_number_last4}`}
+      />
+      {identity ? (
+        <>
+          <Field label="Residential address" value={identity.residential_address} />
+          <Field label="Tax ID" value={identity.tax_identifier || "-"} />
+        </>
+      ) : (
+        <Field
+          label="Residential address and Tax ID"
+          value={
+            <button
+              type="button"
+              disabled={opening}
+              onClick={open}
+              className="font-medium text-link hover:underline disabled:opacity-60"
+            >
+              Show ID details
+            </button>
+          }
+        />
+      )}
+      <Field label="States covered" value={field.states_covered.join(", ")} />
+      <Field label="Notice needed" value={field.mobilisation_time || "-"} />
+      <Field label="Records GPS position" value={field.records_gps_position ? "Yes" : "No"} />
+      <Field label="Takes dated photos" value={field.takes_timestamped_photos ? "Yes" : "No"} />
+      <Field
+        label="Own equipment"
+        value={lines(
+          field.equipment.map((e) =>
+            [e.name, e.serial_number, e.calibration_date && `calibrated ${e.calibration_date}`]
+              .filter(Boolean)
+              .join(" · "),
+          ),
+        )}
+      />
+      <Field
+        label="Answered yes to"
+        value={lines([
+          ...declared,
+          ...(independence.disclosure ? [`Explained: ${independence.disclosure}`] : []),
+        ])}
+      />
+    </>
+  );
+}
+
 function Detail({
   application,
   canDecide,
 }: {
-  application: QualityProfessionalApplication;
+  application: AnyProfessionalApplication;
   canDecide: boolean;
 }) {
   const decide = useDecideQualityProfessionalApplication();
@@ -87,23 +198,15 @@ function Detail({
     }
   };
 
-  const lines = (items: string[]) =>
-    items.length
-      ? items.map((item) => (
-          <span key={item} className="block">
-            {item}
-          </span>
-        ))
-      : "-";
-
   return (
     <div className="border-t border-border bg-accent/30 px-6 py-5">
       <dl className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         <Field label="Email" value={application.applicant_email} />
-        <Field label="Date of birth" value={application.personal.date_of_birth} />
-        <Field label="National ID (NIN)" value={application.personal.national_id} />
-        <Field label="Base city" value={application.personal.base_city || "-"} />
-        <Field label="Capabilities" value={application.capability.capabilities.join(", ")} />
+        {application.role === "independent" ? (
+          <IndependentFields application={application} />
+        ) : (
+          <OrganisationFields application={application} />
+        )}
         <Field label="Minerals / materials" value={application.capability.minerals.join(", ")} />
         <Field label="Years of experience" value={application.experience.years_experience} />
         <Field label="Previous employer" value={application.experience.previous_employer || "-"} />

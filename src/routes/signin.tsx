@@ -71,7 +71,12 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 import { BeldiumLogo } from "@/components/beldium-logo";
-import { fetchQualityCapabilities } from "@/lib/api/quality";
+import {
+  fetchQualityCapabilities,
+  listQualityProfessionalApplications,
+  ownIndependentApplication,
+  type QualityIndependentApplication,
+} from "@/lib/api/quality";
 import { fetchCapabilities as fetchProcessingCapabilities } from "@/lib/api/processing";
 import { siteTitle } from "@/lib/site-title";
 import { handOffEmail } from "@/lib/email-handoff";
@@ -435,10 +440,24 @@ function SignInPage() {
       }
     }
 
+    // An independent sampler or inspector has no organisation application to
+    // finish. Until Beldium approves theirs, signing in shows where it stands.
+    let individual: QualityIndependentApplication | null = null;
+    if (picked.slug === "quality" && setup && setup.stage !== "complete") {
+      individual = await listQualityProfessionalApplications()
+        .then((page) => ownIndependentApplication(page.results, user.email))
+        .catch(() => null);
+      if (individual && individual.status !== "approved") {
+        rememberOnboardingSector("quality", "independent");
+        navigate({ to: "/onboarding/application" });
+        return;
+      }
+    }
+
     // A compliance desk is only open to an account whose organisation
     // application has been submitted. Anyone who stopped part-way through
     // signup is taken back to where they left off instead.
-    if (setup && role !== "regulator" && needsComplianceSetup(picked.slug, role)) {
+    if (setup && !individual && role !== "regulator" && needsComplianceSetup(picked.slug, role)) {
       if (setup.stage !== "complete") {
         rememberOnboardingSector(picked.slug);
         toast.info(

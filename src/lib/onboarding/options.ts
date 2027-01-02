@@ -11,6 +11,7 @@ import { useQuery } from "@tanstack/react-query";
 import { apiFetch } from "../api/client";
 import { useHasTokens } from "../api/queries";
 import type { VerticalSlug } from "../verticals";
+import { INDEPENDENT_QUALITY, withIndependentOption } from "./independent-option";
 import type { OnboardingRole, OrgPath } from "./types";
 import {
   isExportHost,
@@ -39,6 +40,11 @@ export interface OnboardingOption {
   external_url?: string;
   external_label?: string;
   note?: string;
+  /**
+   * Whether the API can take this kind of application yet. Only read for the
+   * independent sampler and inspector option: anything but true keeps it shut.
+   */
+  accepting_applications?: boolean;
 }
 
 export interface OnboardingDashboard {
@@ -223,15 +229,7 @@ export const FALLBACK: Record<VerticalSlug, OnboardingDashboard[]> = {
           org_path: "existing",
           note: "Individual",
         },
-        {
-          key: "independent",
-          kind: "specific",
-          label: "Independent quality professional",
-          description:
-            "An individual providing eligible quality and control services independently.",
-          role: "independent",
-          note: "Individual",
-        },
+        INDEPENDENT_QUALITY,
         REGULATOR_OFFICER,
       ],
     },
@@ -245,6 +243,8 @@ export const FALLBACK: Record<VerticalSlug, OnboardingDashboard[]> = {
 export function useOnboardingOptions(sector: VerticalSlug | null): {
   dashboards: OnboardingDashboard[];
   fromServer: boolean;
+  /** True until the server has answered or failed. */
+  loading: boolean;
 } {
   const hasTokens = useHasTokens();
   void hasTokens;
@@ -257,10 +257,12 @@ export function useOnboardingOptions(sector: VerticalSlug | null): {
     staleTime: 5 * 60_000,
   });
   const server = query.data?.dashboards;
-  if (server && server.length) return { dashboards: forThisSite(server, sector), fromServer: true };
+  if (server && server.length)
+    return { dashboards: forThisSite(server, sector), fromServer: true, loading: false };
   return {
     dashboards: forThisSite(sector ? FALLBACK[sector] : [], sector),
     fromServer: false,
+    loading: query.isLoading,
   };
 }
 
@@ -524,7 +526,7 @@ function forThisSite(
   if (isQcHost()) {
     return dashboards.map((d) => ({
       ...d,
-      options: d.options.filter((o) => !REGULATOR_ROLES.includes(o.role)),
+      options: withIndependentOption(d.options.filter((o) => !REGULATOR_ROLES.includes(o.role))),
     }));
   }
   if (sector !== "quality") return dashboards;

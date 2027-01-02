@@ -10,11 +10,9 @@ import {
   TextField,
   YesNoField,
 } from "@/components/onboarding/fields";
-import { DocumentChecklist } from "@/components/onboarding/quality-parts";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { nigerianStates, professionalCopyFor } from "@/lib/onboarding/data";
-import { qualityIndependentDocuments } from "@/lib/onboarding/quality";
 import { useOnboarding } from "@/lib/onboarding/store";
 
 const idTypes = [
@@ -46,11 +44,7 @@ export function ProfessionalApplicationFlow() {
     independence: independenceQuestions,
     declarations: professionalDeclarationItems,
   } = copy;
-  const checklist = sector === "quality" ? qualityIndependentDocuments : null;
-  const documentOptions = checklist ? checklist.map((d) => d.title) : copy.documents;
-  const missingDocuments = (checklist ?? []).filter(
-    (d) => d.required && !documents.some((x) => x.category === d.title),
-  );
+  const documentOptions = copy.documents;
   const navigate = useNavigate();
   const [step, setStep] = useState(0);
   const [docDraft, setDocDraft] = useState({
@@ -343,9 +337,6 @@ export function ProfessionalApplicationFlow() {
 
         {step === 6 && (
           <div className="space-y-5">
-            {checklist && (
-              <DocumentChecklist items={checklist} attached={documents.map((d) => d.category)} />
-            )}
             <SectionCard title="Attach a supporting document">
               <div className="grid gap-4 sm:grid-cols-2">
                 <SelectField
@@ -501,11 +492,7 @@ export function ProfessionalApplicationFlow() {
 
       <div className="mt-7 flex flex-wrap gap-3">
         {step < steps.length - 1 ? (
-          <Button
-            size="lg"
-            disabled={step === 6 && missingDocuments.length > 0}
-            onClick={() => setStep(step + 1)}
-          >
+          <Button size="lg" onClick={() => setStep(step + 1)}>
             Continue
           </Button>
         ) : (
