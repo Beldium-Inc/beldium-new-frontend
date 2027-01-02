@@ -11,6 +11,8 @@ import {
   SectionTitle,
 } from "@/shared/sectors/quality/ui";
 import { useBeldium } from "@/shared/sectors/quality/store";
+import { realOnly } from "@/shared/sectors/quality/simulation";
+import { SimulationPill } from "@/shared/sectors/quality/simulation-mark";
 
 export const Route = createFileRoute("/quality/certificates/")({
   head: () => ({
@@ -38,6 +40,8 @@ export const Route = createFileRoute("/quality/certificates/")({
 
 function CertificatesPage() {
   const { state } = useBeldium();
+  // Simulation certificates stay in the register, marked, but are never counted.
+  const counted = realOnly(state.certificates);
   return (
     <>
       <PageHeader
@@ -46,19 +50,16 @@ function CertificatesPage() {
         description="A Beldium certificate is a pointer into the record: sealed sample, accredited method, reviewed result. It can be verified by anyone and revoked at any time."
       />
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Stat label="Issued" value={state.certificates.length} />
+        <Stat label="Issued" value={counted.length} />
         <Stat
           label="Valid today"
-          value={state.certificates.filter((c) => c.displayStatus === "valid").length}
+          value={counted.filter((c) => c.displayStatus === "valid").length}
           tone="pale"
         />
-        <Stat
-          label="Revoked"
-          value={state.certificates.filter((c) => c.status === "revoked").length}
-        />
+        <Stat label="Revoked" value={counted.filter((c) => c.status === "revoked").length} />
         <Stat
           label="Verification scans"
-          value={state.certificates.reduce((n, c) => n + c.scans, 0)}
+          value={counted.reduce((n, c) => n + c.scans, 0)}
           sub="public checks recorded"
         />
       </div>
@@ -87,14 +88,15 @@ function CertificatesPage() {
                 </div>
                 <p className="text-xs text-muted-foreground lg:col-span-3">{c.issuedBy}</p>
                 <p className="text-xs text-muted-foreground lg:col-span-2">
-                  {c.issuedAt} → {c.validUntil}
+                  {c.isSimulation ? "Never valid" : `${c.issuedAt} → ${c.validUntil}`}
                 </p>
                 <p className="flex items-center gap-1.5 text-xs text-muted-foreground lg:col-span-1">
                   <QrCode className="size-3.5" /> {c.scans}
                 </p>
                 <div className="flex flex-wrap gap-1.5 lg:col-span-2 lg:justify-end">
+                  {c.isSimulation ? <SimulationPill /> : null}
                   {c.legacyLabel ? <Pill tone="warning">{c.legacyLabel}</Pill> : null}
-                  {c.legacyLabel ? null : <StatusPill value={c.displayStatus} />}
+                  {c.legacyLabel || c.isSimulation ? null : <StatusPill value={c.displayStatus} />}
                 </div>
               </Link>
             ))

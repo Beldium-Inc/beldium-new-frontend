@@ -11,6 +11,7 @@ import {
   StatusPill,
   Surface,
 } from "@/shared/sectors/quality/ui";
+import { realOnly } from "@/shared/sectors/quality/simulation";
 import { useBeldium } from "@/shared/sectors/quality/store";
 import { roleMeta } from "@/shared/sectors/quality/data";
 
@@ -40,7 +41,10 @@ export const Route = createFileRoute("/quality/dashboard")({
 function DashboardPage() {
   const { user, state } = useBeldium();
   if (!user) return null;
-  const { applications, samples, certificates, nonConformities } = state;
+  const { applications, samples } = state;
+  // Simulation records are never counted on the dashboard.
+  const certificates = realOnly(state.certificates);
+  const nonConformities = realOnly(state.nonConformities);
 
   const openApps = applications.filter((a) => a.status !== "approved" && a.status !== "rejected");
   const openFlags = applications.flatMap((a) => a.riskFlags.filter((f) => !f.resolved));

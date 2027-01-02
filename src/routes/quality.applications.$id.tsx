@@ -23,6 +23,10 @@ import {
   Surface,
 } from "@/shared/sectors/quality/ui";
 import { useBeldium } from "@/shared/sectors/quality/store";
+import {
+  PendingApprovalNote,
+  usePendingApprovals,
+} from "@/shared/sectors/quality/pending-approval";
 import { usePendingActions } from "@/shared/sectors/quality/pending-actions";
 import type { ApplicationStatus, PartnerDocument } from "@/shared/sectors/quality/types";
 
@@ -77,7 +81,8 @@ function ApplicationDetail() {
   const actions = usePendingActions();
 
   const app = state.applications.find((a) => a.id === id);
-  const canDecide = can.decide;
+  const pendingApproval = usePendingApprovals()("partner_approval", id);
+  const canDecide = can.decide && !pendingApproval;
 
   if (!app) {
     return (
@@ -91,7 +96,7 @@ function ApplicationDetail() {
     app.documents.filter((d) => d.category === cat);
 
   const decide = async (status: ApplicationStatus) => {
-    const ok = await actions.run(
+    const ok = await actions.runOutcome(
       `decide:${app.id}`,
       () => decideApplication(app.id, status, note),
       status === "approved"
@@ -111,6 +116,12 @@ function ApplicationDetail() {
       >
         <ArrowLeft className="size-4" /> Back to queue
       </Link>
+
+      {pendingApproval ? (
+        <div className="mb-4">
+          <PendingApprovalNote request={pendingApproval} />
+        </div>
+      ) : null}
 
       <PageHeader
         eyebrow={app.ref}

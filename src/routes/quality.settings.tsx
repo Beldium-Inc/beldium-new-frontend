@@ -23,6 +23,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { AppShell } from "@/shared/sectors/quality/shell";
+import { WAITING_TEXT } from "@/shared/sectors/quality/approval-rules";
+import {
+  PendingApprovalNote,
+  usePendingApprovals,
+} from "@/shared/sectors/quality/pending-approval";
 import { useBeldium } from "@/shared/sectors/quality/store";
 import { EmptyState, PageHeader, Pill, SectionTitle, Surface } from "@/shared/sectors/quality/ui";
 
@@ -89,6 +94,7 @@ function SettingsPage() {
   const allowed = roleCodes.some((code) => READERS.includes(code));
   const canChange = roleCodes.includes("QC");
   const settings = useQualitySettings(allowed);
+  const pendingOn = usePendingApprovals();
   const [history, setHistory] = React.useState<QualitySetting | null>(null);
   const [editing, setEditing] = React.useState<QualitySetting | null>(null);
 
@@ -144,11 +150,18 @@ function SettingsPage() {
                       ? ` · since ${new Date(setting.effective_from).toLocaleDateString()}`
                       : ""}
                   </p>
-                  {setting.pending_change ? (
+                  {setting.pending_change?.effective_from ? (
                     <p className="mt-1 text-xs text-muted-foreground">
                       Next: {showValue({ value: setting.pending_change.value, unit: setting.unit })}{" "}
                       from {new Date(setting.pending_change.effective_from).toLocaleString()}
                     </p>
+                  ) : null}
+                  {pendingOn("setting_change", setting.setting_key) ? (
+                    <div className="mt-2">
+                      <PendingApprovalNote
+                        request={pendingOn("setting_change", setting.setting_key)}
+                      />
+                    </div>
                   ) : null}
                   {setting.note ? (
                     <p className="mt-1 text-xs text-muted-foreground">{setting.note}</p>
@@ -162,7 +175,10 @@ function SettingsPage() {
                     <Button
                       size="sm"
                       onClick={() => setEditing(setting)}
-                      disabled={Boolean(setting.pending_change)}
+                      disabled={
+                        Boolean(setting.pending_change) ||
+                        Boolean(pendingOn("setting_change", setting.setting_key))
+                      }
                     >
                       Change
                     </Button>
@@ -249,13 +265,15 @@ function ChangeDialog({ setting, onClose }: { setting: QualitySetting; onClose: 
   const submit = async () => {
     if (value === undefined || !reason.trim() || !when) return;
     try {
-      await change.mutateAsync({
+      const after = await change.mutateAsync({
         key: setting.setting_key,
         value,
         effective_from: new Date(when).toISOString(),
         reason: reason.trim(),
       });
-      toast.success("Change recorded. It takes effect on its date.");
+      // A recorded change carries its rule version. A request for one does not.
+      if (after.rule_version) toast.success("Change recorded. It takes effect on its date.");
+      else toast.info(WAITING_TEXT);
       onClose();
     } catch (error) {
       toast.error(error instanceof ApiError ? error.message : "The change was not saved.");

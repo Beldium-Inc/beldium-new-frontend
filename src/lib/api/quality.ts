@@ -222,7 +222,8 @@ export interface Sample {
   reference: string;
   material: string;
   lot: string;
-  mine_site: string;
+  /** Left out for a laboratory, which may not see where a sample came from. */
+  mine_site?: string;
   origin: string;
   mass_kg: number;
   registered_at: string;
@@ -269,6 +270,12 @@ export interface Certificate {
   display_status?: CertificateDisplayStatus;
   /** "Legacy, not verified" for carried over rows; print it as given. */
   legacy_label?: string | null;
+  /** Set when the certificate came from a batch and not an old sample. */
+  batch?: UUID | null;
+  batch_reference?: string;
+  seal_number?: string;
+  /** True on a simulation certificate, which is never valid. */
+  is_simulation?: boolean;
 }
 
 export type CertificateDisplayStatus =
@@ -293,6 +300,38 @@ export interface QualityNonConformity {
   status: "open" | "capa_submitted" | "closed";
   detail: string;
   capa: CorrectiveAction[];
+  /** True when it was raised on a simulation batch. */
+  is_simulation?: boolean;
+
+  // Not served yet, and no name is agreed. While they are missing, the screen
+  // works as it did before.
+  /** The steps this person can take now, as on a batch. */
+  my_actions?: string[];
+  severity_changes?: SeverityChange[];
+  root_causes?: RootCauseSubmission[];
+}
+
+/** What the responsible party sent in. Each one is kept, and none is edited. */
+export interface RootCauseSubmission {
+  id: UUID;
+  root_cause: string;
+  corrective_action: string;
+  submitted_by: string;
+  submitted_at: string | null;
+  /** Null until Q&C accepts it or sends it back. */
+  accepted: boolean | null;
+  review_reason: string;
+  reviewed_by: string | null;
+}
+
+/** One change of severity. Lowering counts only once it is approved. */
+export interface SeverityChange {
+  from: QualityNonConformity["severity"];
+  to: QualityNonConformity["severity"];
+  reason: string;
+  requested_by: string;
+  requested_at: string | null;
+  approved_by: string | null;
 }
 
 export interface QualityDashboard {
@@ -535,6 +574,40 @@ export function advanceCorrectiveAction(ncId: UUID, actionId: UUID): Promise<Cor
   });
 }
 
+/** Offered only when `my_actions` has `change_severity`. */
+export function changeNonConformitySeverity(
+  id: UUID,
+  input: { severity: QualityNonConformity["severity"]; reason: string },
+): Promise<QualityNonConformity> {
+  return apiFetch<QualityNonConformity>(`${BASE}/non-conformities/${id}/severity/`, {
+    method: "POST",
+    body: input,
+  });
+}
+
+/** Offered only when `my_actions` has `submit_root_cause`. */
+export function submitRootCause(
+  id: UUID,
+  input: { root_cause: string; corrective_action: string },
+): Promise<QualityNonConformity> {
+  return apiFetch<QualityNonConformity>(`${BASE}/non-conformities/${id}/root-cause/`, {
+    method: "POST",
+    body: input,
+  });
+}
+
+/** Offered only when `my_actions` has `review_root_cause`. */
+export function reviewRootCause(
+  id: UUID,
+  submissionId: UUID,
+  input: { accepted: boolean; reason: string },
+): Promise<QualityNonConformity> {
+  return apiFetch<QualityNonConformity>(
+    `${BASE}/non-conformities/${id}/root-cause/${submissionId}/review/`,
+    { method: "POST", body: input },
+  );
+}
+
 /** The reason is stored on the server with the closure. */
 export function closeQualityNonConformity(id: UUID, reason: string): Promise<QualityNonConformity> {
   return apiFetch<QualityNonConformity>(`${BASE}/non-conformities/${id}/close/`, {
@@ -623,6 +696,7 @@ export interface CertificateVerification {
   valid?: boolean;
   legacy_label?: string | null;
   checked_at?: string;
+  is_simulation?: boolean;
 }
 
 /** Unauthenticated: anyone holding the hash from a certificate's QR code can check it. */

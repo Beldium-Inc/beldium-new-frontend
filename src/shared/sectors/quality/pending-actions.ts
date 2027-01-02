@@ -1,6 +1,8 @@
 import * as React from "react";
 import { toast } from "sonner";
 
+import { WAITING_TEXT, type ActionOutcome } from "./approval-rules";
+
 /**
  * Tracks which actions have a request in flight. A button uses `isBusy` to
  * disable itself while saving, and `run` ignores a second click on the same key.
@@ -33,5 +35,24 @@ export function usePendingActions() {
     [],
   );
 
-  return { isBusy, run };
+  /** Like `run`, for a call that may come back waiting for a second approval. */
+  const runOutcome = React.useCallback(
+    async (
+      key: string,
+      call: () => Promise<ActionOutcome>,
+      doneMessage: string,
+    ): Promise<boolean> => {
+      let outcome: ActionOutcome = "failed";
+      await run(key, async () => {
+        outcome = await call();
+        return outcome !== "failed";
+      });
+      if ((outcome as ActionOutcome) === "done") toast.success(doneMessage);
+      if ((outcome as ActionOutcome) === "waiting") toast.info(WAITING_TEXT);
+      return (outcome as ActionOutcome) !== "failed";
+    },
+    [run],
+  );
+
+  return { isBusy, run, runOutcome };
 }
