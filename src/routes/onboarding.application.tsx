@@ -3,7 +3,7 @@ import * as React from "react";
 import { Loader2 } from "lucide-react";
 import { AuthShell } from "@/components/onboarding/ui";
 import { useApplicationContext } from "@/lib/onboarding/application";
-import { ParticipantApplicationFlow } from "@/components/onboarding/ParticipantApplicationFlow";
+import { CompanyApplication } from "@/components/onboarding/CompanyApplication";
 import { RegulatorAccessRequest } from "@/components/onboarding/RegulatorAccessRequest";
 import { IndependentQualityApplicationFlow } from "@/components/onboarding/IndependentQualityApplicationFlow";
 import { LogisticsCompanyApplicationFlow } from "@/components/onboarding/LogisticsCompanyApplicationFlow";
@@ -74,7 +74,7 @@ function ApplicationPage() {
   // Regulators ask for read-only access (BE-O5); an officer joins their agency by code.
   if (role === "regulator-org") return <RegulatorAccessRequest />;
   if (role === "regulator-officer") return <RegulatorApplicationFlow />;
-  if (role === "participant") return <ParticipantApplicationFlow />;
+  if (role === "participant") return <CompanyApplication sector={sector} />;
   if (sector === "quality") {
     if (role === "compliance-officer" || role === "laboratory-analyst")
       return <QualityProfessionalApplicationFlow />;

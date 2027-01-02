@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Building2, FileText, Plus, Ship } from "lucide-react";
 
+import { OperatorApplicationNotice } from "@/components/onboarding/operator-application-notice";
 import { Button } from "@/components/ui/button";
 import { AppShell } from "@/shared/sectors/export/AppShell";
 import { shipmentReadiness, useExportHub } from "@/verticals/export/hub";
@@ -49,6 +50,8 @@ function ExporterDashboard() {
         </Button>
       }
     >
+      <OperatorApplicationNotice sector="export" />
+
       <PracticeDataNote>
         Organisation onboarding and shipment drafts on this page are kept in this browser only until
         the Export Hub service is live. Organisation verification and shipment compliance are

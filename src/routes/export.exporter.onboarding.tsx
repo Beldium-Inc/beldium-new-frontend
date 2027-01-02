@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import * as React from "react";
 import { CheckCircle2, Save } from "lucide-react";
 
+import { InsteadOfPracticeForm } from "@/components/onboarding/operator-application-notice";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -49,6 +50,17 @@ const selectCls =
   "mt-1 h-9 w-full rounded-md border border-input bg-card px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:opacity-50";
 
 function OnboardingPage() {
+  return (
+    <InsteadOfPracticeForm
+      sector="export"
+      frame={(notice) => <AppShell title="Exporting organisation registration">{notice}</AppShell>}
+    >
+      <PracticeOnboarding />
+    </InsteadOfPracticeForm>
+  );
+}
+
+function PracticeOnboarding() {
   const navigate = useNavigate();
   const { user, myExporter } = useStore();
   const account = useCurrentUser();

@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+import { InsteadOfPracticeForm } from "@/components/onboarding/operator-application-notice";
 import { useCurrentUser } from "@/lib/api/queries";
 import { AppShell } from "@/shared/sectors/warehousing/app-shell";
 import { OperatorApplicationWizard } from "@/verticals/warehousing/practice/operator-application";
@@ -45,19 +46,21 @@ function ApplicationPage() {
           : "Eight steps: organization, representatives, services, facilities, infrastructure, declarations, evidence, review"
       }
     >
-      {!db ? (
-        <p className="text-sm text-muted-foreground">Loading saved application…</p>
-      ) : submitted ? (
-        <OperatorApplicationStatus db={db} app={app} actor={actor} />
-      ) : (
-        <OperatorApplicationWizard
-          existing={app}
-          actor={actor}
-          company={myWarehouse?.name ?? ""}
-          email={me.data?.email ?? ""}
-          onSubmitted={() => window.scrollTo({ top: 0 })}
-        />
-      )}
+      <InsteadOfPracticeForm sector="warehousing">
+        {!db ? (
+          <p className="text-sm text-muted-foreground">Loading saved application…</p>
+        ) : submitted ? (
+          <OperatorApplicationStatus db={db} app={app} actor={actor} />
+        ) : (
+          <OperatorApplicationWizard
+            existing={app}
+            actor={actor}
+            company={myWarehouse?.name ?? ""}
+            email={me.data?.email ?? ""}
+            onSubmitted={() => window.scrollTo({ top: 0 })}
+          />
+        )}
+      </InsteadOfPracticeForm>
     </AppShell>
   );
 }

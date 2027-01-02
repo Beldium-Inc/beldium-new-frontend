@@ -19,6 +19,7 @@ export * from "./marketplace-queries";
 export * from "./mining";
 export * from "./mining-queries";
 export * from "./onboarding";
+export * from "./operator-application";
 export * from "./organisations";
 export * from "./processing";
 export * from "./processing-queries";

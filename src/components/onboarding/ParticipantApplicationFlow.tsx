@@ -33,7 +33,8 @@ import {
   type ParticipantSubtype,
 } from "@/lib/api";
 
-const STORAGE_KEY = "beldium.onboarding.participant.v1";
+export const PARTICIPANT_DRAFT_KEY = "beldium.onboarding.participant.v1";
+const STORAGE_KEY = PARTICIPANT_DRAFT_KEY;
 
 type Answers = Record<string, string | string[] | boolean | null>;
 type Draft = {
@@ -85,7 +86,15 @@ function load(): Draft | null {
  * Submit asks the server, which is the judge of completeness. The draft is
  * also kept in this browser so a reload does not lose typing.
  */
-export function ParticipantApplicationFlow() {
+export function ParticipantApplicationFlow({
+  onStepApplication,
+}: {
+  /**
+   * Called when the company just registered got the eight step application
+   * instead of this one. This form can't save to it, so it hands over.
+   */
+  onStepApplication?: (created: ParticipantApplication, company: Record<string, string>) => void;
+} = {}) {
   const { sector, account, submitApplication } = useOnboarding();
   const navigate = useNavigate();
   const config = sector ? PARTICIPANTS[sector] : undefined;
@@ -115,6 +124,10 @@ export function ParticipantApplicationFlow() {
       .then((page) => {
         const found = page.results.find((a) => a.sector === sector);
         if (!found || cancelled) return;
+        if (found.flow_version === 2 && onStepApplication) {
+          onStepApplication(found, {});
+          return;
+        }
         setDraft((d) => ({ ...fromServer(found, d), applicationId: found.id }));
       })
       .catch(() => undefined);
@@ -222,8 +235,11 @@ export function ParticipantApplicationFlow() {
     phone: rep.phone,
   });
 
-  /** Make sure the company exists on the server; returns its application id. */
-  const ensureApplication = async (): Promise<string> => {
+  /**
+   * Make sure the company exists on the server; returns its application id, or
+   * null when the eight step application takes over from here.
+   */
+  const ensureApplication = async (): Promise<string | null> => {
     if (draft.applicationId) return draft.applicationId;
     const typed = String(draft.operations["participantType"] ?? "").toLowerCase();
     const subtype: ParticipantSubtype = typed === "offtaker" || typed === "oem" ? typed : "buyer";
@@ -233,13 +249,18 @@ export function ParticipantApplicationFlow() {
       registration_number: (draft.company["rcNumber"] ?? "").trim(),
       ...(sector === "marketplace" ? { participant_subtype: subtype } : {}),
     });
+    if (created.flow_version === 2 && onStepApplication) {
+      onStepApplication(created, draft.company);
+      return null;
+    }
     setDraft((d) => ({ ...d, applicationId: created.id }));
     return created.id;
   };
 
-  /** Save what the step just finished collected. */
-  const persist = async (i: number) => {
+  /** Save what the step just finished collected. False when this form was handed over. */
+  const persist = async (i: number): Promise<boolean> => {
     const id = await ensureApplication();
+    if (!id) return false;
     if (i === 0) await saveParticipantSection(id, "company", draft.company);
     if (i === 1) await saveParticipantSection(id, "operations", draft.operations);
     if (i === 2) await saveParticipantSection(id, "sites", draft.sites);
@@ -248,6 +269,7 @@ export function ParticipantApplicationFlow() {
       await saveParticipantSection(id, "representative", representative());
       await saveParticipantSection(id, "declarations", draft.declarations);
     }
+    return true;
   };
 
   const goNext = async () => {
@@ -256,7 +278,7 @@ export function ParticipantApplicationFlow() {
     if (Object.keys(e).length) return;
     setBusy(true);
     try {
-      await persist(step);
+      if (!(await persist(step))) return;
     } catch (error) {
       toast.error(serverMessage(error, "Your answers could not be saved."));
       return;
@@ -272,6 +294,7 @@ export function ParticipantApplicationFlow() {
     setBusy(true);
     try {
       const id = await ensureApplication();
+      if (!id) return;
       await uploadParticipantDocument(id, title, file);
       set("documents", { ...draft.documents, [title]: file.name });
     } catch (error) {
@@ -292,8 +315,9 @@ export function ParticipantApplicationFlow() {
     }
     setBusy(true);
     try {
-      await persist(5);
-      await submitParticipantApplication(await ensureApplication());
+      const id = (await persist(5)) ? await ensureApplication() : null;
+      if (!id) return;
+      await submitParticipantApplication(id);
     } catch (error) {
       toast.error(serverMessage(error, "The application could not be submitted."));
       return;

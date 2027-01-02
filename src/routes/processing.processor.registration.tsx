@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 
+import { InsteadOfPracticeForm } from "@/components/onboarding/operator-application-notice";
 import { OperatorRegistration } from "@/verticals/processing/processor/registration";
 
 export const Route = createFileRoute("/processing/processor/registration")({
@@ -12,5 +13,13 @@ export const Route = createFileRoute("/processing/processor/registration")({
       },
     ],
   }),
-  component: OperatorRegistration,
+  component: RegistrationPage,
 });
+
+function RegistrationPage() {
+  return (
+    <InsteadOfPracticeForm sector="processing">
+      <OperatorRegistration />
+    </InsteadOfPracticeForm>
+  );
+}
