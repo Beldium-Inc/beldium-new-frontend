@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { toast } from "sonner";
+import { useSaveAndTell } from "@/hooks/use-save-and-tell";
 import { AppShell } from "@/shared/sectors/warehousing/app-shell";
 import {
   Panel,
@@ -44,6 +44,7 @@ const NEXT: Record<string, string | null> = {
 
 function InventoryPage() {
   const { state, myWarehouse, updateLotStatus } = useDemo();
+  const { busy, save } = useSaveAndTell();
   const [query, setQuery] = useState("");
   const lots = state.lots.filter((l) => l.warehouse === myWarehouse?.id);
 
@@ -137,10 +138,13 @@ function InventoryPage() {
                         <Button
                           variant="outline"
                           className="h-8 rounded-lg text-xs"
-                          onClick={() => {
-                            updateLotStatus(l.id, next as typeof l.status);
-                            toast.success(`${l.reference} marked ${next}`);
-                          }}
+                          disabled={busy}
+                          onClick={() =>
+                            void save(
+                              () => updateLotStatus(l.id, next as typeof l.status),
+                              `${l.reference} marked ${next}`,
+                            )
+                          }
                         >
                           Mark {next}
                         </Button>

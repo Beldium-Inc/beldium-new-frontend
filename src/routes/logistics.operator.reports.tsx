@@ -9,14 +9,13 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { Download, FileSpreadsheet } from "lucide-react";
-import { toast } from "sonner";
 import { AppShell } from "@/verticals/logistics/AppShell";
-import { PageHeader, Panel, Pill } from "@/verticals/logistics/bits";
+import { PageHeader, Panel } from "@/verticals/logistics/bits";
 import { useApp } from "@/verticals/logistics/store";
-import { useGenerateLogisticsReport, useLogisticsReports } from "@/lib/api/logistics-queries";
-import { reportDownloadUrl } from "@/lib/api/logistics";
-import { apiUrl } from "@/lib/api/config";
+import {
+  GeneratedReportsPanel,
+  GenerateRegisterExportButton,
+} from "@/verticals/logistics/register-reports";
 
 export const Route = createFileRoute("/logistics/operator/reports")({
   head: () => ({
@@ -33,8 +32,6 @@ export const Route = createFileRoute("/logistics/operator/reports")({
 
 function ReportsPage() {
   const { companies } = useApp();
-  const reports = useLogisticsReports();
-  const generate = useGenerateLogisticsReport();
 
   const snapshot = [
     {
@@ -85,19 +82,7 @@ function ReportsPage() {
       <PageHeader
         title="Reports"
         description="Generated from the live compliance register."
-        actions={
-          <button
-            type="button"
-            onClick={() => {
-              generate.mutate(undefined, {
-                onSuccess: () => toast.success("Register export generated"),
-              });
-            }}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-brand px-3 py-2 text-xs font-medium text-white transition hover:bg-brand/90"
-          >
-            Generate register export
-          </button>
-        }
+        actions={<GenerateRegisterExportButton />}
       />
 
       <div className="grid gap-4 lg:grid-cols-2">
@@ -149,33 +134,7 @@ function ReportsPage() {
         </Panel>
       </div>
 
-      <Panel className="mt-4" title="Generated reports" bodyClassName="p-0">
-        <ul className="divide-y divide-border">
-          {(reports.data?.results ?? []).map((r) => (
-            <li key={r.id} className="flex flex-wrap items-center gap-3 px-5 py-3.5">
-              <FileSpreadsheet className="h-4 w-4 text-link" />
-              <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium text-brand">{r.report_type}</p>
-                <p className="text-xs text-muted-foreground">{r.created_at}</p>
-              </div>
-              <Pill tone="info">CSV</Pill>
-              <a
-                href={apiUrl(reportDownloadUrl(r.id))}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-brand hover:border-link/50"
-              >
-                <Download className="h-3.5 w-3.5" /> Download
-              </a>
-            </li>
-          ))}
-          {(reports.data?.results ?? []).length === 0 && (
-            <li className="px-5 py-8 text-center text-sm text-muted-foreground">
-              No reports generated yet.
-            </li>
-          )}
-        </ul>
-      </Panel>
+      <GeneratedReportsPanel />
     </AppShell>
   );
 }

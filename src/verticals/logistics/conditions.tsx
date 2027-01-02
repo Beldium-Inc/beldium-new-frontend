@@ -54,7 +54,8 @@ export function ConditionStatusPill({ condition }: { condition: CompanyCondition
   return <Pill tone={tone}>{label}</Pill>;
 }
 
-async function openProtected(doc: ComplianceDocument) {
+/** Save one protected document to the person's device, or say why it could not be. */
+export async function openProtected(doc: ComplianceDocument) {
   if (!doc.downloadUrl) return;
   try {
     const blob = await apiFetchBlob(doc.downloadUrl);

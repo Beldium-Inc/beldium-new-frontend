@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { toast } from "sonner";
+import { useSaveAndTell } from "@/hooks/use-save-and-tell";
 import { AppShell, Button, DemoNote, SectionCard } from "@/shared/sectors/marketplace/AppShell";
 import { StatusBadge } from "@/shared/sectors/marketplace/StatusBadge";
 import { fmtDate, fmtTonnes, fmtUsd, useDemo } from "@/shared/sectors/marketplace/store";
@@ -46,6 +46,7 @@ const OPTIONS = {
 
 function Orders() {
   const { state, saveServices } = useDemo();
+  const { busy, save } = useSaveAndTell();
   const rfq = state.rfqs.find((r) => r.status === "accepted") ?? state.rfqs[0]!;
   const [sel, setSel] = useState({
     logistics: rfq.services?.logistics ?? OPTIONS.logistics[0],
@@ -122,13 +123,13 @@ function Orders() {
           </div>
           <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-border pt-4">
             <Button
-              onClick={() => {
-                saveServices(rfq.id, { ...sel, confirmed: true });
-                toast.success("Transaction services confirmed", {
-                  description:
-                    "Logistics, insurance, quality and finance providers locked to the contract.",
-                });
-              }}
+              disabled={busy}
+              onClick={() =>
+                void save(
+                  () => saveServices(rfq.id, { ...sel, confirmed: true }),
+                  "Transaction services confirmed",
+                )
+              }
             >
               Confirm service stack
             </Button>

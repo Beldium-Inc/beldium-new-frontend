@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useState } from "react";
-import { toast } from "sonner";
+import { useSaveAndTell } from "@/hooks/use-save-and-tell";
 import { CheckCircle2, XCircle } from "lucide-react";
 import { AppShell } from "@/shared/sectors/warehousing/app-shell";
 import {
@@ -32,6 +32,7 @@ export const Route = createFileRoute("/warehousing/partner/applications/$id")({
 function ApplicationDetail() {
   const { id } = Route.useParams();
   const { state, reviewSection, decide, reviewDocument, createApplication, roleId } = useDemo();
+  const { busy, save } = useSaveAndTell();
   const w = state.warehouses.find((x) => x.id === id);
   const application = state.applications.find((a) => a.warehouse === id);
   const [note, setNote] = useState("");
@@ -52,12 +53,13 @@ function ApplicationDetail() {
   const setSectionVerdict = (key: string, status: WarehousingDomainStatus) => {
     if (!application) return;
     const score = status === "passed" ? 100 : status === "attention" ? 60 : 0;
-    reviewSection(application.id, key as never, {
-      status,
-      score,
-      notes: note || "Reviewed by partner.",
-    });
-    toast.success(
+    void save(
+      () =>
+        reviewSection(application.id, key as never, {
+          status,
+          score,
+          notes: note || "Reviewed by partner.",
+        }),
       `${WAREHOUSING_DOMAIN_LABELS[key as keyof typeof WAREHOUSING_DOMAIN_LABELS]}: ${status}`,
     );
   };
@@ -165,7 +167,12 @@ function ApplicationDetail() {
                           <Button
                             size="sm"
                             variant="outline"
-                            onClick={() => reviewDocument(d.id, "verified", "Verified by partner.")}
+                            onClick={() =>
+                              void save(
+                                () => reviewDocument(d.id, "verified", "Verified by partner."),
+                                "Document verified",
+                              )
+                            }
                           >
                             Verify
                           </Button>
@@ -173,7 +180,12 @@ function ApplicationDetail() {
                             size="sm"
                             variant="outline"
                             className="text-destructive"
-                            onClick={() => reviewDocument(d.id, "rejected", "Rejected by partner.")}
+                            onClick={() =>
+                              void save(
+                                () => reviewDocument(d.id, "rejected", "Rejected by partner."),
+                                "Document rejected",
+                              )
+                            }
                           >
                             Reject
                           </Button>
@@ -224,32 +236,50 @@ function ApplicationDetail() {
               />
               <div className="mt-3 grid gap-2">
                 <Button
-                  onClick={() => {
-                    decide(application.id, { status: "approved", rationale: note || "Approved." });
-                    toast.success("Application approved");
-                  }}
+                  disabled={busy}
+                  onClick={() =>
+                    void save(
+                      () =>
+                        decide(application.id, {
+                          status: "approved",
+                          rationale: note || "Approved.",
+                        }),
+                      "Application approved",
+                    )
+                  }
                 >
                   Approve
                 </Button>
                 <Button
                   variant="outline"
-                  onClick={() => {
-                    decide(application.id, {
-                      status: "conditionally_approved",
-                      rationale: note || "Conditionally approved.",
-                    });
-                    toast.success("Conditionally approved");
-                  }}
+                  disabled={busy}
+                  onClick={() =>
+                    void save(
+                      () =>
+                        decide(application.id, {
+                          status: "conditionally_approved",
+                          rationale: note || "Conditionally approved.",
+                        }),
+                      "Conditionally approved",
+                    )
+                  }
                 >
                   Conditionally approve
                 </Button>
                 <Button
                   variant="outline"
                   className="text-destructive"
-                  onClick={() => {
-                    decide(application.id, { status: "rejected", rationale: note || "Rejected." });
-                    toast.error("Application rejected");
-                  }}
+                  disabled={busy}
+                  onClick={() =>
+                    void save(
+                      () =>
+                        decide(application.id, {
+                          status: "rejected",
+                          rationale: note || "Rejected.",
+                        }),
+                      "Application rejected",
+                    )
+                  }
                 >
                   Reject
                 </Button>

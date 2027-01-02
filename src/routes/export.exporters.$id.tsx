@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import * as React from "react";
-import { toast } from "sonner";
+import { useSaveAndTell } from "@/hooks/use-save-and-tell";
 import { CheckCircle2, XCircle } from "lucide-react";
 import { AppShell } from "@/shared/sectors/export/AppShell";
 import { useStore } from "@/shared/sectors/export/store";
@@ -32,6 +32,7 @@ export const Route = createFileRoute("/export/exporters/$id")({
 function ExporterDetail() {
   const { id } = Route.useParams();
   const { state, user, reviewSection, decide, reviewDocument, createApplication } = useStore();
+  const { busy, save } = useSaveAndTell();
   const e = state.exporters.find((x) => x.id === id);
   const application = state.applications.find((a) => a.exporter === id);
   const [note, setNote] = React.useState("");
@@ -53,12 +54,15 @@ function ExporterDetail() {
   const setSectionVerdict = (key: string, status: ExportDomainStatus) => {
     if (!application) return;
     const score = status === "passed" ? 100 : status === "attention" ? 60 : 0;
-    reviewSection(application.id, key as never, {
-      status,
-      score,
-      notes: note || "Reviewed by operator.",
-    });
-    toast.success(`${EXPORT_DOMAIN_LABELS[key as keyof typeof EXPORT_DOMAIN_LABELS]}: ${status}`);
+    void save(
+      () =>
+        reviewSection(application.id, key as never, {
+          status,
+          score,
+          notes: note || "Reviewed by operator.",
+        }),
+      `${EXPORT_DOMAIN_LABELS[key as keyof typeof EXPORT_DOMAIN_LABELS]}: ${status}`,
+    );
   };
 
   return (
@@ -166,7 +170,10 @@ function ExporterDetail() {
                             size="sm"
                             variant="outline"
                             onClick={() =>
-                              reviewDocument(d.id, "verified", "Verified by operator.")
+                              void save(
+                                () => reviewDocument(d.id, "verified", "Verified by operator."),
+                                "Document verified",
+                              )
                             }
                           >
                             Verify
@@ -176,7 +183,10 @@ function ExporterDetail() {
                             variant="outline"
                             className="text-destructive"
                             onClick={() =>
-                              reviewDocument(d.id, "rejected", "Rejected by operator.")
+                              void save(
+                                () => reviewDocument(d.id, "rejected", "Rejected by operator."),
+                                "Document rejected",
+                              )
                             }
                           >
                             Reject
@@ -256,32 +266,50 @@ function ExporterDetail() {
               />
               <div className="mt-2 grid gap-2">
                 <Button
-                  onClick={() => {
-                    decide(application.id, { status: "approved", rationale: note || "Approved." });
-                    toast.success("Application approved");
-                  }}
+                  disabled={busy}
+                  onClick={() =>
+                    void save(
+                      () =>
+                        decide(application.id, {
+                          status: "approved",
+                          rationale: note || "Approved.",
+                        }),
+                      "Application approved",
+                    )
+                  }
                 >
                   <CheckCircle2 className="size-4" /> Approve
                 </Button>
                 <Button
                   variant="outline"
-                  onClick={() => {
-                    decide(application.id, {
-                      status: "conditionally_approved",
-                      rationale: note || "Conditionally approved.",
-                    });
-                    toast.success("Conditionally approved");
-                  }}
+                  disabled={busy}
+                  onClick={() =>
+                    void save(
+                      () =>
+                        decide(application.id, {
+                          status: "conditionally_approved",
+                          rationale: note || "Conditionally approved.",
+                        }),
+                      "Conditionally approved",
+                    )
+                  }
                 >
                   Conditionally approve
                 </Button>
                 <Button
                   variant="outline"
                   className="text-destructive"
-                  onClick={() => {
-                    decide(application.id, { status: "rejected", rationale: note || "Rejected." });
-                    toast.error("Application rejected");
-                  }}
+                  disabled={busy}
+                  onClick={() =>
+                    void save(
+                      () =>
+                        decide(application.id, {
+                          status: "rejected",
+                          rationale: note || "Rejected.",
+                        }),
+                      "Application rejected",
+                    )
+                  }
                 >
                   <XCircle className="size-4" /> Reject
                 </Button>

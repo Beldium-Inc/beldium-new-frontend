@@ -1,7 +1,6 @@
 import * as React from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { CalendarClock, FileClock } from "lucide-react";
-import { toast } from "sonner";
 import { AppShell, ComplianceBanner } from "@/verticals/logistics/AppShell";
 import { PageHeader, Panel, Pill, StatCard } from "@/verticals/logistics/bits";
 import { useApp } from "@/verticals/logistics/store";
@@ -37,6 +36,8 @@ function ExpiringDocs() {
         d.document.toLowerCase().includes(query.toLowerCase())),
   );
 
+  const critical = expiringDocuments.filter((d) => d.severity === "critical").length;
+
   return (
     <AppShell
       role="operator"
@@ -48,19 +49,21 @@ function ExpiringDocs() {
     >
       <PageHeader
         title="Expiring documents"
-        description="Automated monitoring flags credentials before they lapse and restricts scope where required."
+        description="Operators are notified in their portal when a document is 30 days from expiry, and again once it has expired."
       />
 
-      <ComplianceBanner
-        tone="danger"
-        title="3 credentials expire within 10 days"
-        body="Operators with lapsed insurance are automatically suspended from dispatch until renewed cover is verified."
-      />
+      {critical > 0 ? (
+        <ComplianceBanner
+          tone="danger"
+          title={`${critical} ${critical === 1 ? "document expires" : "documents expire"} within 10 days or ${critical === 1 ? "has" : "have"} already expired`}
+          body="Open the operator's documents to see what needs replacing."
+        />
+      ) : null}
 
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <StatCard
           label="Critical (≤10 days)"
-          value={expiringDocuments.filter((d) => d.severity === "critical").length}
+          value={critical}
           icon={FileClock}
           tone="danger"
           onClick={() => setSeverity("Critical")}
@@ -143,13 +146,14 @@ function ExpiringDocs() {
                     </Pill>
                   </td>
                   <td className="px-5 py-3 text-right">
-                    <button
-                      type="button"
-                      onClick={() => toast.success(`Renewal reminder sent to ${d.company}`)}
+                    <Link
+                      to="/logistics/operator/applications/$companyId"
+                      params={{ companyId: d.companyId }}
+                      search={{ tab: "documents" as const }}
                       className="rounded-lg border border-border px-3 py-1.5 text-xs font-medium text-brand hover:border-link/50"
                     >
-                      Send reminder
-                    </button>
+                      Open documents
+                    </Link>
                   </td>
                 </tr>
               ))}

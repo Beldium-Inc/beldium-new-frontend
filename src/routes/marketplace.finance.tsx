@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { toast } from "sonner";
+import { useSaveAndTell } from "@/hooks/use-save-and-tell";
 import {
   AppShell,
   Button,
@@ -36,6 +36,7 @@ const REQUIRED = TOTAL - BUYER;
 
 function Finance() {
   const { state, submitFinance } = useDemo();
+  const { busy, save } = useSaveAndTell();
   const rfq = state.rfqs.find((r) => r.status === "accepted") ?? state.rfqs[0]!;
   const existing = rfq.finance;
 
@@ -149,12 +150,10 @@ function Finance() {
             </dl>
             <Button
               className="mt-4 w-full"
-              onClick={() => {
-                submitFinance(rfq.id, pkg);
-                toast.success("Financing request submitted", {
-                  description: `${fmtUsd(REQUIRED)} routed to the Beldium funding panel for indicative terms.`,
-                });
-              }}
+              disabled={busy}
+              onClick={() =>
+                void save(() => submitFinance(rfq.id, pkg), "Financing request submitted")
+              }
             >
               {existing ? "Resubmit to funding panel" : "Submit financing request"}
             </Button>

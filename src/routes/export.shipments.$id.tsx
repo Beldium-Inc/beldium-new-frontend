@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import * as React from "react";
 import { toast } from "sonner";
+import { useSaveAndTell } from "@/hooks/use-save-and-tell";
 import { AlertTriangle, CheckCircle2, CircleDashed, XCircle } from "lucide-react";
 import { AppShell } from "@/shared/sectors/export/AppShell";
 import { useStore } from "@/shared/sectors/export/store";
@@ -51,6 +52,7 @@ const CHECKLIST_STATES: ExportChecklistState[] = ["pass", "open", "fail"];
 function ShipmentDetail() {
   const { id } = Route.useParams();
   const { state, user, updateShipmentStatus } = useStore();
+  const { busy, save } = useSaveAndTell();
   const shipment = state.shipments.find((s) => s.id === id);
 
   const createChecklistItem = useCreateShipmentChecklistItem();
@@ -414,10 +416,13 @@ function ShipmentDetail() {
               </p>
               <Button
                 className="mt-3 w-full"
-                onClick={() => {
-                  updateShipmentStatus(shipment.id, nextStatus);
-                  toast.success(`Shipment marked ${nextStatus}`);
-                }}
+                disabled={busy}
+                onClick={() =>
+                  void save(
+                    () => updateShipmentStatus(shipment.id, nextStatus),
+                    `Shipment marked ${nextStatus}`,
+                  )
+                }
               >
                 Mark as {nextStatus}
               </Button>

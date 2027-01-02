@@ -109,15 +109,19 @@ interface DemoState {
   expiringDocuments: WarehousingDocument[];
 
   createApplication: (warehouseId: string) => Promise<string>;
-  saveSection: (appId: string, key: WarehousingDomainKey, data: Record<string, unknown>) => void;
+  saveSection: (
+    appId: string,
+    key: WarehousingDomainKey,
+    data: Record<string, unknown>,
+  ) => Promise<unknown>;
   reviewSection: (
     appId: string,
     key: WarehousingDomainKey,
     input: { status: WarehousingDomainStatus; score: number; notes: string; applicable?: boolean },
-  ) => void;
-  assignReviewer: (appId: string, reviewer: string) => void;
-  startReview: (appId: string) => void;
-  submitApplication: (appId: string) => void;
+  ) => Promise<unknown>;
+  assignReviewer: (appId: string, reviewer: string) => Promise<unknown>;
+  startReview: (appId: string) => Promise<unknown>;
+  submitApplication: (appId: string) => Promise<unknown>;
   decide: (
     appId: string,
     input: {
@@ -130,7 +134,7 @@ interface DemoState {
         domain?: WarehousingDomainKey | "";
       }[];
     },
-  ) => void;
+  ) => Promise<unknown>;
   uploadDocument: (
     appId: string,
     input: {
@@ -145,14 +149,14 @@ interface DemoState {
       condition?: string | null;
       file: File;
     },
-  ) => void;
-  reviewDocument: (id: string, status: "verified" | "rejected", notes: string) => void;
+  ) => Promise<unknown>;
+  reviewDocument: (id: string, status: "verified" | "rejected", notes: string) => Promise<unknown>;
   createRequest: (
     appId: string,
     input: { reason: string; message: string; items: string[]; due_date: string },
-  ) => void;
-  respondToRequest: (requestId: string, message: string, documents: string[]) => void;
-  reviewRequestResponse: (requestId: string, accepted: boolean, notes: string) => void;
+  ) => Promise<unknown>;
+  respondToRequest: (requestId: string, message: string, documents: string[]) => Promise<unknown>;
+  reviewRequestResponse: (requestId: string, accepted: boolean, notes: string) => Promise<unknown>;
   createCondition: (
     appId: string,
     input: {
@@ -161,33 +165,35 @@ interface DemoState {
       due_date: string;
       domain?: WarehousingDomainKey | "";
     },
-  ) => void;
-  reviewCondition: (conditionId: string, notes: string) => void;
-  markNotificationRead: (id: string) => void;
-  generateReport: () => void;
-  createFacility: (input: Omit<WarehousingFacility, "id" | "created_at" | "updated_at">) => void;
-  createZone: (input: Omit<StorageZone, "id" | "created_at" | "updated_at">) => void;
+  ) => Promise<unknown>;
+  reviewCondition: (conditionId: string, notes: string) => Promise<unknown>;
+  markNotificationRead: (id: string) => Promise<unknown>;
+  generateReport: () => Promise<unknown>;
+  createFacility: (
+    input: Omit<WarehousingFacility, "id" | "created_at" | "updated_at">,
+  ) => Promise<unknown>;
+  createZone: (input: Omit<StorageZone, "id" | "created_at" | "updated_at">) => Promise<unknown>;
   createLot: (
     input: Omit<
       InventoryLot,
       "id" | "reference" | "variance_percent" | "created_at" | "updated_at"
     >,
   ) => Promise<string>;
-  updateLotStatus: (id: string, status: InventoryLot["status"]) => void;
+  updateLotStatus: (id: string, status: InventoryLot["status"]) => Promise<unknown>;
   createInspection: (
     input: Omit<WarehousingInspection, "id" | "created_at" | "updated_at">,
-  ) => void;
-  updateInspection: (id: string, patch: Partial<WarehousingInspection>) => void;
+  ) => Promise<unknown>;
+  updateInspection: (id: string, patch: Partial<WarehousingInspection>) => Promise<unknown>;
   reportIncident: (
     input: Omit<WarehousingIncident, "id" | "status" | "reported_by" | "created_at" | "updated_at">,
-  ) => void;
-  closeIncident: (id: string, notes: string) => void;
+  ) => Promise<unknown>;
+  closeIncident: (id: string, notes: string) => Promise<unknown>;
   requestRelease: (
     input: Pick<
       WarehousingReleaseRequest,
       "warehouse" | "lot" | "requested_by_name" | "destination" | "declared_quantity" | "unit"
     >,
-  ) => void;
+  ) => Promise<unknown>;
   decideRelease: (
     id: string,
     input: {
@@ -195,7 +201,7 @@ interface DemoState {
       actual_weighbridge_quantity?: number | undefined;
       reason?: string | undefined;
     },
-  ) => void;
+  ) => Promise<unknown>;
   /** True until the first read of every list has settled. */
   isLoading: boolean;
   /** The first failure across the loaded queries, or null. */
@@ -335,82 +341,37 @@ export function DemoProvider({
       const created = await createApplicationFor.mutateAsync(warehouseId);
       return created.id;
     },
-    saveSection: (appId, key, data) => {
-      void saveSectionFor.mutateAsync({ id: appId, key, data });
-    },
-    reviewSection: (appId, key, input) => {
-      void reviewSectionFor.mutateAsync({ id: appId, key, ...input });
-    },
-    assignReviewer: (appId, reviewer) => {
-      void assignReviewerFor.mutateAsync({ id: appId, reviewer });
-    },
-    startReview: (appId) => {
-      void startReviewFor.mutateAsync(appId);
-    },
-    submitApplication: (appId) => {
-      void submitApplicationFor.mutateAsync(appId);
-    },
-    decide: (appId, input) => {
-      void decideFor.mutateAsync({ id: appId, ...input });
-    },
-    uploadDocument: (appId, input) => {
-      void uploadDocumentFor.mutateAsync({ id: appId, ...input });
-    },
-    reviewDocument: (id, status, notes) => {
-      void reviewDocumentFor.mutateAsync({ id, status, notes });
-    },
-    createRequest: (appId, input) => {
-      void createRequestFor.mutateAsync({ id: appId, ...input });
-    },
-    respondToRequest: (requestId, message, documents) => {
-      void respondToRequestFor.mutateAsync({ requestId, message, documents });
-    },
-    reviewRequestResponse: (requestId, accepted, notes) => {
-      void reviewRequestResponseFor.mutateAsync({ requestId, accepted, notes });
-    },
-    createCondition: (appId, input) => {
-      void createConditionFor.mutateAsync({ id: appId, ...input });
-    },
-    reviewCondition: (conditionId, notes) => {
-      void reviewConditionFor.mutateAsync({ conditionId, notes });
-    },
-    markNotificationRead: (id) => {
-      void markNotificationReadFor.mutateAsync(id);
-    },
-    generateReport: () => {
-      void generateReportFor.mutateAsync();
-    },
-    createFacility: (input) => {
-      void createFacilityFor.mutateAsync(input);
-    },
-    createZone: (input) => {
-      void createZoneFor.mutateAsync(input);
-    },
+    saveSection: (appId, key, data) => saveSectionFor.mutateAsync({ id: appId, key, data }),
+    reviewSection: (appId, key, input) =>
+      reviewSectionFor.mutateAsync({ id: appId, key, ...input }),
+    assignReviewer: (appId, reviewer) => assignReviewerFor.mutateAsync({ id: appId, reviewer }),
+    startReview: (appId) => startReviewFor.mutateAsync(appId),
+    submitApplication: (appId) => submitApplicationFor.mutateAsync(appId),
+    decide: (appId, input) => decideFor.mutateAsync({ id: appId, ...input }),
+    uploadDocument: (appId, input) => uploadDocumentFor.mutateAsync({ id: appId, ...input }),
+    reviewDocument: (id, status, notes) => reviewDocumentFor.mutateAsync({ id, status, notes }),
+    createRequest: (appId, input) => createRequestFor.mutateAsync({ id: appId, ...input }),
+    respondToRequest: (requestId, message, documents) =>
+      respondToRequestFor.mutateAsync({ requestId, message, documents }),
+    reviewRequestResponse: (requestId, accepted, notes) =>
+      reviewRequestResponseFor.mutateAsync({ requestId, accepted, notes }),
+    createCondition: (appId, input) => createConditionFor.mutateAsync({ id: appId, ...input }),
+    reviewCondition: (conditionId, notes) => reviewConditionFor.mutateAsync({ conditionId, notes }),
+    markNotificationRead: (id) => markNotificationReadFor.mutateAsync(id),
+    generateReport: () => generateReportFor.mutateAsync(),
+    createFacility: (input) => createFacilityFor.mutateAsync(input),
+    createZone: (input) => createZoneFor.mutateAsync(input),
     createLot: async (input) => {
       const created = await createLotFor.mutateAsync(input);
       return created.id;
     },
-    updateLotStatus: (id, status) => {
-      void updateLotFor.mutateAsync({ id, patch: { status } });
-    },
-    createInspection: (input) => {
-      void createInspectionFor.mutateAsync(input);
-    },
-    updateInspection: (id, patch) => {
-      void updateInspectionFor.mutateAsync({ id, patch });
-    },
-    reportIncident: (input) => {
-      void reportIncidentFor.mutateAsync(input);
-    },
-    closeIncident: (id, notes) => {
-      void closeIncidentFor.mutateAsync({ id, notes });
-    },
-    requestRelease: (input) => {
-      void requestReleaseFor.mutateAsync(input);
-    },
-    decideRelease: (id, input) => {
-      void decideReleaseFor.mutateAsync({ id, ...input });
-    },
+    updateLotStatus: (id, status) => updateLotFor.mutateAsync({ id, patch: { status } }),
+    createInspection: (input) => createInspectionFor.mutateAsync(input),
+    updateInspection: (id, patch) => updateInspectionFor.mutateAsync({ id, patch }),
+    reportIncident: (input) => reportIncidentFor.mutateAsync(input),
+    closeIncident: (id, notes) => closeIncidentFor.mutateAsync({ id, notes }),
+    requestRelease: (input) => requestReleaseFor.mutateAsync(input),
+    decideRelease: (id, input) => decideReleaseFor.mutateAsync({ id, ...input }),
     isLoading,
     error: firstError instanceof ApiError ? firstError : null,
   };

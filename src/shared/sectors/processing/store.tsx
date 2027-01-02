@@ -238,6 +238,10 @@ const AppStateContext = React.createContext<Ctx | null>(null);
 
 const EMPTY_LIST = { results: [] };
 
+/** Nothing was sent: the record is not in the lists this screen has loaded. */
+const notFound = () =>
+  new Error("This record isn't loaded yet, so nothing was saved. Refresh the page and try again.");
+
 export function AppStateProvider({
   children,
   role,
@@ -387,7 +391,7 @@ export function AppStateProvider({
     applicationIdFor,
     setReview: async (reference, section, state, note) => {
       const id = applicationIdFor(reference);
-      if (!id) return;
+      if (!id) throw notFound();
       await reviewSection.mutateAsync({
         id,
         key: section,
@@ -397,12 +401,12 @@ export function AppStateProvider({
     },
     decide: async (reference, decision, note) => {
       const id = applicationIdFor(reference);
-      if (!id) return;
+      if (!id) throw notFound();
       await decideApplication.mutateAsync({ id, decision: DECISION_VALUE[decision], note });
     },
     requestInspection: async (reference) => {
       const id = applicationIdFor(reference);
-      if (!id) return;
+      if (!id) throw notFound();
       await requestInspectionFor.mutateAsync({ id });
     },
 
@@ -420,7 +424,7 @@ export function AppStateProvider({
     },
     closeNonConformity: async (reference, accept, note) => {
       const id = nonConformityIdFor(reference);
-      if (!id) return;
+      if (!id) throw notFound();
       await closeNonConformityFor.mutateAsync({ id, accept, ...(note ? { note } : {}) });
     },
 
@@ -438,46 +442,46 @@ export function AppStateProvider({
     },
     saveSection: async (reference, section, fields) => {
       const id = applicationIdFor(reference);
-      if (!id) return;
+      if (!id) throw notFound();
       await saveSectionFor.mutateAsync({ id, key: section, fields });
     },
     uploadDocument: async (reference, input) => {
       const id = applicationIdFor(reference);
-      if (!id) return;
+      if (!id) throw notFound();
       await uploadDocumentFor.mutateAsync({ id, ...input });
     },
     submitApplication: async (reference) => {
       const id = applicationIdFor(reference);
-      if (!id) return;
+      if (!id) throw notFound();
       await submitApplicationFor.mutateAsync(id);
     },
     submitEvidence: async (reference, input) => {
       const id = nonConformityIdFor(reference);
-      if (!id) return;
+      if (!id) throw notFound();
       await submitEvidenceFor.mutateAsync({ id, ...input });
     },
 
     inspections: inspectionRows,
     updateInspection: async (reference, patch) => {
       const row = (inspections.data ?? EMPTY_LIST).results.find((i) => i.reference === reference);
-      if (!row) return;
+      if (!row) throw notFound();
       await updateInspectionFor.mutateAsync({ id: row.id, patch: toInspectionPatch(patch) });
     },
     addRiskCause: async (applicationReference, input) => {
       const id = applicationIdFor(applicationReference);
-      if (!id) return;
+      if (!id) throw notFound();
       await addRiskCauseFor.mutateAsync({ id, ...input });
     },
     removeRiskCause: async (applicationReference, causeId) => {
       const id = applicationIdFor(applicationReference);
-      if (!id) return;
+      if (!id) throw notFound();
       await removeRiskCauseFor.mutateAsync({ id, causeId });
     },
     processors: (processors.data ?? EMPTY_LIST).results.map(toProcessor),
     envAlerts: (alerts.data ?? EMPTY_LIST).results.map(toEnvAlert),
     setAlertStatus: async (reference, status, note) => {
       const alert = (alerts.data ?? EMPTY_LIST).results.find((row) => row.reference === reference);
-      if (!alert) return;
+      if (!alert) throw notFound();
       await setAlertStatusFor.mutateAsync({ id: alert.id, status, ...(note ? { note } : {}) });
     },
     incidents: (incidents.data ?? EMPTY_LIST).results.map(toIncident),
